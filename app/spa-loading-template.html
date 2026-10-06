@@ -1,0 +1,50 @@
+<div class="sk-splash">
+  <svg width="72" height="72" viewBox="0 0 320 320" style="animation: sk-pulse 1.2s ease-in-out infinite">
+    <defs>
+      <linearGradient id="sk-g" x1="40" y1="20" x2="280" y2="300" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#7dd3fc" />
+        <stop offset="1" stop-color="#2563eb" />
+      </linearGradient>
+    </defs>
+    <rect x="24" y="24" width="272" height="272" rx="76" fill="url(#sk-g)" />
+    <path
+      d="M96 168l46 46 86-104"
+      stroke="#fff"
+      stroke-width="30"
+      fill="none"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+  <style>
+    .sk-splash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+    }
+    @media (prefers-color-scheme: dark) {
+      .sk-splash {
+        background: #000;
+      }
+    }
+    @keyframes sk-pulse {
+      0%,
+      100% {
+        opacity: 0.45;
+        transform: scale(0.96);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sk-splash svg {
+        animation: none !important;
+      }
+    }
+  </style>
+</div>

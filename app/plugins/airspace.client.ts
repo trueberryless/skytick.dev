@@ -1,0 +1,170 @@
+import { createAirspace } from 'airspace'
+import { createBrowserOAuth } from 'airspace/oauth/browser'
+import { collections, spaces } from '~~/shared/atproto/collections'
+import { clientMetadataOptions, fallbackScopes } from '~~/shared/atproto/oauth'
+
+const CONNECT_GRACE_MS = 6000
+const RECONNECT_MS = 30 * 1000
+
+export default defineNuxtPlugin(() => {
+  const authUser = useAuthUser()
+  const router = useRouter()
+  const connected = useConnected()
+  const online = useOnline()
+  const origin = window.location.origin
+  const remembered = rememberedIdentity()
+  let oauth: Awaited<ReturnType<typeof createBrowserOAuth>> | null = null
+  let connecting: Promise<void> | null = null
+  let retryTimer: ReturnType<typeof setTimeout> | undefined
+
+  watch(authUser, (user) => {
+    if (user) rememberIdentity(user)
+  })
+
+  function restoreRemembered() {
+    if (remembered && !authUser.value) authUser.value = remembered
+  }
+
+  function scheduleReconnect() {
+    clearTimeout(retryTimer)
+    retryTimer = setTimeout(() => void reconnect(), RECONNECT_MS)
+  }
+
+  function reconnect(): Promise<void> {
+    if (connected.value || !authUser.value || !online.value) return Promise.resolve()
+    connecting ??= connect().finally(() => (connecting = null))
+    return connecting
+  }
+
+  async function connect(): Promise<void> {
+    try {
+      oauth ??= await createBrowserOAuth({
+        ...clientMetadataOptions(origin),
+        allowHttp: origin.startsWith('http://'),
+      })
+      _setOAuth(oauth)
+    } catch (err) {
+      console.error('[skytick] OAuth client init failed', err)
+      if (remembered) {
+        restoreRemembered()
+        scheduleReconnect()
+      }
+      return
+    }
+
+    try {
+      const result = await oauth.init()
+      if (result) {
+        await clearIfAccountChanged(result.did)
+
+        const airspace = createAirspace({
+          identity: result.did,
+          collections,
+          spaces,
+          session: result.session,
+        })
+        _setAirspace(airspace)
+        const handle = authUser.value?.did === result.did ? authUser.value.handle : null
+        authUser.value = { did: result.did, handle }
+        connected.value = true
+        safeRemove(SIGNIN_HANDLE_KEY)
+        safeRemove(SIGNIN_RETRY_KEY)
+        if (result.state && window.location.hash) {
+          history.replaceState(null, '', window.location.pathname + window.location.search)
+        }
+        const redirect = safeGet(SIGNIN_REDIRECT_KEY)
+        safeRemove(SIGNIN_REDIRECT_KEY)
+        if (result.state && redirect) void router.replace(redirect)
+      } else if (online.value) {
+        rememberIdentity(null)
+        authUser.value = null
+      }
+    } catch (err) {
+      const message = String((err as Error)?.message ?? err)
+      const handle = safeGet(SIGNIN_HANDLE_KEY)
+      const alreadyRetried = safeGet(SIGNIN_RETRY_KEY)
+      const isScopeError = /scope|space declaration|retrieve space/i.test(message)
+      if (handle && !alreadyRetried && isScopeError) {
+        safeSet(SIGNIN_RETRY_KEY, '1')
+        try {
+          await oauth.signIn(handle, { scopes: fallbackScopes })
+          return
+        } catch (retryErr) {
+          console.error('[skytick] scope-fallback sign-in failed', retryErr)
+        }
+      }
+      safeRemove(SIGNIN_HANDLE_KEY)
+      safeRemove(SIGNIN_RETRY_KEY)
+      console.error('[skytick] OAuth init failed', err)
+      if (remembered) {
+        restoreRemembered()
+        scheduleReconnect()
+      }
+    }
+  }
+
+  watch(online, (isOnline) => {
+    if (isOnline) void reconnect()
+  })
+
+  void (async () => {
+    try {
+      if (remembered && !online.value) {
+        restoreRemembered()
+        return
+      }
+      connecting = connect().finally(() => (connecting = null))
+      if (!remembered) return await connecting
+      const settled = await Promise.race([
+        connecting.then(() => true),
+        new Promise<false>((resolve) => setTimeout(() => resolve(false), CONNECT_GRACE_MS)),
+      ])
+      if (!settled) restoreRemembered()
+    } finally {
+      _markAuthReady()
+    }
+  })()
+})
+
+const LAST_DID_KEY = 'skytick-last-did'
+
+async function clearIfAccountChanged(did: string): Promise<void> {
+  let last: string | null = null
+  try {
+    last = localStorage.getItem(LAST_DID_KEY)
+  } catch {
+    last = null
+  }
+  if (last && last !== did) {
+    try {
+      await clearLocalData()
+    } catch (err) {
+      console.error('[skytick] failed to clear local data on account switch', err)
+    }
+    try {
+      localStorage.removeItem('skytick-accent')
+      localStorage.removeItem('skytick-active-list')
+    } catch {}
+  }
+  try {
+    localStorage.setItem(LAST_DID_KEY, did)
+  } catch {}
+}
+
+function safeGet(key: string): string | null {
+  try {
+    return sessionStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+function safeSet(key: string, value: string): void {
+  try {
+    sessionStorage.setItem(key, value)
+  } catch {}
+}
+function safeRemove(key: string): void {
+  try {
+    sessionStorage.removeItem(key)
+  } catch {}
+}

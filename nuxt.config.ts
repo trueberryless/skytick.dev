@@ -1,0 +1,118 @@
+import { execFileSync } from 'node:child_process'
+
+function buildCommit(): string {
+  if (process.env.COMMIT_REF) return process.env.COMMIT_REF
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+  } catch {
+    return ''
+  }
+}
+
+const CLIENT_RENDERED = { ssr: false }
+
+export default defineNuxtConfig({
+  compatibilityDate: '2025-07-15',
+  devtools: { enabled: true },
+
+  ssr: true,
+
+  devServer: { host: '127.0.0.1' },
+
+  modules: ['@nuxt/ui', '@vueuse/nuxt', '@vite-pwa/nuxt'],
+
+  css: ['~/assets/css/main.css'],
+
+  ui: { fonts: false },
+
+  icon: { clientBundle: { scan: { globInclude: ['app/**/*.{vue,ts}'] } } },
+
+  routeRules: { '/app-shell': { ...CLIENT_RENDERED, prerender: true } },
+
+  runtimeConfig: { public: { commit: buildCommit() } },
+
+  colorMode: {
+    preference: 'system',
+    fallback: 'dark',
+    storageKey: 'skytick-color-mode',
+  },
+
+  app: {
+    head: {
+      title: 'Skytick',
+      htmlAttrs: { lang: 'en' },
+      meta: [
+        { charset: 'utf-8' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+        {
+          name: 'description',
+          content: 'A minimal, private-by-default todo checklist on ATproto.',
+        },
+        { name: 'theme-color', content: '#000000' },
+        { name: 'mobile-web-app-capable', content: 'yes' },
+        { name: 'apple-mobile-web-app-capable', content: 'yes' },
+        { name: 'apple-mobile-web-app-title', content: 'Skytick' },
+        { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:site_name', content: 'Skytick' },
+        { property: 'og:title', content: 'Skytick' },
+        {
+          property: 'og:description',
+          content: 'A minimal, private-by-default todo checklist on ATproto.',
+        },
+        { property: 'og:image', content: 'https://skytick.dev/og.png' },
+        { property: 'og:image:width', content: '1200' },
+        { property: 'og:image:height', content: '630' },
+        { property: 'og:image:alt', content: 'Skytick: A minimal todo checklist on ATproto.' },
+        { name: 'twitter:card', content: 'summary_large_image' },
+        { name: 'twitter:image', content: 'https://skytick.dev/og.png' },
+      ],
+      link: [
+        { rel: 'icon', type: 'image/svg+xml', href: '/skytick.svg' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      ],
+    },
+  },
+
+  pwa: {
+    registerType: 'autoUpdate',
+    client: { registerPlugin: true, installPrompt: 'skytick-pwa-install-hidden', periodicSyncForUpdates: 0 },
+    manifest: {
+      id: '/',
+      name: 'Skytick',
+      short_name: 'Skytick',
+      description: 'A minimal todo checklist on ATproto with recurring tasks.',
+      theme_color: '#000000',
+      background_color: '#000000',
+      display: 'standalone',
+      start_url: '/',
+      scope: '/',
+      categories: ['productivity'],
+      icons: [
+        { src: '/skytick.svg', sizes: 'any', type: 'image/svg+xml' },
+        { src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+        { src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+        { src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        { src: '/pwa-monochrome-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'monochrome' },
+      ],
+    },
+    workbox: {
+      navigateFallback: '/app-shell',
+      navigateFallbackDenylist: [/^\/api\//, /^\/\.netlify\//, /^\/oauth-client-metadata\.json$/],
+      globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+      runtimeCaching: [
+        {
+          urlPattern: /\/api\/_nuxt_icon\//,
+          handler: 'StaleWhileRevalidate',
+          options: { cacheName: 'skytick-icons', expiration: { maxEntries: 100 } },
+        },
+      ],
+      importScripts: ['/sw-push.js'],
+      sourcemap: false,
+    },
+    devOptions: {
+      enabled: false,
+      type: 'module',
+    },
+  },
+})

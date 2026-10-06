@@ -1,0 +1,48 @@
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+import type { TranslationCredit } from '~/utils/translations'
+
+defineProps<{ person: TranslationCredit }>()
+const { te, t } = useI18n()
+
+function languageName(code: string): string {
+  return LOCALES.find((l) => l.code === code)?.name ?? (te(`languages.${code}`) ? t(`languages.${code}`) : code)
+}
+</script>
+
+<template>
+  <li class="border-default rounded-lg border p-4">
+    <div class="flex items-center gap-3">
+      <UAvatar
+        :src="`https://github.com/${person.github}.png?size=96`"
+        :alt="person.name ?? person.github"
+        loading="lazy"
+        size="lg"
+      />
+      <div class="min-w-0">
+        <p class="truncate font-semibold text-neutral-900 dark:text-white">
+          {{ person.name ?? `@${person.github}` }}
+        </p>
+        <a
+          v-if="person.name"
+          :href="`https://github.com/${person.github}`"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-muted block truncate text-sm hover:underline"
+          >@{{ person.github }}</a
+        >
+      </div>
+    </div>
+    <ul class="mt-4 space-y-3">
+      <li v-for="language in person.languages" :key="language.code">
+        <p class="text-sm">
+          <span :lang="langAttr(language.code)" class="font-medium">{{ languageName(language.code) }}</span>
+          <span class="text-muted">
+            ·
+            {{ language.fluency === 'native' ? $t('translations.review.native') : $t('translations.fluentSpeaker') }}
+          </span>
+        </p>
+      </li>
+    </ul>
+  </li>
+</template>

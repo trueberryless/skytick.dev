@@ -43,6 +43,13 @@
     "nextList": "다음 목록",
     "previousList": "이전 목록"
   },
+  "history": {
+    "undo": "실행 취소",
+    "redo": "다시 실행",
+    "undone": "실행 취소됨",
+    "redone": "다시 실행됨",
+    "label": "기록"
+  },
   "theme": {
     "system": "시스템",
     "light": "라이트",
@@ -133,8 +140,7 @@
     "listLabel": "할 일",
     "announceDone": "완료: {text}",
     "announceReopened": "다시 열림: {text}",
-    "hideDone": "완료 항목 숨기기",
-    "showDone": "완료 항목 보기 ({count})"
+    "hideDone": "완료 항목 숨기기"
   },
   "lists": {
     "defaultName": "할 일",

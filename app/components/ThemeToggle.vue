@@ -1,12 +1,8 @@
 <script setup lang="ts">
 const colorMode = useColorMode()
+const { setPref } = useHistory()
 
-const isDark = computed({
-  get: () => colorMode.value === 'dark',
-  set: (value) => {
-    colorMode.preference = value ? 'dark' : 'light'
-  },
-})
+const isDark = computed(() => colorMode.value === 'dark')
 </script>
 
 <template>
@@ -16,7 +12,7 @@ const isDark = computed({
       color="neutral"
       variant="ghost"
       :aria-label="isDark ? $t('theme.toLight') : $t('theme.toDark')"
-      @click="isDark = !isDark"
+      @click="setPref('theme', isDark ? 'light' : 'dark')"
     />
     <template #fallback>
       <div class="size-8" />

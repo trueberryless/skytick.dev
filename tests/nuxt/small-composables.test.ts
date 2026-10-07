@@ -1,3 +1,4 @@
+import { nextTick } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import { ACCENT_PRESETS } from '~/composables/useAccent'
 import { getDb } from '~/utils/db'
@@ -219,5 +220,16 @@ describe('useInstallApp', () => {
     expect(install.showBanner.value).toBe(true)
     install.dismiss()
     expect(install.showBanner.value).toBe(false)
+  })
+})
+
+describe('useHideDone', () => {
+  it('shares one persisted flag between callers', async () => {
+    const a = useHideDone()
+    const b = useHideDone()
+    a.value = true
+    await nextTick()
+    expect(b.value).toBe(true)
+    a.value = false
   })
 })

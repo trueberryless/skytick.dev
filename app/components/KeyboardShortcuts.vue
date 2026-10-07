@@ -4,6 +4,11 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 const open = useShortcutHelp()
 const enabled = useShortcutsEnabled()
+const { setPref, undo, redo, scope } = useHistory()
+const singleKey = computed({
+  get: () => enabled.value,
+  set: (value: boolean) => void setPref('singleKey', value),
+})
 const groups = useShortcutGroups()
 const colorMode = useColorMode()
 const switchId = useId()
@@ -22,7 +27,14 @@ useShortcuts(
     {
       keys: ['t'],
       label: t('shortcuts.toggleTheme'),
-      run: () => (colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark'),
+      run: () => void setPref('theme', colorMode.value === 'dark' ? 'light' : 'dark'),
+    },
+    { keys: ['mod+z'], label: t('history.undo'), run: () => void undo(), when: () => scope.value !== null },
+    {
+      keys: ['mod+shift+z', 'mod+y'],
+      label: t('history.redo'),
+      run: () => void redo(),
+      when: () => scope.value !== null,
     },
   ],
 )
@@ -77,7 +89,7 @@ function dimmed(sequence: string): boolean {
             <label :for="switchId" class="text-sm font-medium">{{ $t('shortcuts.singleKey') }}</label>
             <p :id="`${switchId}-hint`" class="text-muted text-xs">{{ $t('shortcuts.singleKeyHint') }}</p>
           </div>
-          <USwitch :id="switchId" v-model="enabled" :aria-describedby="`${switchId}-hint`" />
+          <USwitch :id="switchId" v-model="singleKey" :aria-describedby="`${switchId}-hint`" />
         </div>
 
         <section v-for="group in orderedGroups" :key="group.id" class="space-y-2">

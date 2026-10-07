@@ -23,7 +23,11 @@ test('adds, checks off, unchecks and clears tasks', async ({ page }) => {
   await expect(page.getByRole('checkbox', { name: /“Buy milk”.*not done/ })).toHaveAttribute('aria-checked', 'true')
   await expect(page.getByRole('status').filter({ hasText: 'Done: Buy milk' })).toBeAttached()
 
+  await expect(page.getByRole('button', { name: /Clear \d+ completed/ })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Settings' }).click()
   await page.getByRole('button', { name: 'Clear 1 completed' }).click()
+  await expect(page.getByRole('button', { name: 'Clear 0 completed' })).toBeDisabled()
+  await page.getByRole('link', { name: 'Back' }).click()
   await expect(page.getByText('Buy milk', { exact: true })).toHaveCount(0)
   await expect(page.getByText('Call mom')).toBeVisible()
 })
@@ -44,14 +48,35 @@ test('edits a task through its menu', async ({ page }) => {
   await expect(page.getByText('Fixed')).toBeVisible()
 })
 
-test('only shows lists once a second list exists', async ({ page }) => {
+test('manages lists from the settings', async ({ page }) => {
   await expect(page.getByRole('tablist')).toHaveCount(0)
-  await page.getByRole('button', { name: 'New list' }).click()
+  await expect(page.getByRole('button', { name: 'New list' })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await expect(page.getByRole('button', { name: /Delete list/ })).toHaveCount(0)
+
   await page.getByRole('textbox', { name: 'List name' }).fill('Work')
-  await page.keyboard.press('Enter')
+  await page.getByRole('button', { name: 'New list' }).click()
+  await expect(page.getByRole('list', { name: 'Lists' }).getByText('Work', { exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Rename list: Work' }).click()
+  const rename = page.getByRole('textbox', { name: 'Rename list' })
+  await rename.fill('Office')
+  await rename.press('Enter')
+  await expect(page.getByRole('list', { name: 'Lists' }).getByText('Office', { exact: true })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Back' }).click()
   await expect(page.getByRole('tablist')).toBeVisible()
-  await expect(page.getByRole('tab', { name: 'Work' })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByRole('tab', { name: 'Office' })).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByRole('tab', { name: /Tasks/ })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await page.getByRole('button', { name: 'Delete list: Office' }).click()
+  await page
+    .getByRole('dialog', { name: 'Delete list: Office' })
+    .getByRole('button', { name: 'Delete list', exact: true })
+    .click()
+  await expect(page.getByRole('list', { name: 'Lists' }).getByText('Office', { exact: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Delete list/ })).toHaveCount(0)
 })
 
 test('creates a recurring task and reveals the recurring section', async ({ page }) => {
@@ -121,9 +146,14 @@ test('hides completed tasks without deleting them', async ({ page }) => {
   await addTask(page, 'Keep')
   await addTask(page, 'Finished')
   await page.getByRole('checkbox', { name: /“Finished”/ }).click()
-  await page.getByRole('button', { name: 'Hide completed' }).click()
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await page.getByRole('switch', { name: 'Hide completed' }).click()
+  await page.getByRole('link', { name: 'Back' }).click()
+  await expect(page.getByRole('checkbox', { name: /“Keep”/ })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: /“Finished”/ })).toHaveCount(0)
-  await page.getByRole('button', { name: /Show completed \(1\)/ }).click()
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await page.getByRole('switch', { name: 'Hide completed' }).click()
+  await page.getByRole('link', { name: 'Back' }).click()
   await expect(page.getByRole('checkbox', { name: /“Finished”/ })).toBeVisible()
 })
 
@@ -137,4 +167,81 @@ test('keeps a weekly recurring task after a reload', async ({ page }) => {
   await page.reload()
   await expect(page.getByRole('checkbox', { name: /“Weekly review”/ })).toBeVisible()
   await expect(page.getByRole('button', { name: '1 recurring task' })).toBeVisible()
+})
+
+test('aligns the checkbox, text and add field on one grid', async ({ page }) => {
+  await addTask(page, 'Aligned')
+  const icon = await page.locator('form [aria-hidden="true"]').first().boundingBox()
+  const tick = await page.locator('.tick-box').first().boundingBox()
+  const field = await page.getByRole('textbox', { name: 'Add a task…' }).boundingBox()
+  const label = await page.getByText('Aligned', { exact: true }).boundingBox()
+  expect(tick!.x).toBeCloseTo(icon!.x, 0)
+  expect(tick!.width).toBeCloseTo(icon!.width, 0)
+  expect(label!.x).toBeCloseTo(field!.x, 0)
+})
+
+test('undoes and redoes with the keyboard and the buttons', async ({ page }) => {
+  await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0)
+  await addTask(page, 'Revert me')
+  await page.locator('body').click({ position: { x: 5, y: 300 } })
+  const box = page.getByRole('checkbox', { name: /“Revert me”/ })
+
+  await box.click()
+  await expect(box).toHaveAttribute('aria-checked', 'true')
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(box).toHaveAttribute('aria-checked', 'false')
+  await expect(page.getByRole('button', { name: 'Redo' })).toBeEnabled()
+  await page.keyboard.press('ControlOrMeta+Shift+z')
+  await expect(box).toHaveAttribute('aria-checked', 'true')
+
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(box).toHaveAttribute('aria-checked', 'false')
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(box).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Redo' }).click()
+  await expect(box).toBeVisible()
+})
+
+test('undo only reverts what was changed on the current page', async ({ page }) => {
+  await addTask(page, 'Home change')
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(page.locator('html')).not.toHaveClass(/dark/)
+
+  await page.getByRole('button', { name: 'Dark', exact: true }).click()
+  await expect(page.locator('html')).toHaveClass(/dark/)
+  await page.getByRole('link', { name: 'Back' }).click()
+  await page.locator('body').click({ position: { x: 5, y: 300 } })
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(page.getByRole('checkbox', { name: /“Home change”/ })).toHaveCount(0)
+  await expect(page.locator('html')).toHaveClass(/dark/)
+
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await page.locator('body').click({ position: { x: 5, y: 300 } })
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(page.locator('html')).not.toHaveClass(/dark/)
+})
+
+test('brings back a completed task that is hidden', async ({ page }) => {
+  await addTask(page, 'Gone')
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await page.getByRole('switch', { name: 'Hide completed' }).click()
+  await page.getByRole('link', { name: 'Back' }).click()
+  await page.getByRole('checkbox', { name: /“Gone”/ }).click()
+  await expect(page.getByRole('checkbox', { name: /“Gone”/ })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByRole('checkbox', { name: /“Gone”/ })).toHaveAttribute('aria-checked', 'false')
+})
+
+test('lines up the recurring tasks pill and the history buttons', async ({ page }) => {
+  await page.getByRole('textbox', { name: 'Add a task…' }).fill('Water plants')
+  await page.getByRole('button', { name: 'Repeat' }).click()
+  await page.getByRole('button', { name: 'Save' }).click()
+  await page.getByRole('button', { name: 'Add task' }).click()
+  await addTask(page, 'Something')
+  const pill = await page.getByRole('button', { name: '1 recurring task' }).boundingBox()
+  const history = await page.getByRole('group', { name: 'History' }).boundingBox()
+  expect(history!.y).toBeCloseTo(pill!.y, 0)
+  expect(history!.height).toBeCloseTo(pill!.height, 0)
 })

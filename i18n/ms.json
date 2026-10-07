@@ -43,6 +43,13 @@
     "nextList": "Senarai seterusnya",
     "previousList": "Senarai sebelumnya"
   },
+  "history": {
+    "undo": "Buat asal",
+    "redo": "Buat semula",
+    "undone": "Dibuat asal",
+    "redone": "Dibuat semula",
+    "label": "Sejarah"
+  },
   "theme": {
     "system": "Sistem",
     "light": "Cerah",
@@ -133,8 +140,7 @@
     "listLabel": "Tugasan",
     "announceDone": "Selesai: {text}",
     "announceReopened": "Dibuka semula: {text}",
-    "hideDone": "Sembunyikan yang selesai",
-    "showDone": "Tunjukkan yang selesai ({count})"
+    "hideDone": "Sembunyikan yang selesai"
   },
   "lists": {
     "defaultName": "Tugasan",

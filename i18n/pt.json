@@ -43,6 +43,13 @@
     "nextList": "Lista seguinte",
     "previousList": "Lista anterior"
   },
+  "history": {
+    "undo": "Desfazer",
+    "redo": "Refazer",
+    "undone": "Desfeito",
+    "redone": "Refeito",
+    "label": "Histórico"
+  },
   "theme": {
     "system": "Sistema",
     "light": "Claro",
@@ -133,8 +140,7 @@
     "listLabel": "Tarefas",
     "announceDone": "Concluída: {text}",
     "announceReopened": "Reaberta: {text}",
-    "hideDone": "Ocultar concluídas",
-    "showDone": "Mostrar concluídas ({count})"
+    "hideDone": "Ocultar concluídas"
   },
   "lists": {
     "defaultName": "Tarefas",

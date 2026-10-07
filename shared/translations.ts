@@ -51,7 +51,7 @@ export const UI_PARTS = [
     id: 'basics',
     groups: ['common', 'nav', 'a11y', 'language', 'offline', 'login', 'footer', 'theme', 'install'],
   },
-  { id: 'todos', groups: ['todo', 'details', 'lists', 'recurrence', 'hints', 'signInPrompt', 'storage'] },
+  { id: 'todos', groups: ['todo', 'details', 'lists', 'recurrence', 'hints', 'signInPrompt', 'storage', 'history'] },
   { id: 'settings', groups: ['settings', 'shortcuts'] },
   { id: 'translations', groups: ['translations', 'languages'] },
   { id: 'about', groups: ['welcome', 'terms', 'privacy'] },

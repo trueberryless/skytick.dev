@@ -4,6 +4,8 @@ import { DEFAULT_LIST_KEY } from '~/composables/useSync'
 import { newRkey, planGeneration } from '~/utils/recurrence'
 import type { CollectionName, ListValue, RecurrenceValue, TodoValue } from '~/utils/records'
 import { stamp } from '~/utils/records'
+import type { Change, Snapshot } from '~/utils/history'
+import { snapshotKey } from '~/utils/history'
 
 export type ListRow = Row<ListValue>
 export type TodoRow = Row<TodoValue>
@@ -30,6 +32,7 @@ export function useTodos() {
   const { $i18n } = useNuxtApp()
   const t = $i18n.t
   const sync = useSync()
+  const history = useHistoryLog()
   const lists = useState<ListRow[]>('skytick-lists', () => [])
   const todos = useState<TodoRow[]>('skytick-todos', () => [])
   const rules = useState<RuleRow[]>('skytick-rules', () => [])
@@ -120,12 +123,12 @@ export function useTodos() {
     await setMeta(CREATED_KEY, created.value)
   }
 
-  async function addTodo(text: string, options: { listId?: string; rule?: RuleInput } = {}): Promise<string | null> {
+  async function doAddTodo(text: string, options: { listId?: string; rule?: RuleInput } = {}): Promise<string | null> {
     const clean = text.trim().replace(/\s+/g, ' ')
     const listId = options.listId ?? activeListId.value
     if (!clean || !listId) return null
     if (options.rule) {
-      await addRule(clean, listId, options.rule)
+      await doAddRule(clean, listId, options.rule)
       return null
     }
     const rkey = newRkey()
@@ -136,7 +139,7 @@ export function useTodos() {
     return rkey
   }
 
-  async function toggleTodo(rkey: string) {
+  async function doToggleTodo(rkey: string) {
     const row = todos.value.find((x) => x.rkey === rkey)
     if (!row) return
     const now = stamp()
@@ -147,7 +150,7 @@ export function useTodos() {
     await save('todo', rkey, value)
   }
 
-  async function editTodo(rkey: string, text: string) {
+  async function doEditTodo(rkey: string, text: string) {
     const row = todos.value.find((x) => x.rkey === rkey)
     const clean = text.trim().replace(/\s+/g, ' ')
     if (!row || !clean || clean === row.value.text) return
@@ -156,7 +159,7 @@ export function useTodos() {
     await save('todo', rkey, value)
   }
 
-  async function updateTodo(rkey: string, patch: TodoPatch) {
+  async function doUpdateTodo(rkey: string, patch: TodoPatch) {
     const row = todos.value.find((x) => x.rkey === rkey)
     if (!row) return
     const { text, notes, link, dueOn, remindAt, list } = patch
@@ -181,12 +184,12 @@ export function useTodos() {
     await save('todo', rkey, next)
   }
 
-  async function removeTodo(rkey: string) {
+  async function doRemoveTodo(rkey: string) {
     todos.value = todos.value.filter((x) => x.rkey !== rkey)
     await drop('todo', rkey)
   }
 
-  async function moveTodo(rkey: string, listId: string) {
+  async function doMoveTodo(rkey: string, listId: string) {
     const row = todos.value.find((x) => x.rkey === rkey)
     if (!row || row.value.list === listId) return
     const value: TodoValue = { ...row.value, list: listId, order: nextTopOrder(listId), updatedAt: stamp() }
@@ -194,12 +197,12 @@ export function useTodos() {
     await save('todo', rkey, value)
   }
 
-  async function clearDone(listId: string) {
+  async function doClearDone(listId: string) {
     const done = todos.value.filter((x) => x.value.list === listId && x.value.done)
-    for (const row of done) await removeTodo(row.rkey)
+    for (const row of done) await doRemoveTodo(row.rkey)
   }
 
-  async function addList(name: string): Promise<string | null> {
+  async function doAddList(name: string): Promise<string | null> {
     const clean = name.trim().replace(/\s+/g, ' ')
     if (!clean) return null
     const rkey = newRkey()
@@ -211,7 +214,7 @@ export function useTodos() {
     return rkey
   }
 
-  async function renameList(rkey: string, name: string) {
+  async function doRenameList(rkey: string, name: string) {
     const row = lists.value.find((l) => l.rkey === rkey)
     const clean = name.trim().replace(/\s+/g, ' ')
     if (!row || !clean || clean === row.value.name) return
@@ -220,16 +223,16 @@ export function useTodos() {
     await save('list', rkey, value)
   }
 
-  async function removeList(rkey: string) {
+  async function doRemoveList(rkey: string) {
     if (activeLists.value.length <= 1) return
-    for (const row of todos.value.filter((x) => x.value.list === rkey)) await removeTodo(row.rkey)
-    for (const row of rules.value.filter((x) => x.value.list === rkey)) await removeRule(row.rkey)
+    for (const row of todos.value.filter((x) => x.value.list === rkey)) await doRemoveTodo(row.rkey)
+    for (const row of rules.value.filter((x) => x.value.list === rkey)) await doRemoveRule(row.rkey)
     lists.value = lists.value.filter((l) => l.rkey !== rkey)
     await drop('list', rkey)
     if (storedActive.value === rkey) storedActive.value = ''
   }
 
-  async function addRule(text: string, listId: string, input: RuleInput): Promise<string> {
+  async function doAddRule(text: string, listId: string, input: RuleInput): Promise<string> {
     const rkey = newRkey()
     const value: RecurrenceValue = toPlain({ ...input, list: listId, text, createdAt: stamp() })
     setRule(rkey, value)
@@ -238,7 +241,7 @@ export function useTodos() {
     return rkey
   }
 
-  async function updateRule(rkey: string, patch: Partial<Omit<RecurrenceValue, 'createdAt'>>) {
+  async function doUpdateRule(rkey: string, patch: Partial<Omit<RecurrenceValue, 'createdAt'>>) {
     const row = rules.value.find((r) => r.rkey === rkey)
     if (!row) return
     const value: RecurrenceValue = { ...row.value, ...patch, updatedAt: stamp() }
@@ -247,9 +250,79 @@ export function useTodos() {
     await runRecurrence()
   }
 
-  async function removeRule(rkey: string) {
+  async function doRemoveRule(rkey: string) {
     rules.value = rules.value.filter((r) => r.rkey !== rkey)
     await drop('recurrence', rkey)
+  }
+
+  function snapshot(): Snapshot {
+    const map: Snapshot = new Map()
+    for (const row of lists.value) map.set(snapshotKey('list', row.rkey), row.value)
+    for (const row of todos.value) map.set(snapshotKey('todo', row.rkey), row.value)
+    for (const row of rules.value) map.set(snapshotKey('recurrence', row.rkey), row.value)
+    return map
+  }
+
+  function track<T>(job: () => Promise<T>): Promise<T> {
+    return history.track(snapshot, job)
+  }
+
+  function addTodo(text: string, options: { listId?: string; rule?: RuleInput } = {}) {
+    return track(() => doAddTodo(text, options))
+  }
+  function toggleTodo(rkey: string) {
+    return track(() => doToggleTodo(rkey))
+  }
+  function editTodo(rkey: string, text: string) {
+    return track(() => doEditTodo(rkey, text))
+  }
+  function updateTodo(rkey: string, patch: TodoPatch) {
+    return track(() => doUpdateTodo(rkey, patch))
+  }
+  function removeTodo(rkey: string) {
+    return track(() => doRemoveTodo(rkey))
+  }
+  function moveTodo(rkey: string, listId: string) {
+    return track(() => doMoveTodo(rkey, listId))
+  }
+  function clearDone(listId: string) {
+    return track(() => doClearDone(listId))
+  }
+  function addList(name: string) {
+    return track(() => doAddList(name))
+  }
+  function renameList(rkey: string, name: string) {
+    return track(() => doRenameList(rkey, name))
+  }
+  function removeList(rkey: string) {
+    return track(() => doRemoveList(rkey))
+  }
+  function addRule(text: string, listId: string, input: RuleInput) {
+    return track(() => doAddRule(text, listId, input))
+  }
+  function updateRule(rkey: string, patch: Partial<Omit<RecurrenceValue, 'createdAt'>>) {
+    return track(() => doUpdateRule(rkey, patch))
+  }
+  function removeRule(rkey: string) {
+    return track(() => doRemoveRule(rkey))
+  }
+
+  async function applyChanges(changes: Change[], direction: 'undo' | 'redo') {
+    for (const { collection, rkey, before, after } of changes) {
+      const target = direction === 'undo' ? before : after
+      if (target === null) {
+        if (collection === 'list') lists.value = lists.value.filter((x) => x.rkey !== rkey)
+        else if (collection === 'todo') todos.value = todos.value.filter((x) => x.rkey !== rkey)
+        else rules.value = rules.value.filter((x) => x.rkey !== rkey)
+        await drop(collection, rkey)
+        continue
+      }
+      const value = { ...(target as object), updatedAt: stamp() }
+      if (collection === 'list') setList(rkey, value as ListValue)
+      else if (collection === 'todo') setTodo(rkey, value as TodoValue)
+      else setRule(rkey, value as RecurrenceValue)
+      await save(collection, rkey, value as never)
+    }
   }
 
   let running: Promise<void> | null = null
@@ -322,5 +395,6 @@ export function useTodos() {
     updateRule,
     removeRule,
     runRecurrence,
+    applyChanges,
   }
 }

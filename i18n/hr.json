@@ -43,6 +43,13 @@
     "nextList": "Sljedeći popis",
     "previousList": "Prethodni popis"
   },
+  "history": {
+    "undo": "Poništi",
+    "redo": "Ponovi",
+    "undone": "Poništeno",
+    "redone": "Ponovljeno",
+    "label": "Povijest"
+  },
   "theme": {
     "system": "Sustav",
     "light": "Svijetla",
@@ -133,8 +140,7 @@
     "listLabel": "Zadaci",
     "announceDone": "Gotovo: {text}",
     "announceReopened": "Ponovno otvoreno: {text}",
-    "hideDone": "Sakrij dovršene",
-    "showDone": "Prikaži dovršene ({count})"
+    "hideDone": "Sakrij dovršene"
   },
   "lists": {
     "defaultName": "Zadaci",

@@ -80,6 +80,7 @@ useShortcuts(
 
         <SignInPrompt />
         <RecurringSection />
+        <HistoryButtons />
       </template>
       <template #fallback>
         <div class="space-y-2" aria-hidden="true">

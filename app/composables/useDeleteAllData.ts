@@ -1,5 +1,6 @@
 import { collections } from '~~/shared/atproto/collections'
 import { clearLocalData } from '~/utils/db'
+import { HISTORY_KEY } from '~/utils/history'
 
 export const DATA_DELETED_KEY = 'skytick-data-deleted'
 
@@ -7,6 +8,7 @@ type CollectionName = keyof typeof collections
 
 const DELETE_LAST: readonly CollectionName[] = ['list']
 const DEVICE_KEYS = [
+  HISTORY_KEY,
   'skytick-accent',
   'skytick-active-list',
   'skytick-dismissed-hints',

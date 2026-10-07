@@ -43,6 +43,13 @@
     "nextList": "Liste suivante",
     "previousList": "Liste précédente"
   },
+  "history": {
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "undone": "Annulé",
+    "redone": "Rétabli",
+    "label": "Historique"
+  },
   "theme": {
     "system": "Système",
     "light": "Clair",
@@ -133,8 +140,7 @@
     "listLabel": "Tâches",
     "announceDone": "Terminée : {text}",
     "announceReopened": "Rouverte : {text}",
-    "hideDone": "Masquer les tâches terminées",
-    "showDone": "Afficher les tâches terminées ({count})"
+    "hideDone": "Masquer les tâches terminées"
   },
   "lists": {
     "defaultName": "Tâches",

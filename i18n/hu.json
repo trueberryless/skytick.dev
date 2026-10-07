@@ -43,6 +43,13 @@
     "nextList": "Következő lista",
     "previousList": "Előző lista"
   },
+  "history": {
+    "undo": "Visszavonás",
+    "redo": "Újra",
+    "undone": "Visszavonva",
+    "redone": "Újra végrehajtva",
+    "label": "Előzmények"
+  },
   "theme": {
     "system": "Rendszer",
     "light": "Világos",
@@ -133,8 +140,7 @@
     "listLabel": "Feladatok",
     "announceDone": "Kész: {text}",
     "announceReopened": "Újranyitva: {text}",
-    "hideDone": "Befejezettek elrejtése",
-    "showDone": "Befejezettek megjelenítése ({count})"
+    "hideDone": "Befejezettek elrejtése"
   },
   "lists": {
     "defaultName": "Feladatok",

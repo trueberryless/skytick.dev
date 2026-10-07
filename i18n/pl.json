@@ -43,6 +43,13 @@
     "nextList": "Następna lista",
     "previousList": "Poprzednia lista"
   },
+  "history": {
+    "undo": "Cofnij",
+    "redo": "Ponów",
+    "undone": "Cofnięto",
+    "redone": "Ponowiono",
+    "label": "Historia"
+  },
   "theme": {
     "system": "Systemowy",
     "light": "Jasny",
@@ -133,8 +140,7 @@
     "listLabel": "Zadania",
     "announceDone": "Gotowe: {text}",
     "announceReopened": "Otwarto ponownie: {text}",
-    "hideDone": "Ukryj ukończone",
-    "showDone": "Pokaż ukończone ({count})"
+    "hideDone": "Ukryj ukończone"
   },
   "lists": {
     "defaultName": "Zadania",

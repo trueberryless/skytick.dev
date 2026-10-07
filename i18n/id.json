@@ -43,6 +43,13 @@
     "nextList": "Daftar berikutnya",
     "previousList": "Daftar sebelumnya"
   },
+  "history": {
+    "undo": "Urungkan",
+    "redo": "Ulangi",
+    "undone": "Dibatalkan",
+    "redone": "Diulangi",
+    "label": "Riwayat"
+  },
   "theme": {
     "system": "Sistem",
     "light": "Terang",
@@ -133,8 +140,7 @@
     "listLabel": "Tugas",
     "announceDone": "Selesai: {text}",
     "announceReopened": "Dibuka kembali: {text}",
-    "hideDone": "Sembunyikan yang selesai",
-    "showDone": "Tampilkan yang selesai ({count})"
+    "hideDone": "Sembunyikan yang selesai"
   },
   "lists": {
     "defaultName": "Tugas",

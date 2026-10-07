@@ -135,3 +135,28 @@ describe('shortcut groups', () => {
     expect(groups.value).toEqual([])
   })
 })
+
+describe('modified shortcuts', () => {
+  it('tells mod+z and mod+shift+z apart', async () => {
+    const undo = vi.fn()
+    const redo = vi.fn()
+    const wrapper = await mountShortcuts([
+      { keys: ['mod+z'], label: 'Undo', run: undo },
+      { keys: ['mod+shift+z', 'mod+y'], label: 'Redo', run: redo },
+    ])
+    press('z', { ctrlKey: true })
+    expect([undo.mock.calls.length, redo.mock.calls.length]).toEqual([1, 0])
+    press('z', { metaKey: true, shiftKey: true })
+    press('y', { ctrlKey: true })
+    expect([undo.mock.calls.length, redo.mock.calls.length]).toEqual([1, 2])
+    wrapper.unmount()
+  })
+
+  it('leaves native undo alone inside text fields', async () => {
+    const undo = vi.fn()
+    const wrapper = await mountShortcuts([{ keys: ['mod+z'], label: 'Undo', run: undo }])
+    press('z', { ctrlKey: true }, document.getElementById('input')!)
+    expect(undo).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+})

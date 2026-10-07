@@ -43,6 +43,13 @@
     "nextList": "পরের তালিকা",
     "previousList": "আগের তালিকা"
   },
+  "history": {
+    "undo": "পূর্বাবস্থায়",
+    "redo": "পুনরায় করুন",
+    "undone": "পূর্বাবস্থায় ফেরানো হয়েছে",
+    "redone": "পুনরায় করা হয়েছে",
+    "label": "ইতিহাস"
+  },
   "theme": {
     "system": "সিস্টেম",
     "light": "লাইট",
@@ -133,8 +140,7 @@
     "listLabel": "কাজ",
     "announceDone": "সম্পন্ন: {text}",
     "announceReopened": "আবার খোলা হয়েছে: {text}",
-    "hideDone": "সম্পন্নগুলো লুকান",
-    "showDone": "সম্পন্নগুলো দেখান ({count})"
+    "hideDone": "সম্পন্নগুলো লুকান"
   },
   "lists": {
     "defaultName": "কাজ",

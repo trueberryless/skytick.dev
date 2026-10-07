@@ -1,12 +1,13 @@
 <script setup lang="ts">
-const { current, setLocale, locales } = useLocale()
+const { current, locales } = useLocale()
+const { setPref } = useHistory()
 
 const items = computed(() =>
   locales.map((l) => ({
     label: l.name,
     type: 'checkbox' as const,
     checked: l.code === current.value,
-    onSelect: () => setLocale(l.code),
+    onSelect: () => void setPref('locale', l.code),
   })),
 )
 

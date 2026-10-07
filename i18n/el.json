@@ -43,6 +43,13 @@
     "nextList": "Επόμενη λίστα",
     "previousList": "Προηγούμενη λίστα"
   },
+  "history": {
+    "undo": "Αναίρεση",
+    "redo": "Επανάληψη",
+    "undone": "Αναιρέθηκε",
+    "redone": "Επαναλήφθηκε",
+    "label": "Ιστορικό"
+  },
   "theme": {
     "system": "Σύστημα",
     "light": "Φωτεινό",
@@ -133,8 +140,7 @@
     "listLabel": "Εργασίες",
     "announceDone": "Ολοκληρώθηκε: {text}",
     "announceReopened": "Άνοιξε ξανά: {text}",
-    "hideDone": "Απόκρυψη ολοκληρωμένων",
-    "showDone": "Εμφάνιση ολοκληρωμένων ({count})"
+    "hideDone": "Απόκρυψη ολοκληρωμένων"
   },
   "lists": {
     "defaultName": "Εργασίες",

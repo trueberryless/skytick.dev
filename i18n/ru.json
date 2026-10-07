@@ -43,6 +43,13 @@
     "nextList": "Следующий список",
     "previousList": "Предыдущий список"
   },
+  "history": {
+    "undo": "Отменить",
+    "redo": "Повторить",
+    "undone": "Отменено",
+    "redone": "Повторено",
+    "label": "История"
+  },
   "theme": {
     "system": "Системная",
     "light": "Светлая",
@@ -133,8 +140,7 @@
     "listLabel": "Задачи",
     "announceDone": "Выполнено: {text}",
     "announceReopened": "Возобновлено: {text}",
-    "hideDone": "Скрыть выполненные",
-    "showDone": "Показать выполненные ({count})"
+    "hideDone": "Скрыть выполненные"
   },
   "lists": {
     "defaultName": "Задачи",

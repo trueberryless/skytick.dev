@@ -43,6 +43,13 @@
     "nextList": "لیستی دواتر",
     "previousList": "لیستی پێشوو"
   },
+  "history": {
+    "undo": "پاشگەزبوونەوە",
+    "redo": "دووبارەکردنەوە",
+    "undone": "پاشگەزبووەوە",
+    "redone": "دووبارە کرایەوە",
+    "label": "مێژوو"
+  },
   "theme": {
     "system": "سیستەم",
     "light": "ڕووناک",
@@ -133,8 +140,7 @@
     "listLabel": "ئەرکەکان",
     "announceDone": "تەواو بوو: {text}",
     "announceReopened": "دووبارە کرایەوە: {text}",
-    "hideDone": "شاردنەوەی تەواوبووەکان",
-    "showDone": "پیشاندانی تەواوبووەکان ({count})"
+    "hideDone": "شاردنەوەی تەواوبووەکان"
   },
   "lists": {
     "defaultName": "ئەرکەکان",

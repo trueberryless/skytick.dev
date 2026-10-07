@@ -43,6 +43,13 @@
     "nextList": "Llista següent",
     "previousList": "Llista anterior"
   },
+  "history": {
+    "undo": "Desfés",
+    "redo": "Refés",
+    "undone": "Desfet",
+    "redone": "Refet",
+    "label": "Historial"
+  },
   "theme": {
     "system": "Sistema",
     "light": "Clar",
@@ -133,8 +140,7 @@
     "listLabel": "Tasques",
     "announceDone": "Feta: {text}",
     "announceReopened": "Represa: {text}",
-    "hideDone": "Amaga les completades",
-    "showDone": "Mostra les completades ({count})"
+    "hideDone": "Amaga les completades"
   },
   "lists": {
     "defaultName": "Tasques",

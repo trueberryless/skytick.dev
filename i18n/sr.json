@@ -43,6 +43,13 @@
     "nextList": "Следећа листа",
     "previousList": "Претходна листа"
   },
+  "history": {
+    "undo": "Опозови",
+    "redo": "Понови",
+    "undone": "Опозвано",
+    "redone": "Поновљено",
+    "label": "Историја"
+  },
   "theme": {
     "system": "Системска",
     "light": "Светла",
@@ -133,8 +140,7 @@
     "listLabel": "Задаци",
     "announceDone": "Готово: {text}",
     "announceReopened": "Поново отворено: {text}",
-    "hideDone": "Сакриј завршене",
-    "showDone": "Прикажи завршене ({count})"
+    "hideDone": "Сакриј завршене"
   },
   "lists": {
     "defaultName": "Задаци",

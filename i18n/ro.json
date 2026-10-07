@@ -43,6 +43,13 @@
     "nextList": "Lista următoare",
     "previousList": "Lista anterioară"
   },
+  "history": {
+    "undo": "Anulează",
+    "redo": "Refă",
+    "undone": "Anulat",
+    "redone": "Refăcut",
+    "label": "Istoric"
+  },
   "theme": {
     "system": "Sistem",
     "light": "Luminos",
@@ -133,8 +140,7 @@
     "listLabel": "Sarcini",
     "announceDone": "Gata: {text}",
     "announceReopened": "Redeschisă: {text}",
-    "hideDone": "Ascunde finalizate",
-    "showDone": "Arată finalizate ({count})"
+    "hideDone": "Ascunde finalizate"
   },
   "lists": {
     "defaultName": "Sarcini",

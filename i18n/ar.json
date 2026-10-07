@@ -43,6 +43,13 @@
     "nextList": "القائمة التالية",
     "previousList": "القائمة السابقة"
   },
+  "history": {
+    "undo": "تراجع",
+    "redo": "إعادة",
+    "undone": "تم التراجع",
+    "redone": "تمت الإعادة",
+    "label": "السجل"
+  },
   "theme": {
     "system": "النظام",
     "light": "فاتح",
@@ -133,8 +140,7 @@
     "listLabel": "المهام",
     "announceDone": "تم: {text}",
     "announceReopened": "أُعيد فتحها: {text}",
-    "hideDone": "إخفاء المكتملة",
-    "showDone": "إظهار المكتملة ({count})"
+    "hideDone": "إخفاء المكتملة"
   },
   "lists": {
     "defaultName": "المهام",

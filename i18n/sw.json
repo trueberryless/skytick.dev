@@ -43,6 +43,13 @@
     "nextList": "Orodha inayofuata",
     "previousList": "Orodha iliyotangulia"
   },
+  "history": {
+    "undo": "Tendua",
+    "redo": "Rudia",
+    "undone": "Imetenduliwa",
+    "redone": "Imerudiwa",
+    "label": "Historia"
+  },
   "theme": {
     "system": "Mfumo",
     "light": "Nyepesi",
@@ -133,8 +140,7 @@
     "listLabel": "Kazi",
     "announceDone": "Imekamilika: {text}",
     "announceReopened": "Imefunguliwa tena: {text}",
-    "hideDone": "Ficha zilizokamilika",
-    "showDone": "Onyesha zilizokamilika ({count})"
+    "hideDone": "Ficha zilizokamilika"
   },
   "lists": {
     "defaultName": "Kazi",

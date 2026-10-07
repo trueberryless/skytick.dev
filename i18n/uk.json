@@ -43,6 +43,13 @@
     "nextList": "Наступний список",
     "previousList": "Попередній список"
   },
+  "history": {
+    "undo": "Скасувати",
+    "redo": "Повторити",
+    "undone": "Скасовано",
+    "redone": "Повторено",
+    "label": "Історія"
+  },
   "theme": {
     "system": "Системна",
     "light": "Світла",
@@ -133,8 +140,7 @@
     "listLabel": "Завдання",
     "announceDone": "Виконано: {text}",
     "announceReopened": "Відновлено: {text}",
-    "hideDone": "Сховати виконані",
-    "showDone": "Показати виконані ({count})"
+    "hideDone": "Сховати виконані"
   },
   "lists": {
     "defaultName": "Завдання",

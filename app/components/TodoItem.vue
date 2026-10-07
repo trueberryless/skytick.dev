@@ -83,11 +83,12 @@ defineExpose({ startEdit })
 
 <template>
   <div
-    class="group flex items-start gap-2 rounded-lg px-1 py-1 transition-colors focus-within:bg-(--ui-bg-muted) hover:bg-(--ui-bg-muted)"
+    class="group flex items-start gap-3 rounded-lg px-3 py-2 transition-colors focus-within:bg-(--ui-bg-muted) hover:bg-(--ui-bg-muted)"
     :class="{ 'todo-done': checked }"
     :data-todo="row.rkey"
   >
     <TodoCheckbox
+      class="mt-0.5"
       :checked="checked"
       :label="$t(checked ? 'todo.markOpen' : 'todo.markDone', { text: row.value.text })"
       @toggle="emit('toggle')"
@@ -99,16 +100,16 @@ defineExpose({ startEdit })
         v-model="draft"
         type="text"
         maxlength="500"
-        class="border-default bg-default w-full rounded-md border px-2 py-1 text-base"
+        class="border-default bg-default -mx-[9px] -my-1 h-8 w-[calc(100%+18px)] rounded-md border px-2 text-base"
         :aria-label="$t('todo.edit')"
         @blur="commit"
         @keydown.esc.prevent="cancel"
       />
     </form>
-    <div v-else class="min-w-0 flex-1 py-1">
+    <div v-else class="min-w-0 flex-1">
       <button
         type="button"
-        class="block w-full cursor-text text-start text-base focus:outline-none focus-visible:underline"
+        class="block w-full cursor-text text-start text-base leading-6 focus:outline-none focus-visible:underline"
         @dblclick="startEdit"
         @keydown.f2.prevent="startEdit"
       >
@@ -154,7 +155,7 @@ defineExpose({ startEdit })
         color="neutral"
         variant="ghost"
         size="sm"
-        class="opacity-100 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100 [@media(hover:hover)]:opacity-0"
+        class="-my-1 opacity-100 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100 [@media(hover:hover)]:opacity-0"
         :aria-label="$t('todo.actions', { text: row.value.text })"
       />
     </UDropdownMenu>

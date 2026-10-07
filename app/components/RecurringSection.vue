@@ -34,9 +34,9 @@ const rows = computed(() =>
 <template>
   <div
     v-if="flags.recurringSection"
-    class="pointer-events-none fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 md:bottom-24"
+    class="pointer-events-none fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 m-0 md:bottom-24"
   >
-    <div class="mx-auto max-w-5xl px-4">
+    <div class="mx-auto flex max-w-5xl px-4">
       <UPopover :content="{ side: 'top', align: 'start', sideOffset: 8, collisionPadding: 16 }">
         <button
           type="button"

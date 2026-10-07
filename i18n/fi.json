@@ -43,6 +43,13 @@
     "nextList": "Seuraava lista",
     "previousList": "Edellinen lista"
   },
+  "history": {
+    "undo": "Kumoa",
+    "redo": "Tee uudelleen",
+    "undone": "Kumottu",
+    "redone": "Tehty uudelleen",
+    "label": "Historia"
+  },
   "theme": {
     "system": "Järjestelmä",
     "light": "Vaalea",
@@ -133,8 +140,7 @@
     "listLabel": "Tehtävät",
     "announceDone": "Tehty: {text}",
     "announceReopened": "Avattu uudelleen: {text}",
-    "hideDone": "Piilota valmiit",
-    "showDone": "Näytä valmiit ({count})"
+    "hideDone": "Piilota valmiit"
   },
   "lists": {
     "defaultName": "Tehtävät",

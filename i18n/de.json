@@ -43,6 +43,13 @@
     "nextList": "Nächste Liste",
     "previousList": "Vorherige Liste"
   },
+  "history": {
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "undone": "Rückgängig gemacht",
+    "redone": "Wiederholt",
+    "label": "Verlauf"
+  },
   "theme": {
     "system": "System",
     "light": "Hell",
@@ -133,8 +140,7 @@
     "listLabel": "Aufgaben",
     "announceDone": "Erledigt: {text}",
     "announceReopened": "Wieder geöffnet: {text}",
-    "hideDone": "Erledigte ausblenden",
-    "showDone": "Erledigte anzeigen ({count})"
+    "hideDone": "Erledigte ausblenden"
   },
   "lists": {
     "defaultName": "Aufgaben",

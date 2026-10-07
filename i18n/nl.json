@@ -43,6 +43,13 @@
     "nextList": "Volgende lijst",
     "previousList": "Vorige lijst"
   },
+  "history": {
+    "undo": "Ongedaan maken",
+    "redo": "Opnieuw",
+    "undone": "Ongedaan gemaakt",
+    "redone": "Opnieuw gedaan",
+    "label": "Geschiedenis"
+  },
   "theme": {
     "system": "Systeem",
     "light": "Licht",
@@ -133,8 +140,7 @@
     "listLabel": "Taken",
     "announceDone": "Klaar: {text}",
     "announceReopened": "Heropend: {text}",
-    "hideDone": "Voltooide verbergen",
-    "showDone": "Voltooide tonen ({count})"
+    "hideDone": "Voltooide verbergen"
   },
   "lists": {
     "defaultName": "Taken",

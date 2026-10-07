@@ -43,6 +43,13 @@
     "nextList": "Susunod na listahan",
     "previousList": "Nakaraang listahan"
   },
+  "history": {
+    "undo": "I-undo",
+    "redo": "I-redo",
+    "undone": "Na-undo",
+    "redone": "Na-redo",
+    "label": "Kasaysayan"
+  },
   "theme": {
     "system": "System",
     "light": "Light",
@@ -133,8 +140,7 @@
     "listLabel": "Mga gawain",
     "announceDone": "Tapos na: {text}",
     "announceReopened": "Muling binuksan: {text}",
-    "hideDone": "Itago ang tapos na",
-    "showDone": "Ipakita ang tapos na ({count})"
+    "hideDone": "Itago ang tapos na"
   },
   "lists": {
     "defaultName": "Mga gawain",

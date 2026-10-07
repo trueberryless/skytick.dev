@@ -43,6 +43,13 @@
     "nextList": "Næste liste",
     "previousList": "Forrige liste"
   },
+  "history": {
+    "undo": "Fortryd",
+    "redo": "Gentag",
+    "undone": "Fortrudt",
+    "redone": "Gentaget",
+    "label": "Historik"
+  },
   "theme": {
     "system": "System",
     "light": "Lys",
@@ -133,8 +140,7 @@
     "listLabel": "Opgaver",
     "announceDone": "Færdig: {text}",
     "announceReopened": "Genåbnet: {text}",
-    "hideDone": "Skjul fuldførte",
-    "showDone": "Vis fuldførte ({count})"
+    "hideDone": "Skjul fuldførte"
   },
   "lists": {
     "defaultName": "Opgaver",

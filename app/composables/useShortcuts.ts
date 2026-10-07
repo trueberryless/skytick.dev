@@ -60,7 +60,7 @@ function eventToken(event: KeyboardEvent): string | null {
   if (event.altKey || !event.key) return null
   const key = event.key === ' ' ? 'space' : event.key.toLowerCase()
   if (['shift', 'control', 'meta', 'alt', 'dead', 'unidentified', 'process'].includes(key)) return null
-  if (event.ctrlKey || event.metaKey) return `mod+${key}`
+  if (event.ctrlKey || event.metaKey) return event.shiftKey ? `mod+shift+${key}` : `mod+${key}`
   if (event.shiftKey && /^[a-z]$/.test(key)) return `shift+${key}`
   return key
 }

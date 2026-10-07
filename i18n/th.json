@@ -43,6 +43,13 @@
     "nextList": "รายการถัดไป",
     "previousList": "รายการก่อนหน้า"
   },
+  "history": {
+    "undo": "เลิกทำ",
+    "redo": "ทำซ้ำ",
+    "undone": "เลิกทำแล้ว",
+    "redone": "ทำซ้ำแล้ว",
+    "label": "ประวัติ"
+  },
   "theme": {
     "system": "ตามระบบ",
     "light": "สว่าง",
@@ -133,8 +140,7 @@
     "listLabel": "งาน",
     "announceDone": "เสร็จแล้ว: {text}",
     "announceReopened": "เปิดใหม่: {text}",
-    "hideDone": "ซ่อนที่เสร็จแล้ว",
-    "showDone": "แสดงที่เสร็จแล้ว ({count})"
+    "hideDone": "ซ่อนที่เสร็จแล้ว"
   },
   "lists": {
     "defaultName": "งาน",

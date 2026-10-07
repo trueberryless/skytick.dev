@@ -2,12 +2,13 @@
 import { useI18n } from 'vue-i18n'
 import type { StorageTarget } from '~/utils/db'
 import { clearLocalData } from '~/utils/db'
+import { HISTORY_KEY } from '~/utils/history'
 
 const { t } = useI18n()
 useHead(() => ({ title: `${t('settings.title')} · Skytick` }))
 
 const colorMode = useColorMode()
-const { accent, setAccent } = useAccent()
+const { accent } = useAccent()
 const loggedIn = useIsLoggedIn()
 const toast = useToast()
 const shortcutsEnabled = useShortcutsEnabled()
@@ -17,6 +18,24 @@ const { target, setTarget, enqueueEverything, flush } = useSync()
 const { download } = useExport()
 const { running: deletingAll, done: deletedCount, total: deleteTotal, deleteAll } = useDeleteAllData()
 const { available: installAvailable, installed } = useInstallApp()
+const { ready, todos, activeLists, clearDone } = useTodos()
+const hideDone = useHideDone()
+const { setPref } = useHistory()
+
+const hideDoneModel = computed({
+  get: () => hideDone.value,
+  set: (value: boolean) => void setPref('hideDone', value),
+})
+const shortcutsModel = computed({
+  get: () => shortcutsEnabled.value,
+  set: (value: boolean) => void setPref('singleKey', value),
+})
+
+const doneCount = computed(() => todos.value.filter((x) => x.value.done).length)
+
+async function clearAllDone() {
+  for (const list of activeLists.value) await clearDone(list.rkey)
+}
 
 onMounted(() => {
   if (loggedIn.value) void ensure()
@@ -25,7 +44,7 @@ onMounted(() => {
 const theme = computed({
   get: () => colorMode.preference,
   set: (value: string) => {
-    colorMode.preference = value
+    void setPref('theme', value)
   },
 })
 const themeItems = computed(() => [
@@ -36,7 +55,7 @@ const themeItems = computed(() => [
 
 const localAccent = ref(accent.value)
 watch(accent, (v) => (localAccent.value = v))
-watch(localAccent, (value) => setAccent(value))
+watch(localAccent, (value) => void setPref('accent', value))
 
 const storageItems = computed(() => [
   { value: 'vault', label: t('storage.private'), description: t('storage.privateBody') },
@@ -70,6 +89,9 @@ async function deleteAllData() {
 
 async function deleteLocal() {
   await clearLocalData()
+  try {
+    localStorage.removeItem(HISTORY_KEY)
+  } catch {}
   window.location.href = '/'
 }
 </script>
@@ -121,6 +143,26 @@ async function deleteLocal() {
       </div>
     </section>
 
+    <ClientOnly>
+      <section v-if="ready" class="space-y-4">
+        <h2 class="text-lg font-semibold">{{ $t('todo.listLabel') }}</h2>
+        <div class="border-default divide-default divide-y rounded-lg border">
+          <SettingsRow v-model="hideDoneModel" flush :title="$t('todo.hideDone')" />
+          <div class="p-4">
+            <UButton
+              icon="i-lucide-eraser"
+              color="neutral"
+              variant="subtle"
+              :label="$t('todo.clearDone', doneCount)"
+              :disabled="doneCount === 0"
+              @click="clearAllDone"
+            />
+          </div>
+        </div>
+        <ListManager />
+      </section>
+    </ClientOnly>
+
     <section class="space-y-4">
       <h2 class="text-lg font-semibold">{{ $t('settings.storage') }}</h2>
       <ClientOnly>
@@ -159,7 +201,7 @@ async function deleteLocal() {
     <section class="space-y-4">
       <h2 class="text-lg font-semibold">{{ $t('settings.keyboard') }}</h2>
       <SettingsRow
-        v-model="shortcutsEnabled"
+        v-model="shortcutsModel"
         :title="$t('shortcuts.singleKey')"
         :description="$t('shortcuts.singleKeyHint')"
       />

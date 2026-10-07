@@ -43,6 +43,13 @@
     "nextList": "فهرست بعدی",
     "previousList": "فهرست قبلی"
   },
+  "history": {
+    "undo": "واگرد",
+    "redo": "ازنو",
+    "undone": "واگرد شد",
+    "redone": "ازنو انجام شد",
+    "label": "تاریخچه"
+  },
   "theme": {
     "system": "سیستم",
     "light": "روشن",
@@ -133,8 +140,7 @@
     "listLabel": "کارها",
     "announceDone": "انجام شد: {text}",
     "announceReopened": "دوباره باز شد: {text}",
-    "hideDone": "پنهان کردن انجام‌شده‌ها",
-    "showDone": "نمایش انجام‌شده‌ها ({count})"
+    "hideDone": "پنهان کردن انجام‌شده‌ها"
   },
   "lists": {
     "defaultName": "کارها",

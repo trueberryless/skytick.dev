@@ -43,6 +43,13 @@
     "nextList": "Ďalší zoznam",
     "previousList": "Predchádzajúci zoznam"
   },
+  "history": {
+    "undo": "Späť",
+    "redo": "Znova",
+    "undone": "Vrátené späť",
+    "redone": "Vykonané znova",
+    "label": "História"
+  },
   "theme": {
     "system": "Systémový",
     "light": "Svetlý",
@@ -133,8 +140,7 @@
     "listLabel": "Úlohy",
     "announceDone": "Hotovo: {text}",
     "announceReopened": "Znova otvorené: {text}",
-    "hideDone": "Skryť dokončené",
-    "showDone": "Zobraziť dokončené ({count})"
+    "hideDone": "Skryť dokončené"
   },
   "lists": {
     "defaultName": "Úlohy",

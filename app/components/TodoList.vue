@@ -4,13 +4,13 @@ import { useI18n } from 'vue-i18n'
 const props = defineProps<{ listId: string }>()
 
 const { t } = useI18n()
-const { todos, toggleTodo, clearDone } = useTodos()
+const { todos, toggleTodo } = useTodos()
 
 const SETTLE_MS = 650
 const lingering = ref(new Map<string, boolean>())
 const timers = new Map<string, ReturnType<typeof setTimeout>>()
 const announcement = ref('')
-const hideDone = useLocalStorage('skytick-hide-done', false)
+const hideDone = useHideDone()
 
 const rows = computed(() => {
   const own = todos.value.filter((x) => x.value.list === props.listId)
@@ -69,26 +69,6 @@ defineExpose({ toggle })
         {{ $t('todo.allDone') }}
       </p>
     </Transition>
-
-    <div v-if="doneCount > 0" class="mt-4 flex flex-wrap items-center justify-end gap-1">
-      <UButton
-        color="neutral"
-        variant="ghost"
-        size="xs"
-        :icon="hideDone ? 'i-lucide-eye' : 'i-lucide-eye-off'"
-        :aria-pressed="hideDone"
-        :label="hideDone ? $t('todo.showDone', doneCount) : $t('todo.hideDone')"
-        @click="hideDone = !hideDone"
-      />
-      <UButton
-        color="neutral"
-        variant="ghost"
-        size="xs"
-        icon="i-lucide-eraser"
-        :label="$t('todo.clearDone', doneCount)"
-        @click="clearDone(listId)"
-      />
-    </div>
 
     <p class="sr-only" role="status" aria-live="polite">{{ announcement }}</p>
   </section>

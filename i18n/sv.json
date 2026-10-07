@@ -43,6 +43,13 @@
     "nextList": "Nästa lista",
     "previousList": "Föregående lista"
   },
+  "history": {
+    "undo": "Ångra",
+    "redo": "Gör om",
+    "undone": "Ångrat",
+    "redone": "Gjort om",
+    "label": "Historik"
+  },
   "theme": {
     "system": "System",
     "light": "Ljust",
@@ -133,8 +140,7 @@
     "listLabel": "Uppgifter",
     "announceDone": "Klart: {text}",
     "announceReopened": "Återöppnad: {text}",
-    "hideDone": "Dölj slutförda",
-    "showDone": "Visa slutförda ({count})"
+    "hideDone": "Dölj slutförda"
   },
   "lists": {
     "defaultName": "Uppgifter",

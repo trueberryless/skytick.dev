@@ -43,6 +43,13 @@
     "nextList": "Neste liste",
     "previousList": "Forrige liste"
   },
+  "history": {
+    "undo": "Angre",
+    "redo": "Gjør om",
+    "undone": "Angret",
+    "redone": "Gjort om",
+    "label": "Historikk"
+  },
   "theme": {
     "system": "System",
     "light": "Lys",
@@ -133,8 +140,7 @@
     "listLabel": "Oppgaver",
     "announceDone": "Ferdig: {text}",
     "announceReopened": "Gjenåpnet: {text}",
-    "hideDone": "Skjul fullførte",
-    "showDone": "Vis fullførte ({count})"
+    "hideDone": "Skjul fullførte"
   },
   "lists": {
     "defaultName": "Oppgaver",

@@ -43,6 +43,13 @@
     "nextList": "اگلی فہرست",
     "previousList": "پچھلی فہرست"
   },
+  "history": {
+    "undo": "کالعدم کریں",
+    "redo": "دوبارہ کریں",
+    "undone": "کالعدم کر دیا گیا",
+    "redone": "دوبارہ کر دیا گیا",
+    "label": "تاریخ"
+  },
   "theme": {
     "system": "سسٹم",
     "light": "روشن",
@@ -133,8 +140,7 @@
     "listLabel": "کام",
     "announceDone": "مکمل: {text}",
     "announceReopened": "دوبارہ کھولا گیا: {text}",
-    "hideDone": "مکمل شدہ چھپائیں",
-    "showDone": "مکمل شدہ دکھائیں ({count})"
+    "hideDone": "مکمل شدہ چھپائیں"
   },
   "lists": {
     "defaultName": "کام",

@@ -43,6 +43,13 @@
     "nextList": "Lista successiva",
     "previousList": "Lista precedente"
   },
+  "history": {
+    "undo": "Annulla",
+    "redo": "Ripeti",
+    "undone": "Annullato",
+    "redone": "Ripetuto",
+    "label": "Cronologia"
+  },
   "theme": {
     "system": "Sistema",
     "light": "Chiaro",
@@ -133,8 +140,7 @@
     "listLabel": "Attività",
     "announceDone": "Completata: {text}",
     "announceReopened": "Riaperta: {text}",
-    "hideDone": "Nascondi completate",
-    "showDone": "Mostra completate ({count})"
+    "hideDone": "Nascondi completate"
   },
   "lists": {
     "defaultName": "Attività",

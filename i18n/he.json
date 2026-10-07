@@ -43,6 +43,13 @@
     "nextList": "הרשימה הבאה",
     "previousList": "הרשימה הקודמת"
   },
+  "history": {
+    "undo": "ביטול",
+    "redo": "ביצוע חוזר",
+    "undone": "בוטל",
+    "redone": "בוצע שוב",
+    "label": "היסטוריה"
+  },
   "theme": {
     "system": "מערכת",
     "light": "בהיר",
@@ -133,8 +140,7 @@
     "listLabel": "משימות",
     "announceDone": "בוצע: {text}",
     "announceReopened": "נפתחה מחדש: {text}",
-    "hideDone": "הסתרת שהושלמו",
-    "showDone": "הצגת שהושלמו ({count})"
+    "hideDone": "הסתרת שהושלמו"
   },
   "lists": {
     "defaultName": "משימות",

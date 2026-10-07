@@ -43,6 +43,13 @@
     "nextList": "अगली सूची",
     "previousList": "पिछली सूची"
   },
+  "history": {
+    "undo": "पूर्ववत करें",
+    "redo": "फिर से करें",
+    "undone": "पूर्ववत किया गया",
+    "redone": "फिर से किया गया",
+    "label": "इतिहास"
+  },
   "theme": {
     "system": "सिस्टम",
     "light": "लाइट",
@@ -133,8 +140,7 @@
     "listLabel": "कार्य",
     "announceDone": "पूरा हुआ: {text}",
     "announceReopened": "फिर से खोला गया: {text}",
-    "hideDone": "पूरे हुए छिपाएँ",
-    "showDone": "पूरे हुए दिखाएँ ({count})"
+    "hideDone": "पूरे हुए छिपाएँ"
   },
   "lists": {
     "defaultName": "कार्य",

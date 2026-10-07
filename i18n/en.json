@@ -43,6 +43,13 @@
     "nextList": "Next list",
     "previousList": "Previous list"
   },
+  "history": {
+    "undo": "Undo",
+    "redo": "Redo",
+    "undone": "Undone",
+    "redone": "Redone",
+    "label": "History"
+  },
   "theme": {
     "system": "System",
     "light": "Light",
@@ -133,8 +140,7 @@
     "listLabel": "Tasks",
     "announceDone": "Done: {text}",
     "announceReopened": "Reopened: {text}",
-    "hideDone": "Hide completed",
-    "showDone": "Show completed ({count})"
+    "hideDone": "Hide completed"
   },
   "lists": {
     "defaultName": "Tasks",

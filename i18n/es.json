@@ -43,6 +43,13 @@
     "nextList": "Lista siguiente",
     "previousList": "Lista anterior"
   },
+  "history": {
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "undone": "Deshecho",
+    "redone": "Rehecho",
+    "label": "Historial"
+  },
   "theme": {
     "system": "Sistema",
     "light": "Claro",
@@ -133,8 +140,7 @@
     "listLabel": "Tareas",
     "announceDone": "Hecha: {text}",
     "announceReopened": "Reabierta: {text}",
-    "hideDone": "Ocultar completadas",
-    "showDone": "Mostrar completadas ({count})"
+    "hideDone": "Ocultar completadas"
   },
   "lists": {
     "defaultName": "Tareas",

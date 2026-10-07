@@ -43,6 +43,13 @@
     "nextList": "次のリスト",
     "previousList": "前のリスト"
   },
+  "history": {
+    "undo": "元に戻す",
+    "redo": "やり直す",
+    "undone": "元に戻しました",
+    "redone": "やり直しました",
+    "label": "履歴"
+  },
   "theme": {
     "system": "システム",
     "light": "ライト",
@@ -133,8 +140,7 @@
     "listLabel": "タスク",
     "announceDone": "完了：{text}",
     "announceReopened": "未完了に戻しました：{text}",
-    "hideDone": "完了を非表示",
-    "showDone": "完了を表示（{count}）"
+    "hideDone": "完了を非表示"
   },
   "lists": {
     "defaultName": "タスク",

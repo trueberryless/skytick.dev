@@ -43,6 +43,13 @@
     "nextList": "Další seznam",
     "previousList": "Předchozí seznam"
   },
+  "history": {
+    "undo": "Zpět",
+    "redo": "Znovu",
+    "undone": "Vráceno zpět",
+    "redone": "Provedeno znovu",
+    "label": "Historie"
+  },
   "theme": {
     "system": "Systémový",
     "light": "Světlý",
@@ -133,8 +140,7 @@
     "listLabel": "Úkoly",
     "announceDone": "Hotovo: {text}",
     "announceReopened": "Znovu otevřeno: {text}",
-    "hideDone": "Skrýt dokončené",
-    "showDone": "Zobrazit dokončené ({count})"
+    "hideDone": "Skrýt dokončené"
   },
   "lists": {
     "defaultName": "Úkoly",

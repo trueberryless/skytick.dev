@@ -48,6 +48,7 @@ function startRename(rkey: string, current: string) {
 }
 
 const menu = computed<DropdownMenuItem[] | DropdownMenuItem[][]>(() => [
+  [{ label: t('lists.add'), icon: 'i-lucide-list-plus', onSelect: () => void startAdd() }],
   [
     {
       label: t('lists.rename'),
@@ -78,7 +79,7 @@ defineExpose({ startAdd })
 </script>
 
 <template>
-  <div class="flex items-center gap-1">
+  <div v-if="flags.listSwitcher || adding" class="flex items-center gap-1">
     <div
       v-if="flags.listSwitcher"
       role="tablist"
@@ -92,7 +93,7 @@ defineExpose({ startAdd })
           v-model="name"
           type="text"
           maxlength="100"
-          class="border-default bg-default w-32 rounded-full border px-3 py-1 text-sm"
+          class="border-default bg-default h-8 w-32 rounded-full border px-[11px] text-sm"
           :aria-label="$t('lists.rename')"
           @blur="commitRename(list.rkey)"
           @keydown.enter.prevent="commitRename(list.rkey)"
@@ -105,7 +106,7 @@ defineExpose({ startAdd })
           :data-tab="list.rkey"
           :aria-selected="list.rkey === activeListId"
           :tabindex="list.rkey === activeListId ? 0 : -1"
-          class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium transition-colors"
+          class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors"
           :class="list.rkey === activeListId ? 'bg-accent' : 'text-muted hover:bg-elevated'"
           @click="setActiveList(list.rkey)"
           @keydown="onKeydown($event, index)"
@@ -123,24 +124,13 @@ defineExpose({ startAdd })
       v-model="name"
       type="text"
       maxlength="100"
-      class="border-default bg-default w-36 rounded-full border px-3 py-1 text-sm"
+      class="border-default bg-default h-8 w-36 rounded-full border px-[11px] text-sm"
       :placeholder="$t('lists.namePlaceholder')"
       :aria-label="$t('lists.namePlaceholder')"
       @blur="commitAdd"
       @keydown.enter.prevent="commitAdd"
       @keydown.esc.prevent="adding = false"
     />
-    <UButton
-      v-else
-      icon="i-lucide-plus"
-      color="neutral"
-      variant="ghost"
-      size="sm"
-      :aria-label="$t('lists.add')"
-      :title="$t('lists.add')"
-      @click="startAdd"
-    />
-
     <UDropdownMenu v-if="flags.listSwitcher" :items="menu" :content="{ align: 'end' }">
       <UButton
         icon="i-lucide-ellipsis"

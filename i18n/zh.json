@@ -43,6 +43,13 @@
     "nextList": "下一个列表",
     "previousList": "上一个列表"
   },
+  "history": {
+    "undo": "撤销",
+    "redo": "重做",
+    "undone": "已撤销",
+    "redone": "已重做",
+    "label": "历史记录"
+  },
   "theme": {
     "system": "跟随系统",
     "light": "浅色",
@@ -133,8 +140,7 @@
     "listLabel": "任务",
     "announceDone": "已完成：{text}",
     "announceReopened": "已重新打开：{text}",
-    "hideDone": "隐藏已完成",
-    "showDone": "显示已完成（{count}）"
+    "hideDone": "隐藏已完成"
   },
   "lists": {
     "defaultName": "任务",

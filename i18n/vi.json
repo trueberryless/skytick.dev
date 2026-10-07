@@ -43,6 +43,13 @@
     "nextList": "Danh sách tiếp theo",
     "previousList": "Danh sách trước"
   },
+  "history": {
+    "undo": "Hoàn tác",
+    "redo": "Làm lại",
+    "undone": "Đã hoàn tác",
+    "redone": "Đã làm lại",
+    "label": "Lịch sử"
+  },
   "theme": {
     "system": "Theo hệ thống",
     "light": "Sáng",
@@ -133,8 +140,7 @@
     "listLabel": "Công việc",
     "announceDone": "Đã xong: {text}",
     "announceReopened": "Đã mở lại: {text}",
-    "hideDone": "Ẩn mục đã xong",
-    "showDone": "Hiện mục đã xong ({count})"
+    "hideDone": "Ẩn mục đã xong"
   },
   "lists": {
     "defaultName": "Công việc",

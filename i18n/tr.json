@@ -43,6 +43,13 @@
     "nextList": "Sonraki liste",
     "previousList": "Önceki liste"
   },
+  "history": {
+    "undo": "Geri al",
+    "redo": "Yinele",
+    "undone": "Geri alındı",
+    "redone": "Yinelendi",
+    "label": "Geçmiş"
+  },
   "theme": {
     "system": "Sistem",
     "light": "Açık",
@@ -133,8 +140,7 @@
     "listLabel": "Görevler",
     "announceDone": "Tamamlandı: {text}",
     "announceReopened": "Yeniden açıldı: {text}",
-    "hideDone": "Tamamlananları gizle",
-    "showDone": "Tamamlananları göster ({count})"
+    "hideDone": "Tamamlananları gizle"
   },
   "lists": {
     "defaultName": "Görevler",

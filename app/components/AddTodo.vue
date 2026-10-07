@@ -37,7 +37,7 @@ defineExpose({ focus })
 <template>
   <form class="space-y-2" @submit.prevent="submit">
     <div
-      class="border-default bg-default flex items-center gap-2 rounded-xl border px-3 py-2 shadow-xs transition-shadow focus-within:shadow-md focus-within:ring-2 focus-within:ring-(--accent)"
+      class="bg-default flex items-center gap-3 rounded-xl px-3 py-2 shadow-xs ring-1 ring-(--ui-border) transition-shadow ring-inset focus-within:shadow-md focus-within:ring-2 focus-within:ring-(--accent)"
     >
       <UIcon name="i-lucide-plus" class="text-muted size-5 shrink-0" aria-hidden="true" />
       <input
@@ -48,7 +48,7 @@ defineExpose({ focus })
         enterkeyhint="done"
         autocomplete="off"
         maxlength="500"
-        class="min-w-0 flex-1 bg-transparent py-1 text-base outline-none placeholder:text-(--ui-text-dimmed)"
+        class="h-8 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-(--ui-text-dimmed)"
         :placeholder="$t('todo.add')"
         :aria-label="$t('todo.add')"
         @focus="focused = true"

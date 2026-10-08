@@ -140,7 +140,9 @@
     "listLabel": "할 일",
     "announceDone": "완료: {text}",
     "announceReopened": "다시 열림: {text}",
-    "hideDone": "완료 항목 숨기기"
+    "hideDone": "완료 항목 숨기기",
+    "reorder": "{text} 순서 변경",
+    "announceMoved": "{text}을(를) {total}개 중 {position}번째로 이동했습니다"
   },
   "lists": {
     "defaultName": "할 일",

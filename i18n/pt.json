@@ -140,7 +140,9 @@
     "listLabel": "Tarefas",
     "announceDone": "Concluída: {text}",
     "announceReopened": "Reaberta: {text}",
-    "hideDone": "Ocultar concluídas"
+    "hideDone": "Ocultar concluídas",
+    "reorder": "Reordenar {text}",
+    "announceMoved": "{text} movida para a posição {position} de {total}"
   },
   "lists": {
     "defaultName": "Tarefas",

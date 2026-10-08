@@ -140,7 +140,9 @@
     "listLabel": "কাজ",
     "announceDone": "সম্পন্ন: {text}",
     "announceReopened": "আবার খোলা হয়েছে: {text}",
-    "hideDone": "সম্পন্নগুলো লুকান"
+    "hideDone": "সম্পন্নগুলো লুকান",
+    "reorder": "{text} পুনরায় সাজান",
+    "announceMoved": "{text} {total}টির মধ্যে {position} নম্বরে সরানো হয়েছে"
   },
   "lists": {
     "defaultName": "কাজ",

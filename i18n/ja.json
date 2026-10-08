@@ -140,7 +140,9 @@
     "listLabel": "タスク",
     "announceDone": "完了：{text}",
     "announceReopened": "未完了に戻しました：{text}",
-    "hideDone": "完了を非表示"
+    "hideDone": "完了を非表示",
+    "reorder": "{text} を並べ替え",
+    "announceMoved": "{text} を {total} 件中 {position} 番目に移動しました"
   },
   "lists": {
     "defaultName": "タスク",

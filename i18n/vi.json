@@ -140,7 +140,9 @@
     "listLabel": "Công việc",
     "announceDone": "Đã xong: {text}",
     "announceReopened": "Đã mở lại: {text}",
-    "hideDone": "Ẩn mục đã xong"
+    "hideDone": "Ẩn mục đã xong",
+    "reorder": "Sắp xếp lại {text}",
+    "announceMoved": "Đã chuyển {text} đến vị trí {position} trên {total}"
   },
   "lists": {
     "defaultName": "Công việc",

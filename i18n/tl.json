@@ -140,7 +140,9 @@
     "listLabel": "Mga gawain",
     "announceDone": "Tapos na: {text}",
     "announceReopened": "Muling binuksan: {text}",
-    "hideDone": "Itago ang tapos na"
+    "hideDone": "Itago ang tapos na",
+    "reorder": "Ayusin muli ang {text}",
+    "announceMoved": "Inilipat ang {text} sa posisyon {position} sa {total}"
   },
   "lists": {
     "defaultName": "Mga gawain",

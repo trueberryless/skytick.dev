@@ -140,7 +140,9 @@
     "listLabel": "Görevler",
     "announceDone": "Tamamlandı: {text}",
     "announceReopened": "Yeniden açıldı: {text}",
-    "hideDone": "Tamamlananları gizle"
+    "hideDone": "Tamamlananları gizle",
+    "reorder": "{text} sırasını değiştir",
+    "announceMoved": "{text} {total} içinde {position}. sıraya taşındı"
   },
   "lists": {
     "defaultName": "Görevler",

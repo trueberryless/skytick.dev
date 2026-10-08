@@ -140,7 +140,9 @@
     "listLabel": "Tugas",
     "announceDone": "Selesai: {text}",
     "announceReopened": "Dibuka kembali: {text}",
-    "hideDone": "Sembunyikan yang selesai"
+    "hideDone": "Sembunyikan yang selesai",
+    "reorder": "Urutkan ulang {text}",
+    "announceMoved": "{text} dipindahkan ke posisi {position} dari {total}"
   },
   "lists": {
     "defaultName": "Tugas",

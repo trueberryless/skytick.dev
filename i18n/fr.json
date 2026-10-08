@@ -140,7 +140,9 @@
     "listLabel": "Tâches",
     "announceDone": "Terminée : {text}",
     "announceReopened": "Rouverte : {text}",
-    "hideDone": "Masquer les tâches terminées"
+    "hideDone": "Masquer les tâches terminées",
+    "reorder": "Réorganiser {text}",
+    "announceMoved": "{text} déplacée à la position {position} sur {total}"
   },
   "lists": {
     "defaultName": "Tâches",

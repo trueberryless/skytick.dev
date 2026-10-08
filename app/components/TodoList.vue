@@ -4,13 +4,42 @@ import { useI18n } from 'vue-i18n'
 const props = defineProps<{ listId: string }>()
 
 const { t } = useI18n()
-const { todos, toggleTodo } = useTodos()
+const { todos, toggleTodo, reorderTodo } = useTodos()
 
 const SETTLE_MS = 650
+const SETTLE_DRAG_MS = 170
+const PENDING_MS = 2500
 const lingering = ref(new Map<string, boolean>())
 const timers = new Map<string, ReturnType<typeof setTimeout>>()
 const announcement = ref('')
+const dragging = ref(false)
+const pending = ref<string[] | null>(null)
+let pendingTimer: ReturnType<typeof setTimeout> | undefined
 const hideDone = useHideDone()
+const listRef = ref<{ $el: HTMLElement } | null>(null)
+const drag = ref<{ rkey: string; from: number; to: number; offset: number; span: number; settling: boolean } | null>(
+  null,
+)
+
+function pendingIndex(rkey: string): number {
+  return pending.value?.indexOf(rkey) ?? 0
+}
+
+const storeOrder = computed(() =>
+  todos.value
+    .filter((x) => x.value.list === props.listId && !x.value.done)
+    .sort((a, b) => (a.value.order ?? 0) - (b.value.order ?? 0) || a.value.createdAt.localeCompare(b.value.createdAt))
+    .map((x) => x.rkey),
+)
+
+watch(storeOrder, (order) => {
+  if (pending.value && order.join() === pending.value.join()) clearPending()
+})
+
+function clearPending() {
+  clearTimeout(pendingTimer)
+  pending.value = null
+}
 
 const rows = computed(() => {
   const own = todos.value.filter((x) => x.value.list === props.listId)
@@ -21,6 +50,7 @@ const rows = computed(() => {
     .sort(
       (a, b) =>
         Number(a.done) - Number(b.done) ||
+        pendingIndex(a.row.rkey) - pendingIndex(b.row.rkey) ||
         (a.row.value.order ?? 0) - (b.row.value.order ?? 0) ||
         a.row.value.createdAt.localeCompare(b.row.value.createdAt),
     )
@@ -48,16 +78,152 @@ function toggle(rkey: string) {
   void toggleTodo(rkey)
 }
 
-onBeforeUnmount(() => timers.forEach((timer) => clearTimeout(timer)))
+const openRows = computed(() => rows.value.filter(({ done }) => !done))
+
+function itemStyle(rkey: string, index: number) {
+  const current = drag.value
+  if (!current) return undefined
+  if (rkey === current.rkey) {
+    return {
+      translate: `0 ${current.offset}px`,
+      transition: current.settling ? 'translate 160ms ease' : 'none',
+    }
+  }
+  const shift =
+    current.from < index && index <= current.to
+      ? -current.span
+      : current.to <= index && index < current.from
+        ? current.span
+        : 0
+  return { translate: `0 ${shift}px`, transition: 'translate 160ms ease' }
+}
+
+function startDrag(event: PointerEvent, rkey: string) {
+  if (event.pointerType === 'mouse' && event.button !== 0) return
+  if (drag.value) return
+  const from = openRows.value.findIndex(({ row }) => row.rkey === rkey)
+  const items = Array.from(listRef.value?.$el.children ?? []).slice(0, openRows.value.length)
+  if (from < 0 || items.length !== openRows.value.length || lingering.value.size) return
+  event.preventDefault()
+
+  const rects = items.map((item) => item.getBoundingClientRect())
+  const centers = rects.map((rect) => rect.top + rect.height / 2)
+  const origin = rects[from]!
+  const gap = rects.length > 1 ? Math.abs(rects[1]!.top - rects[0]!.bottom) : 0
+  const span = origin.height + gap
+  const min = rects[0]!.top - origin.top
+  const max = rects.at(-1)!.bottom - origin.bottom
+  const startY = event.clientY
+  dragging.value = true
+  drag.value = { rkey, from, to: from, offset: 0, span, settling: false }
+
+  function slotOffset(to: number) {
+    if (to === from) return 0
+    return to > from ? rects[to]!.bottom - origin.bottom : rects[to]!.top - origin.top
+  }
+  function move(e: PointerEvent) {
+    const delta = e.clientY - startY
+    const offset = Math.min(Math.max(delta, min), max)
+    const center = centers[from]! + delta
+    const before = centers.filter((c, i) => i < from && c >= center).length
+    const after = centers.filter((c, i) => i > from && c <= center).length
+    drag.value = { rkey, from, to: from - before + after, offset, span, settling: false }
+  }
+  function stop() {
+    window.removeEventListener('pointermove', move)
+    window.removeEventListener('pointerup', up)
+    window.removeEventListener('pointercancel', cancel)
+    window.removeEventListener('keydown', escape)
+  }
+  function finish(commit: boolean) {
+    stop()
+    const to = commit ? (drag.value?.to ?? from) : from
+    drag.value = { rkey, from, to, offset: slotOffset(to), span, settling: true }
+    setTimeout(async () => {
+      const job = to !== from ? moveTo(rkey, to) : undefined
+      drag.value = null
+      await job
+      await nextTick()
+      dragging.value = false
+    }, SETTLE_DRAG_MS)
+  }
+  function up() {
+    finish(true)
+  }
+  function cancel() {
+    finish(false)
+  }
+  function escape(e: KeyboardEvent) {
+    if (e.key === 'Escape') finish(false)
+  }
+  window.addEventListener('pointermove', move)
+  window.addEventListener('pointerup', up)
+  window.addEventListener('pointercancel', cancel)
+  window.addEventListener('keydown', escape)
+}
+
+function nudge(rkey: string, delta: number) {
+  const from = openRows.value.findIndex(({ row }) => row.rkey === rkey)
+  const to = from + delta
+  if (from < 0 || to < 0 || to >= openRows.value.length || lingering.value.size) return
+  void moveTo(rkey, to)
+}
+
+function moveTo(rkey: string, index: number) {
+  const row = todos.value.find((x) => x.rkey === rkey)
+  if (row) {
+    announcement.value = t('todo.announceMoved', {
+      text: row.value.text,
+      position: index + 1,
+      total: openRows.value.length,
+    })
+  }
+  const order = openRows.value.map(({ row }) => row.rkey)
+  const from = order.indexOf(rkey)
+  if (from >= 0) {
+    order.splice(index, 0, ...order.splice(from, 1))
+    pending.value = order
+    clearTimeout(pendingTimer)
+    pendingTimer = setTimeout(clearPending, PENDING_MS)
+  }
+  return reorderTodo(rkey, index)
+}
+
+onBeforeUnmount(() => {
+  timers.forEach((timer) => clearTimeout(timer))
+  clearTimeout(pendingTimer)
+})
 
 defineExpose({ toggle })
 </script>
 
 <template>
   <section :aria-label="$t('todo.listLabel')">
-    <TransitionGroup v-if="rows.length" tag="ul" name="todo-list" class="relative space-y-0.5" role="list">
-      <li v-for="{ row, done } in rows" :key="row.rkey">
-        <TodoItem :row="row" :checked="done" @toggle="toggle(row.rkey)" />
+    <TransitionGroup
+      v-if="rows.length"
+      ref="listRef"
+      tag="ul"
+      name="todo-list"
+      :move-class="dragging ? 'todo-list-still' : 'todo-list-move'"
+      class="relative space-y-0.5"
+      :class="{ 'cursor-grabbing select-none': drag }"
+      role="list"
+    >
+      <li
+        v-for="({ row, done }, index) in rows"
+        :key="row.rkey"
+        :style="itemStyle(row.rkey, index)"
+        :class="{ 'todo-lifted': drag?.rkey === row.rkey }"
+      >
+        <TodoItem
+          :row="row"
+          :checked="done"
+          :sortable="!done"
+          :lifted="drag?.rkey === row.rkey"
+          @drag="startDrag($event, row.rkey)"
+          @nudge="nudge(row.rkey, $event)"
+          @toggle="toggle(row.rkey)"
+        />
       </li>
     </TransitionGroup>
 

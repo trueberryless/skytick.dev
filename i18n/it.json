@@ -140,7 +140,9 @@
     "listLabel": "Attività",
     "announceDone": "Completata: {text}",
     "announceReopened": "Riaperta: {text}",
-    "hideDone": "Nascondi completate"
+    "hideDone": "Nascondi completate",
+    "reorder": "Riordina {text}",
+    "announceMoved": "{text} spostata alla posizione {position} di {total}"
   },
   "lists": {
     "defaultName": "Attività",

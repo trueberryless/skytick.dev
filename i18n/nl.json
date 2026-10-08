@@ -140,7 +140,9 @@
     "listLabel": "Taken",
     "announceDone": "Klaar: {text}",
     "announceReopened": "Heropend: {text}",
-    "hideDone": "Voltooide verbergen"
+    "hideDone": "Voltooide verbergen",
+    "reorder": "{text} herschikken",
+    "announceMoved": "{text} verplaatst naar positie {position} van {total}"
   },
   "lists": {
     "defaultName": "Taken",

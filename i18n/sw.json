@@ -140,7 +140,9 @@
     "listLabel": "Kazi",
     "announceDone": "Imekamilika: {text}",
     "announceReopened": "Imefunguliwa tena: {text}",
-    "hideDone": "Ficha zilizokamilika"
+    "hideDone": "Ficha zilizokamilika",
+    "reorder": "Panga upya {text}",
+    "announceMoved": "{text} imehamishwa hadi nafasi ya {position} kati ya {total}"
   },
   "lists": {
     "defaultName": "Kazi",

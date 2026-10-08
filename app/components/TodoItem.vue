@@ -5,8 +5,8 @@ import type { TodoRow } from '~/composables/useTodos'
 import { dayKey } from '~/utils/day'
 import { isOverdue, linkLabel } from '~/utils/taskFields'
 
-const props = defineProps<{ row: TodoRow; checked: boolean }>()
-const emit = defineEmits<{ toggle: [] }>()
+const props = defineProps<{ row: TodoRow; checked: boolean; sortable?: boolean; lifted?: boolean }>()
+const emit = defineEmits<{ drag: [event: PointerEvent]; nudge: [delta: number]; toggle: [] }>()
 
 const { t } = useI18n()
 const { current } = useLocale()
@@ -83,10 +83,23 @@ defineExpose({ startEdit })
 
 <template>
   <div
-    class="group flex items-start gap-3 rounded-lg px-3 py-2 transition-colors focus-within:bg-(--ui-bg-muted) hover:bg-(--ui-bg-muted)"
-    :class="{ 'todo-done': checked }"
+    class="group relative flex items-start gap-3 rounded-lg px-3 py-2 transition-colors focus-within:bg-(--ui-bg-muted) hover:bg-(--ui-bg-muted)"
+    :class="{ 'todo-done': checked, 'todo-lifted-row': lifted }"
     :data-todo="row.rkey"
   >
+    <button
+      v-if="sortable"
+      type="button"
+      data-drag-handle
+      class="text-muted hover:text-default absolute -start-4 top-2 z-10 flex h-6 w-4 cursor-grab touch-none items-center justify-center rounded-md opacity-100 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 active:cursor-grabbing sm:-start-7 sm:w-5 [@media(hover:hover)]:opacity-0"
+      :aria-label="$t('todo.reorder', { text: row.value.text })"
+      @pointerdown="emit('drag', $event)"
+      @keydown.up.prevent="emit('nudge', -1)"
+      @keydown.down.prevent="emit('nudge', 1)"
+    >
+      <UIcon name="i-lucide-grip-vertical" class="size-4 shrink-0" aria-hidden="true" />
+    </button>
+
     <TodoCheckbox
       class="mt-0.5"
       :checked="checked"

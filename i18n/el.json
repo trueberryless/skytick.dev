@@ -140,7 +140,9 @@
     "listLabel": "Εργασίες",
     "announceDone": "Ολοκληρώθηκε: {text}",
     "announceReopened": "Άνοιξε ξανά: {text}",
-    "hideDone": "Απόκρυψη ολοκληρωμένων"
+    "hideDone": "Απόκρυψη ολοκληρωμένων",
+    "reorder": "Αναδιάταξη: {text}",
+    "announceMoved": "Το «{text}» μετακινήθηκε στη θέση {position} από {total}"
   },
   "lists": {
     "defaultName": "Εργασίες",

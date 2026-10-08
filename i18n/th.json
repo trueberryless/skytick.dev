@@ -140,7 +140,9 @@
     "listLabel": "งาน",
     "announceDone": "เสร็จแล้ว: {text}",
     "announceReopened": "เปิดใหม่: {text}",
-    "hideDone": "ซ่อนที่เสร็จแล้ว"
+    "hideDone": "ซ่อนที่เสร็จแล้ว",
+    "reorder": "เรียงลำดับ {text} ใหม่",
+    "announceMoved": "ย้าย {text} ไปตำแหน่งที่ {position} จาก {total}"
   },
   "lists": {
     "defaultName": "งาน",

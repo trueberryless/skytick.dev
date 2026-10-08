@@ -6,6 +6,7 @@ import type { CollectionName, ListValue, RecurrenceValue, TodoValue } from '~/ut
 import { stamp } from '~/utils/records'
 import type { Change, Snapshot } from '~/utils/history'
 import { snapshotKey } from '~/utils/history'
+import { planReorder, repairOrders } from '~/utils/order'
 
 export type ListRow = Row<ListValue>
 export type TodoRow = Row<TodoValue>
@@ -63,6 +64,9 @@ export function useTodos() {
     value: C extends 'list' ? ListValue : C extends 'todo' ? TodoValue : RecurrenceValue,
   ) {
     const plain = toPlain(value)
+    if ('order' in plain && typeof plain.order === 'number' && !Number.isInteger(plain.order)) {
+      plain.order = Math.floor(plain.order)
+    }
     await tableFor(collection).put({ rkey, value: plain, synced: false })
     await sync.enqueue({ op: 'put', collection, rkey, value: plain })
   }
@@ -106,8 +110,28 @@ export function useTodos() {
     await setMeta(DEFAULT_LIST_KEY, rkey)
   }
 
+  async function repairTodoOrders() {
+    for (const list of new Set(todos.value.map((x) => x.value.list))) {
+      const group = sortedByOrder(todos.value.filter((x) => x.value.list === list))
+      for (const change of repairOrders(group.map((x) => ({ rkey: x.rkey, order: x.value.order ?? 0 })))) {
+        const row = todos.value.find((x) => x.rkey === change.rkey)
+        if (!row) continue
+        const value: TodoValue = { ...row.value, order: change.order, updatedAt: stamp() }
+        setTodo(change.rkey, value)
+        await save('todo', change.rkey, value)
+      }
+    }
+  }
+
+  function sortedByOrder(rows: TodoRow[]): TodoRow[] {
+    return rows.sort(
+      (a, b) => (a.value.order ?? 0) - (b.value.order ?? 0) || a.value.createdAt.localeCompare(b.value.createdAt),
+    )
+  }
+
   async function load() {
     await reload()
+    await repairTodoOrders()
     await ensureList()
     await runRecurrence()
     ready.value = true
@@ -195,6 +219,22 @@ export function useTodos() {
     const value: TodoValue = { ...row.value, list: listId, order: nextTopOrder(listId), updatedAt: stamp() }
     setTodo(rkey, value)
     await save('todo', rkey, value)
+  }
+
+  async function doReorderTodo(rkey: string, targetIndex: number) {
+    const row = todos.value.find((x) => x.rkey === rkey)
+    if (!row) return
+    const group = sortedByOrder(
+      todos.value.filter((x) => x.value.list === row.value.list && x.value.done === row.value.done),
+    ).map((x) => ({ rkey: x.rkey, order: x.value.order ?? 0 }))
+    const now = stamp()
+    for (const change of planReorder(group, rkey, targetIndex)) {
+      const current = todos.value.find((x) => x.rkey === change.rkey)
+      if (!current) continue
+      const value: TodoValue = { ...current.value, order: change.order, updatedAt: now }
+      setTodo(change.rkey, value)
+      await save('todo', change.rkey, value)
+    }
   }
 
   async function doClearDone(listId: string) {
@@ -285,6 +325,9 @@ export function useTodos() {
   function moveTodo(rkey: string, listId: string) {
     return track(() => doMoveTodo(rkey, listId))
   }
+  function reorderTodo(rkey: string, targetIndex: number) {
+    return track(() => doReorderTodo(rkey, targetIndex))
+  }
   function clearDone(listId: string) {
     return track(() => doClearDone(listId))
   }
@@ -365,6 +408,7 @@ export function useTodos() {
 
   async function refresh() {
     await reload()
+    await repairTodoOrders()
     await ensureList()
     await runRecurrence()
   }
@@ -387,6 +431,7 @@ export function useTodos() {
     updateTodo,
     removeTodo,
     moveTodo,
+    reorderTodo,
     clearDone,
     addList,
     renameList,

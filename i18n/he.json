@@ -140,7 +140,9 @@
     "listLabel": "משימות",
     "announceDone": "בוצע: {text}",
     "announceReopened": "נפתחה מחדש: {text}",
-    "hideDone": "הסתרת שהושלמו"
+    "hideDone": "הסתרת שהושלמו",
+    "reorder": "שינוי סדר: {text}",
+    "announceMoved": "{text} הועברה למקום {position} מתוך {total}"
   },
   "lists": {
     "defaultName": "משימות",

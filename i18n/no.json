@@ -140,7 +140,9 @@
     "listLabel": "Oppgaver",
     "announceDone": "Ferdig: {text}",
     "announceReopened": "Gjenåpnet: {text}",
-    "hideDone": "Skjul fullførte"
+    "hideDone": "Skjul fullførte",
+    "reorder": "Endre rekkefølge på {text}",
+    "announceMoved": "{text} flyttet til posisjon {position} av {total}"
   },
   "lists": {
     "defaultName": "Oppgaver",

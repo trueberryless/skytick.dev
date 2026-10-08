@@ -140,7 +140,9 @@
     "listLabel": "Feladatok",
     "announceDone": "Kész: {text}",
     "announceReopened": "Újranyitva: {text}",
-    "hideDone": "Befejezettek elrejtése"
+    "hideDone": "Befejezettek elrejtése",
+    "reorder": "{text} átrendezése",
+    "announceMoved": "{text} áthelyezve a(z) {position}. helyre ({total} közül)"
   },
   "lists": {
     "defaultName": "Feladatok",

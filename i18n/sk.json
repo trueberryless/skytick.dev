@@ -140,7 +140,9 @@
     "listLabel": "Úlohy",
     "announceDone": "Hotovo: {text}",
     "announceReopened": "Znova otvorené: {text}",
-    "hideDone": "Skryť dokončené"
+    "hideDone": "Skryť dokončené",
+    "reorder": "Zmeniť poradie: {text}",
+    "announceMoved": "{text} presunuté na pozíciu {position} z {total}"
   },
   "lists": {
     "defaultName": "Úlohy",

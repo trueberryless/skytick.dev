@@ -140,7 +140,9 @@
     "listLabel": "Zadania",
     "announceDone": "Gotowe: {text}",
     "announceReopened": "Otwarto ponownie: {text}",
-    "hideDone": "Ukryj ukończone"
+    "hideDone": "Ukryj ukończone",
+    "reorder": "Zmień kolejność: {text}",
+    "announceMoved": "{text} przeniesiono na pozycję {position} z {total}"
   },
   "lists": {
     "defaultName": "Zadania",

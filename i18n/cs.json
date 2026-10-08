@@ -140,7 +140,9 @@
     "listLabel": "Úkoly",
     "announceDone": "Hotovo: {text}",
     "announceReopened": "Znovu otevřeno: {text}",
-    "hideDone": "Skrýt dokončené"
+    "hideDone": "Skrýt dokončené",
+    "reorder": "Změnit pořadí: {text}",
+    "announceMoved": "{text} přesunuto na pozici {position} z {total}"
   },
   "lists": {
     "defaultName": "Úkoly",

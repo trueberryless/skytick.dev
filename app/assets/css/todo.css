@@ -107,6 +107,19 @@
   opacity: 0.75;
 }
 
+.todo-lifted {
+  position: relative;
+  z-index: 10;
+}
+
+.todo-lifted-row {
+  background-color: var(--ui-bg);
+  box-shadow:
+    0 8px 24px -8px rgb(0 0 0 / 0.25),
+    0 0 0 1px var(--ui-border);
+  cursor: grabbing;
+}
+
 .todo-list-move,
 .todo-list-enter-active,
 .todo-list-leave-active {

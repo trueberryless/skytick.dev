@@ -140,7 +140,9 @@
     "listLabel": "Tehtävät",
     "announceDone": "Tehty: {text}",
     "announceReopened": "Avattu uudelleen: {text}",
-    "hideDone": "Piilota valmiit"
+    "hideDone": "Piilota valmiit",
+    "reorder": "Järjestä uudelleen: {text}",
+    "announceMoved": "{text} siirretty sijaan {position}/{total}"
   },
   "lists": {
     "defaultName": "Tehtävät",

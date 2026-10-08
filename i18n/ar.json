@@ -140,7 +140,9 @@
     "listLabel": "المهام",
     "announceDone": "تم: {text}",
     "announceReopened": "أُعيد فتحها: {text}",
-    "hideDone": "إخفاء المكتملة"
+    "hideDone": "إخفاء المكتملة",
+    "reorder": "إعادة ترتيب {text}",
+    "announceMoved": "تم نقل {text} إلى الموضع {position} من {total}"
   },
   "lists": {
     "defaultName": "المهام",

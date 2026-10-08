@@ -140,7 +140,9 @@
     "listLabel": "ئەرکەکان",
     "announceDone": "تەواو بوو: {text}",
     "announceReopened": "دووبارە کرایەوە: {text}",
-    "hideDone": "شاردنەوەی تەواوبووەکان"
+    "hideDone": "شاردنەوەی تەواوبووەکان",
+    "reorder": "ڕیزکردنەوەی {text}",
+    "announceMoved": "{text} گوازرایەوە بۆ شوێنی {position} لە {total}"
   },
   "lists": {
     "defaultName": "ئەرکەکان",

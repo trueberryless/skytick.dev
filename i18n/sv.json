@@ -140,7 +140,9 @@
     "listLabel": "Uppgifter",
     "announceDone": "Klart: {text}",
     "announceReopened": "Återöppnad: {text}",
-    "hideDone": "Dölj slutförda"
+    "hideDone": "Dölj slutförda",
+    "reorder": "Ändra ordning på {text}",
+    "announceMoved": "{text} flyttades till plats {position} av {total}"
   },
   "lists": {
     "defaultName": "Uppgifter",

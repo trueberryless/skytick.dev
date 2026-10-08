@@ -140,7 +140,9 @@
     "listLabel": "कार्य",
     "announceDone": "पूरा हुआ: {text}",
     "announceReopened": "फिर से खोला गया: {text}",
-    "hideDone": "पूरे हुए छिपाएँ"
+    "hideDone": "पूरे हुए छिपाएँ",
+    "reorder": "{text} का क्रम बदलें",
+    "announceMoved": "{text} को {total} में से स्थान {position} पर ले जाया गया"
   },
   "lists": {
     "defaultName": "कार्य",

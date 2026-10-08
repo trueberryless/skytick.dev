@@ -140,7 +140,9 @@
     "listLabel": "Aufgaben",
     "announceDone": "Erledigt: {text}",
     "announceReopened": "Wieder geöffnet: {text}",
-    "hideDone": "Erledigte ausblenden"
+    "hideDone": "Erledigte ausblenden",
+    "reorder": "{text} neu anordnen",
+    "announceMoved": "{text} auf Position {position} von {total} verschoben"
   },
   "lists": {
     "defaultName": "Aufgaben",

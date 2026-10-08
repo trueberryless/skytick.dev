@@ -140,7 +140,9 @@
     "listLabel": "任务",
     "announceDone": "已完成：{text}",
     "announceReopened": "已重新打开：{text}",
-    "hideDone": "隐藏已完成"
+    "hideDone": "隐藏已完成",
+    "reorder": "重新排序 {text}",
+    "announceMoved": "已将 {text} 移到第 {position} 位（共 {total} 项）"
   },
   "lists": {
     "defaultName": "任务",

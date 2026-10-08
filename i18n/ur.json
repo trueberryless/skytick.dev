@@ -140,7 +140,9 @@
     "listLabel": "کام",
     "announceDone": "مکمل: {text}",
     "announceReopened": "دوبارہ کھولا گیا: {text}",
-    "hideDone": "مکمل شدہ چھپائیں"
+    "hideDone": "مکمل شدہ چھپائیں",
+    "reorder": "{text} کی ترتیب بدلیں",
+    "announceMoved": "{text} کو {total} میں سے {position} نمبر پر منتقل کیا گیا"
   },
   "lists": {
     "defaultName": "کام",

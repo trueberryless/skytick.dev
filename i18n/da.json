@@ -140,7 +140,9 @@
     "listLabel": "Opgaver",
     "announceDone": "Færdig: {text}",
     "announceReopened": "Genåbnet: {text}",
-    "hideDone": "Skjul fuldførte"
+    "hideDone": "Skjul fuldførte",
+    "reorder": "Omarranger {text}",
+    "announceMoved": "{text} flyttet til position {position} af {total}"
   },
   "lists": {
     "defaultName": "Opgaver",

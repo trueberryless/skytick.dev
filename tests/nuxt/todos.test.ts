@@ -18,6 +18,32 @@ describe('useTodos', () => {
     expect(activeListId.value).toBe(activeLists.value[0]!.rkey)
   })
 
+  it('stores only whole-number orders when reordering', async () => {
+    const s = await store()
+    for (const text of ['a', 'b', 'c', 'd']) await s.addTodo(text)
+    const first = s.todos.value.find((t) => t.value.text === 'd')!.rkey
+    await s.reorderTodo(first, 2)
+    await s.reorderTodo(first, 1)
+    await s.reorderTodo(first, 3)
+    const stored = await getDb().todos.toArray()
+    expect(stored.every((t) => Number.isInteger(t.value.order))).toBe(true)
+  })
+
+  it('repairs fractional orders from earlier versions on load', async () => {
+    const s = await store()
+    const list = s.activeListId.value
+    const row = (text: string, order: number) => ({
+      rkey: `t-${text}`,
+      value: { list, text, done: false, order, createdAt: new Date(0).toISOString() },
+      synced: true,
+    })
+    await getDb().todos.bulkPut([row('x', -2.5), row('y', 0), row('z', 4)])
+    await s.refresh()
+    const orders = s.todos.value.toSorted((a, b) => a.value.order! - b.value.order!)
+    expect(orders.map((t) => t.value.text)).toEqual(['x', 'y', 'z'])
+    expect(orders.every((t) => Number.isInteger(t.value.order))).toBe(true)
+  })
+
   it('adds, edits, toggles and removes a task', async () => {
     const s = await store()
     const rkey = (await s.addTodo('  Buy   milk '))!

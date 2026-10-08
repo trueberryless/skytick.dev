@@ -140,7 +140,9 @@
     "listLabel": "Tareas",
     "announceDone": "Hecha: {text}",
     "announceReopened": "Reabierta: {text}",
-    "hideDone": "Ocultar completadas"
+    "hideDone": "Ocultar completadas",
+    "reorder": "Reordenar {text}",
+    "announceMoved": "{text} movida a la posición {position} de {total}"
   },
   "lists": {
     "defaultName": "Tareas",

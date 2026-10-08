@@ -140,7 +140,9 @@
     "listLabel": "Завдання",
     "announceDone": "Виконано: {text}",
     "announceReopened": "Відновлено: {text}",
-    "hideDone": "Сховати виконані"
+    "hideDone": "Сховати виконані",
+    "reorder": "Змінити порядок: {text}",
+    "announceMoved": "{text} переміщено на позицію {position} з {total}"
   },
   "lists": {
     "defaultName": "Завдання",

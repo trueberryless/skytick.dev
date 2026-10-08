@@ -140,7 +140,9 @@
     "listLabel": "Tasques",
     "announceDone": "Feta: {text}",
     "announceReopened": "Represa: {text}",
-    "hideDone": "Amaga les completades"
+    "hideDone": "Amaga les completades",
+    "reorder": "Reordena {text}",
+    "announceMoved": "{text} mogut a la posició {position} de {total}"
   },
   "lists": {
     "defaultName": "Tasques",

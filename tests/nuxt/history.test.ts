@@ -44,6 +44,24 @@ describe('useHistory', () => {
     expect(history.canRedo.value).toBe(false)
   })
 
+  it('undoes and redoes reordering a task', async () => {
+    const { todos, history } = await setup()
+    await todos.addTodo('a')
+    await todos.addTodo('b')
+    const c = (await todos.addTodo('c'))!
+    const order = () =>
+      todos.todos.value.toSorted((x, y) => (x.value.order ?? 0) - (y.value.order ?? 0)).map((x) => x.value.text)
+    expect(order()).toEqual(['c', 'b', 'a'])
+
+    await todos.reorderTodo(c, 2)
+    expect(order()).toEqual(['b', 'a', 'c'])
+
+    await history.undo()
+    expect(order()).toEqual(['c', 'b', 'a'])
+    await history.redo()
+    expect(order()).toEqual(['b', 'a', 'c'])
+  })
+
   it('drops the redo steps once a new change is made', async () => {
     const { todos, history } = await setup()
     await todos.addTodo('a')

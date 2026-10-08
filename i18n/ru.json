@@ -140,7 +140,9 @@
     "listLabel": "Задачи",
     "announceDone": "Выполнено: {text}",
     "announceReopened": "Возобновлено: {text}",
-    "hideDone": "Скрыть выполненные"
+    "hideDone": "Скрыть выполненные",
+    "reorder": "Изменить порядок: {text}",
+    "announceMoved": "{text} перемещена на позицию {position} из {total}"
   },
   "lists": {
     "defaultName": "Задачи",

@@ -140,7 +140,9 @@
     "listLabel": "Задаци",
     "announceDone": "Готово: {text}",
     "announceReopened": "Поново отворено: {text}",
-    "hideDone": "Сакриј завршене"
+    "hideDone": "Сакриј завршене",
+    "reorder": "Промени редослед: {text}",
+    "announceMoved": "{text} је премештен на позицију {position} од {total}"
   },
   "lists": {
     "defaultName": "Задаци",

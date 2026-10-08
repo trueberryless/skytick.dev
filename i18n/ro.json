@@ -140,7 +140,9 @@
     "listLabel": "Sarcini",
     "announceDone": "Gata: {text}",
     "announceReopened": "Redeschisă: {text}",
-    "hideDone": "Ascunde finalizate"
+    "hideDone": "Ascunde finalizate",
+    "reorder": "Reordonează {text}",
+    "announceMoved": "{text} a fost mutată pe poziția {position} din {total}"
   },
   "lists": {
     "defaultName": "Sarcini",

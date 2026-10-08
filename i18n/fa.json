@@ -140,7 +140,9 @@
     "listLabel": "کارها",
     "announceDone": "انجام شد: {text}",
     "announceReopened": "دوباره باز شد: {text}",
-    "hideDone": "پنهان کردن انجام‌شده‌ها"
+    "hideDone": "پنهان کردن انجام‌شده‌ها",
+    "reorder": "تغییر ترتیب {text}",
+    "announceMoved": "{text} به جایگاه {position} از {total} منتقل شد"
   },
   "lists": {
     "defaultName": "کارها",

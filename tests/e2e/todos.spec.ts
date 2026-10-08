@@ -245,3 +245,110 @@ test('lines up the recurring tasks pill and the history buttons', async ({ page 
   expect(history!.y).toBeCloseTo(pill!.y, 0)
   expect(history!.height).toBeCloseTo(pill!.height, 0)
 })
+
+test('reorders tasks by dragging and by keyboard, with undo and redo', async ({ page }) => {
+  await addTask(page, 'First')
+  await addTask(page, 'Second')
+  await addTask(page, 'Third')
+  const names = () => page.getByRole('checkbox').evaluateAll((boxes) => boxes.map((b) => b.getAttribute('aria-label')))
+  const order = ['“Third”', '“Second”', '“First”']
+  await expect.poll(names).toEqual(order.map((n) => expect.stringContaining(n)))
+
+  const handle = page.getByRole('button', { name: 'Reorder Third' })
+  await page.getByText('Third', { exact: true }).hover()
+  const from = (await handle.boundingBox())!
+  const target = (await page.getByRole('button', { name: 'Reorder First' }).boundingBox())!
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(from.x + from.width / 2, from.y + 20, { steps: 5 })
+  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2 + 10, { steps: 10 })
+  await page.mouse.up()
+  await expect.poll(names).toEqual(['“Second”', '“First”', '“Third”'].map((n) => expect.stringContaining(n)))
+
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect.poll(names).toEqual(order.map((n) => expect.stringContaining(n)))
+  await page.getByRole('button', { name: 'Redo' }).click()
+  await expect.poll(names).toEqual(['“Second”', '“First”', '“Third”'].map((n) => expect.stringContaining(n)))
+
+  await page.getByRole('button', { name: 'Reorder Third' }).focus()
+  await page.keyboard.press('ArrowUp')
+  await expect.poll(names).toEqual(['“Second”', '“Third”', '“First”'].map((n) => expect.stringContaining(n)))
+  await expect(page.getByRole('status').filter({ hasText: 'Moved Third to position 2 of 3' })).toBeAttached()
+
+  await page.reload()
+  await expect.poll(names).toEqual(['“Second”', '“Third”', '“First”'].map((n) => expect.stringContaining(n)))
+})
+
+test('the dragged task follows the cursor when dragged upwards', async ({ page }) => {
+  await addTask(page, 'First')
+  await addTask(page, 'Second')
+  await addTask(page, 'Third')
+  const handle = page.getByRole('button', { name: 'Reorder First' })
+  await page.getByText('First', { exact: true }).hover()
+  const start = (await handle.boundingBox())!
+  const x = start.x + start.width / 2
+  const y = start.y + start.height / 2
+
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x, y - 50, { steps: 5 })
+  await expect.poll(async () => (await handle.boundingBox())!.y).toBeCloseTo(start.y - 50, 0)
+  await page.mouse.move(x, y - 100, { steps: 5 })
+  await expect.poll(async () => (await handle.boundingBox())!.y).toBeCloseTo(start.y - 84, -1)
+  await page.mouse.up()
+
+  await expect
+    .poll(async () => (await page.getByRole('checkbox').first().getAttribute('aria-label')) ?? '')
+    .toContain('“First”')
+})
+
+test('drops a task into last place when dragged far below the list', async ({ page }) => {
+  await addTask(page, 'First')
+  await addTask(page, 'Second')
+  await addTask(page, 'Third')
+  const handle = page.getByRole('button', { name: 'Reorder Third' })
+  await page.getByText('Third', { exact: true }).hover()
+  const start = (await handle.boundingBox())!
+  const x = start.x + start.width / 2
+  const y = start.y + start.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x, y + 300, { steps: 10 })
+  await page.mouse.up()
+  await expect
+    .poll(async () => (await page.getByRole('checkbox').last().getAttribute('aria-label')) ?? '')
+    .toContain('“Third”')
+})
+
+test('a dropped task never jumps back to its old place while it saves', async ({ page }) => {
+  await addTask(page, 'First')
+  await addTask(page, 'Second')
+  await addTask(page, 'Third')
+  const handle = page.getByRole('button', { name: 'Reorder Third' })
+  await page.getByText('Third', { exact: true }).hover()
+  const start = (await handle.boundingBox())!
+  const x = start.x + start.width / 2
+  const y = start.y + start.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x, y + 300, { steps: 10 })
+  await page.evaluate(() => {
+    const samples: number[] = []
+    ;(window as unknown as { samples: number[] }).samples = samples
+    const text = [...document.querySelectorAll('.todo-text')].find((el) => el.textContent === 'Third')!
+    const sample = () => {
+      samples.push(text.getBoundingClientRect().top)
+      requestAnimationFrame(sample)
+    }
+    sample()
+  })
+  await page.mouse.up()
+  await expect
+    .poll(async () => (await page.getByRole('checkbox').last().getAttribute('aria-label')) ?? '')
+    .toContain('“Third”')
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 500)))
+
+  const samples = await page.evaluate(() => (window as unknown as { samples: number[] }).samples)
+  const steps = samples.slice(1).map((value, index) => value - samples[index]!)
+  expect(Math.min(...steps)).toBeGreaterThanOrEqual(-0.5)
+})

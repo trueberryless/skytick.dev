@@ -140,7 +140,9 @@
     "listLabel": "Tasks",
     "announceDone": "Done: {text}",
     "announceReopened": "Reopened: {text}",
-    "hideDone": "Hide completed"
+    "hideDone": "Hide completed",
+    "reorder": "Reorder {text}",
+    "announceMoved": "Moved {text} to position {position} of {total}"
   },
   "lists": {
     "defaultName": "Tasks",

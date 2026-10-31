@@ -9,12 +9,19 @@ const { todos, toggleTodo, reorderTodo } = useTodos()
 const SETTLE_MS = 650
 const SETTLE_DRAG_MS = 170
 const PENDING_MS = 2500
+const LONG_PRESS_MS = 350
+const PRESS_SLOP_PX = 8
+const SCROLL_EDGE_PX = 56
+const SCROLL_MAX_STEP_PX = 14
+const SWALLOW_CLICK_MS = 400
 const lingering = ref(new Map<string, boolean>())
 const timers = new Map<string, ReturnType<typeof setTimeout>>()
 const announcement = ref('')
 const dragging = ref(false)
 const pending = ref<string[] | null>(null)
 let pendingTimer: ReturnType<typeof setTimeout> | undefined
+let press: { release: () => void } | null = null
+let swallowClicksUntil = 0
 const hideDone = useHideDone()
 const listRef = ref<{ $el: HTMLElement } | null>(null)
 const drag = ref<{ rkey: string; from: number; to: number; offset: number; span: number; settling: boolean } | null>(
@@ -100,11 +107,68 @@ function itemStyle(rkey: string, index: number) {
 
 function startDrag(event: PointerEvent, rkey: string) {
   if (event.pointerType === 'mouse' && event.button !== 0) return
-  if (drag.value) return
+  if (beginDrag(rkey, event.clientY)) event.preventDefault()
+}
+
+function pressRow(event: PointerEvent, rkey: string, done: boolean) {
+  if (done || event.pointerType === 'mouse' || drag.value || press) return
+  if ((event.target as Element).closest('input, textarea, a, [data-drag-handle]')) return
+  const { clientX: startX, clientY: startY, pointerId } = event
+  let lastY = startY
+  const timer = setTimeout(() => {
+    release()
+    if (beginDrag(rkey, lastY)) navigator.vibrate?.(10)
+  }, LONG_PRESS_MS)
+
+  function track(e: PointerEvent) {
+    if (e.pointerId !== pointerId) return
+    lastY = e.clientY
+    if (Math.hypot(e.clientX - startX, e.clientY - startY) > PRESS_SLOP_PX) release()
+  }
+  function end(e: PointerEvent) {
+    if (e.pointerId === pointerId) release()
+  }
+  function release() {
+    clearTimeout(timer)
+    window.removeEventListener('pointermove', track)
+    window.removeEventListener('pointerup', end)
+    window.removeEventListener('pointercancel', end)
+    press = null
+  }
+  window.addEventListener('pointermove', track)
+  window.addEventListener('pointerup', end)
+  window.addEventListener('pointercancel', end)
+  press = { release }
+}
+
+function blockTouchScroll(event: TouchEvent) {
+  if (drag.value && event.cancelable) event.preventDefault()
+}
+
+function blockContextMenu(event: Event) {
+  if (drag.value || press) event.preventDefault()
+}
+
+function swallowClick(event: MouseEvent) {
+  if (Date.now() >= swallowClicksUntil) return
+  event.preventDefault()
+  event.stopPropagation()
+}
+
+function scrollEdges() {
+  const header = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0
+  const covers = [document.querySelector('[data-dock] > *'), document.querySelector('[data-bottom-nav]')]
+    .map((el) => el?.getBoundingClientRect())
+    .filter((rect): rect is DOMRect => Boolean(rect?.height))
+    .map((rect) => rect.top)
+  return { top: header, bottom: Math.min(window.innerHeight, ...covers) }
+}
+
+function beginDrag(rkey: string, startY: number): boolean {
+  if (drag.value) return false
   const from = openRows.value.findIndex(({ row }) => row.rkey === rkey)
   const items = Array.from(listRef.value?.$el.children ?? []).slice(0, openRows.value.length)
-  if (from < 0 || items.length !== openRows.value.length || lingering.value.size) return
-  event.preventDefault()
+  if (from < 0 || items.length !== openRows.value.length || lingering.value.size) return false
 
   const rects = items.map((item) => item.getBoundingClientRect())
   const centers = rects.map((rect) => rect.top + rect.height / 2)
@@ -113,7 +177,9 @@ function startDrag(event: PointerEvent, rkey: string) {
   const span = origin.height + gap
   const min = rects[0]!.top - origin.top
   const max = rects.at(-1)!.bottom - origin.bottom
-  const startY = event.clientY
+  const startScroll = window.scrollY
+  let pointerY = startY
+  let frame = requestAnimationFrame(autoScroll)
   dragging.value = true
   drag.value = { rkey, from, to: from, offset: 0, span, settling: false }
 
@@ -121,15 +187,35 @@ function startDrag(event: PointerEvent, rkey: string) {
     if (to === from) return 0
     return to > from ? rects[to]!.bottom - origin.bottom : rects[to]!.top - origin.top
   }
-  function move(e: PointerEvent) {
-    const delta = e.clientY - startY
+  function update() {
+    const delta = pointerY - startY + window.scrollY - startScroll
     const offset = Math.min(Math.max(delta, min), max)
     const center = centers[from]! + delta
     const before = centers.filter((c, i) => i < from && c >= center).length
     const after = centers.filter((c, i) => i > from && c <= center).length
     drag.value = { rkey, from, to: from - before + after, offset, span, settling: false }
   }
+  function autoScroll() {
+    const { top, bottom } = scrollEdges()
+    const overshoot =
+      pointerY < top + SCROLL_EDGE_PX
+        ? pointerY - top - SCROLL_EDGE_PX
+        : pointerY > bottom - SCROLL_EDGE_PX
+          ? pointerY - bottom + SCROLL_EDGE_PX
+          : 0
+    if (overshoot) {
+      const step = Math.max(-SCROLL_MAX_STEP_PX, Math.min(SCROLL_MAX_STEP_PX, overshoot / 4))
+      window.scrollBy({ top: step, behavior: 'instant' })
+      update()
+    }
+    frame = requestAnimationFrame(autoScroll)
+  }
+  function move(e: PointerEvent) {
+    pointerY = e.clientY
+    update()
+  }
   function stop() {
+    cancelAnimationFrame(frame)
     window.removeEventListener('pointermove', move)
     window.removeEventListener('pointerup', up)
     window.removeEventListener('pointercancel', cancel)
@@ -137,6 +223,7 @@ function startDrag(event: PointerEvent, rkey: string) {
   }
   function finish(commit: boolean) {
     stop()
+    swallowClicksUntil = Date.now() + SWALLOW_CLICK_MS
     const to = commit ? (drag.value?.to ?? from) : from
     drag.value = { rkey, from, to, offset: slotOffset(to), span, settling: true }
     setTimeout(async () => {
@@ -160,6 +247,7 @@ function startDrag(event: PointerEvent, rkey: string) {
   window.addEventListener('pointerup', up)
   window.addEventListener('pointercancel', cancel)
   window.addEventListener('keydown', escape)
+  return true
 }
 
 function nudge(rkey: string, delta: number) {
@@ -190,6 +278,7 @@ function moveTo(rkey: string, index: number) {
 }
 
 onBeforeUnmount(() => {
+  press?.release()
   timers.forEach((timer) => clearTimeout(timer))
   clearTimeout(pendingTimer)
 })
@@ -208,12 +297,16 @@ defineExpose({ toggle })
       class="relative space-y-0.5"
       :class="{ 'cursor-grabbing select-none': drag }"
       role="list"
+      @touchmove="blockTouchScroll"
+      @contextmenu="blockContextMenu"
+      @click.capture="swallowClick"
     >
       <li
         v-for="({ row, done }, index) in rows"
         :key="row.rkey"
         :style="itemStyle(row.rkey, index)"
         :class="{ 'todo-lifted': drag?.rkey === row.rkey }"
+        @pointerdown="pressRow($event, row.rkey, done)"
       >
         <TodoItem
           :row="row"

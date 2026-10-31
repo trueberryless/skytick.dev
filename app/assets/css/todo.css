@@ -113,11 +113,13 @@
 }
 
 .todo-lifted-row {
+  scale: 1.02;
   background-color: var(--ui-bg);
   box-shadow:
     0 8px 24px -8px rgb(0 0 0 / 0.25),
     0 0 0 1px var(--ui-border);
   cursor: grabbing;
+  transition: scale 160ms ease;
 }
 
 .todo-list-move,
@@ -184,5 +186,18 @@
   100% {
     opacity: 0;
     transform: rotate(var(--a)) translateY(-1.6rem) scale(0.2);
+  }
+}
+
+@media (pointer: coarse) {
+  [data-todo] {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  [data-todo] input {
+    -webkit-user-select: text;
+    user-select: text;
   }
 }

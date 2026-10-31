@@ -10,10 +10,12 @@ import {
 import airspacePlugin from '~/plugins/airspace.client'
 import hydratedPlugin from '~/plugins/hydrated.client'
 import offlinePlugin from '~/plugins/offline.client'
+import pwaUpdatePlugin from '~/plugins/pwa-update.client'
 import todosPlugin from '~/plugins/todos.client'
 import { dayKey } from '~/utils/day'
 import { getDb } from '~/utils/db'
-import { createBrowserOAuth, oauth } from '../support/oauth'
+import { stubNavigator } from '../support/navigator'
+import { createBrowserOAuth, createSession, oauth } from '../support/oauth'
 import { signIn } from '../support/session'
 import '../support/reset'
 
@@ -36,6 +38,8 @@ function hurry(delays: number[]) {
 
 beforeEach(() => {
   oauth.init.mockReset().mockResolvedValue(null)
+  oauth.client.restore.mockReset().mockImplementation(async (did: string) => createSession(did))
+  oauth.client.readCallbackParams.mockReset().mockReturnValue(null)
   oauth.signIn.mockClear()
   createBrowserOAuth.mockClear()
   _markAuthReady()
@@ -158,7 +162,11 @@ describe('sync plugin', () => {
 })
 
 describe('airspace plugin', () => {
-  const session = { did: 'did:plc:me' }
+  const session = createSession()
+
+  function remember() {
+    localStorage.setItem('skytick-identity', JSON.stringify({ did: 'did:plc:me', handle: 'me.test' }))
+  }
 
   it('signs in with a restored session and follows the saved redirect', async () => {
     oauth.init.mockResolvedValue({ did: 'did:plc:me', session, state: 'x' })
@@ -169,6 +177,7 @@ describe('airspace plugin', () => {
     const replace = vi.spyOn(useRouter(), 'replace').mockResolvedValue(undefined)
     await run(airspacePlugin)
     await vi.waitFor(() => expect(useConnected().value).toBe(true))
+    expect(oauth.init).toHaveBeenCalledWith({ refresh: false })
     expect(useAirspace()).not.toBeNull()
     expect(useAuthUser().value).toMatchObject({ did: 'did:plc:me' })
     expect(sessionStorage.getItem('skytick-signin-handle')).toBeNull()
@@ -181,7 +190,6 @@ describe('airspace plugin', () => {
 
   it('keeps the handle of an already known user and does not redirect without a state', async () => {
     useAuthUser().value = { did: 'did:plc:me', handle: 'me.test' }
-    oauth.init.mockResolvedValue({ did: 'did:plc:me', session })
     const replace = vi.spyOn(useRouter(), 'replace').mockResolvedValue(undefined)
     await run(airspacePlugin)
     await vi.waitFor(() => expect(useConnected().value).toBe(true))
@@ -189,10 +197,12 @@ describe('airspace plugin', () => {
     expect(replace).not.toHaveBeenCalled()
   })
 
-  it('clears local data when a different account signs in', async () => {
+  it('clears local data and the undo history when a different account signs in', async () => {
     localStorage.setItem('skytick-last-did', 'did:plc:other')
     localStorage.setItem('skytick-accent', '#fff')
     localStorage.setItem('skytick-active-list', 'x')
+    const log = useHistoryLog()
+    log.state.value = { home: { undo: [{ kind: 'data', at: 1, summary: 'theirs', changes: [] }], redo: [] } }
     await getDb().todos.put({ rkey: 't', value: {} as never, synced: true })
     oauth.init.mockResolvedValue({ did: 'did:plc:me', session })
     await run(airspacePlugin)
@@ -200,6 +210,18 @@ describe('airspace plugin', () => {
     expect(localStorage.getItem('skytick-accent')).toBeNull()
     expect(localStorage.getItem('skytick-active-list')).toBeNull()
     expect(await getDb().todos.count()).toBe(0)
+    await vi.waitFor(() => expect(log.canUndo.value).toBe(false))
+    expect(JSON.parse(localStorage.getItem('skytick-history')!)).toEqual({})
+  })
+
+  it('keeps the undo history when the same account signs in again', async () => {
+    localStorage.setItem('skytick-last-did', 'did:plc:me')
+    const log = useHistoryLog()
+    log.state.value = { home: { undo: [{ kind: 'data', at: 1, summary: 'mine', changes: [] }], redo: [] } }
+    oauth.init.mockResolvedValue({ did: 'did:plc:me', session })
+    await run(airspacePlugin)
+    await vi.waitFor(() => expect(useConnected().value).toBe(true))
+    expect(log.canUndo.value).toBe(true)
   })
 
   it('still signs in when local data cannot be cleared on an account switch', async () => {
@@ -212,12 +234,68 @@ describe('airspace plugin', () => {
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('account switch'), expect.anything())
   })
 
-  it('forgets the identity when there is no session', async () => {
-    localStorage.setItem('skytick-identity', JSON.stringify({ did: 'did:plc:me', handle: null }))
+  it('signs the remembered user in at once without waiting for the network', async () => {
+    remember()
+    oauth.client.restore.mockReturnValueOnce(new Promise(() => undefined))
     await run(airspacePlugin)
-    await vi.waitFor(() => expect(oauth.init).toHaveBeenCalled())
+    expect(useAuthUser().value).toMatchObject({ did: 'did:plc:me', handle: 'me.test' })
+    expect(useConnected().value).toBe(false)
+  })
+
+  it('restores the remembered session from storage and checks the tokens in the background', async () => {
+    remember()
+    const restored = createSession()
+    oauth.client.restore.mockResolvedValueOnce(restored)
+    await run(airspacePlugin)
+    await vi.waitFor(() => expect(useConnected().value).toBe(true))
+    expect(oauth.client.restore).toHaveBeenCalledWith('did:plc:me', false)
+    expect(oauth.init).not.toHaveBeenCalled()
+    await vi.waitFor(() => expect(restored.getTokenInfo).toHaveBeenCalled())
+    expect(useAuthUser().value).toMatchObject({ did: 'did:plc:me', handle: 'me.test' })
+  })
+
+  it('handles a sign-in redirect even when a user is remembered', async () => {
+    remember()
+    oauth.client.readCallbackParams.mockReturnValueOnce(new URLSearchParams('state=x&code=y'))
+    oauth.init.mockResolvedValue({ did: 'did:plc:me', session, state: 'x' })
+    await run(airspacePlugin)
+    await vi.waitFor(() => expect(useConnected().value).toBe(true))
+    expect(oauth.init).toHaveBeenCalled()
+    expect(oauth.client.restore).not.toHaveBeenCalled()
+  })
+
+  it('signs out and offers to sign in again when the session has expired', async () => {
+    const { TokenRefreshError } = await import('@atproto/oauth-client-browser')
+    remember()
+    const restored = createSession()
+    restored.getTokenInfo.mockRejectedValueOnce(new TokenRefreshError('did:plc:me', 'revoked'))
+    oauth.client.restore.mockResolvedValueOnce(restored)
+    const push = vi.spyOn(useRouter(), 'push').mockResolvedValue(undefined)
+    await run(airspacePlugin)
+    await vi.waitFor(() => expect(useAuthUser().value).toBeNull())
+    expect(useConnected().value).toBe(false)
+    expect(useAirspace()).toBeNull()
+    expect(localStorage.getItem('skytick-identity')).toBeNull()
+    const expired = () => useToast().toasts.value.find((t) => t.id === 'session-expired')
+    await vi.waitFor(() => expect(expired()).toBeDefined())
+    ;(expired()!.actions![0]!.onClick as () => void)()
+    expect(push).toHaveBeenCalledWith('/login')
+  })
+
+  it('forgets the identity when the stored session is gone', async () => {
+    const { TokenRefreshError } = await import('@atproto/oauth-client-browser')
+    remember()
+    oauth.client.restore.mockRejectedValueOnce(new TokenRefreshError('did:plc:me', 'deleted'))
+    await run(airspacePlugin)
     await vi.waitFor(() => expect(localStorage.getItem('skytick-identity')).toBeNull())
     expect(useAuthUser().value).toBeNull()
+  })
+
+  it('stays signed out quietly when there is no session at all', async () => {
+    await run(airspacePlugin)
+    await vi.waitFor(() => expect(oauth.init).toHaveBeenCalled())
+    expect(useAuthUser().value).toBeNull()
+    expect(useToast().toasts.value.some((t) => t.id === 'session-expired')).toBe(false)
   })
 
   it('retries the sign in with reduced scopes once when scopes are missing', async () => {
@@ -243,49 +321,52 @@ describe('airspace plugin', () => {
     await vi.waitFor(() => expect(sessionStorage.getItem('skytick-signin-handle')).toBeNull())
   })
 
-  it('does not retry twice and restores the remembered user when init fails', async () => {
+  it('keeps the remembered user signed in and retries when the network fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     hurry([30_000])
-    localStorage.setItem('skytick-identity', JSON.stringify({ did: 'did:plc:me', handle: 'me.test' }))
-    sessionStorage.setItem('skytick-signin-handle', 'me.test')
-    sessionStorage.setItem('skytick-signin-retried', '1')
-    oauth.init.mockRejectedValue(new Error('scope again'))
+    remember()
+    oauth.client.restore.mockRejectedValueOnce(new Error('network down'))
     await run(airspacePlugin)
-    await vi.waitFor(() => expect(useAuthUser().value).toMatchObject({ did: 'did:plc:me' }))
-    expect(oauth.signIn).not.toHaveBeenCalled()
-    await vi.waitFor(() => expect(oauth.init.mock.calls.length).toBeGreaterThan(1))
+    await vi.waitFor(() => expect(console.error).toHaveBeenCalled())
+    expect(useAuthUser().value).toMatchObject({ did: 'did:plc:me' })
+    expect(localStorage.getItem('skytick-identity')).not.toBeNull()
+    await vi.waitFor(() => expect(useConnected().value).toBe(true))
+    expect(oauth.client.restore).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps the user signed in when the token check fails for another reason', async () => {
+    remember()
+    const restored = createSession()
+    restored.getTokenInfo.mockRejectedValueOnce(new Error('offline'))
+    oauth.client.restore.mockResolvedValueOnce(restored)
+    await run(airspacePlugin)
+    await vi.waitFor(() => expect(restored.getTokenInfo).toHaveBeenCalled())
+    await new Promise((r) => setTimeout(r, 20))
+    expect(useAuthUser().value).toMatchObject({ did: 'did:plc:me' })
+    expect(useConnected().value).toBe(true)
   })
 
   it('keeps going when the oauth client cannot be created and retries later', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     hurry([30_000])
-    localStorage.setItem('skytick-identity', JSON.stringify({ did: 'did:plc:me', handle: 'me.test' }))
+    remember()
     createBrowserOAuth.mockRejectedValueOnce(new Error('metadata'))
     await run(airspacePlugin)
     await vi.waitFor(() =>
       expect(console.error).toHaveBeenCalledWith(expect.stringContaining('client init'), expect.anything()),
     )
-    await vi.waitFor(() => expect(useAuthUser().value).toMatchObject({ did: 'did:plc:me' }))
-    await vi.waitFor(() => expect(oauth.init).toHaveBeenCalled())
-  })
-
-  it('restores a remembered user when the connection is slow', async () => {
-    hurry([6000])
-    localStorage.setItem('skytick-identity', JSON.stringify({ did: 'did:plc:me', handle: 'me.test' }))
-    oauth.init.mockReturnValue(new Promise(() => undefined))
-    await run(airspacePlugin)
-    await vi.waitFor(() => expect(useAuthUser().value).toMatchObject({ did: 'did:plc:me' }))
+    expect(useAuthUser().value).toMatchObject({ did: 'did:plc:me' })
+    await vi.waitFor(() => expect(useConnected().value).toBe(true))
   })
 
   it('restores a remembered user without connecting while offline, and connects when back online', async () => {
-    localStorage.setItem('skytick-identity', JSON.stringify({ did: 'did:plc:me', handle: 'me.test' }))
+    remember()
     const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
     window.dispatchEvent(new Event('offline'))
     await run(airspacePlugin)
-    await vi.waitFor(() => expect(useAuthUser().value).toMatchObject({ did: 'did:plc:me' }))
-    expect(oauth.init).not.toHaveBeenCalled()
+    expect(useAuthUser().value).toMatchObject({ did: 'did:plc:me' })
+    expect(oauth.client.restore).not.toHaveBeenCalled()
     onLine.mockReturnValue(true)
-    oauth.init.mockResolvedValue({ did: 'did:plc:me', session })
     window.dispatchEvent(new Event('online'))
     await vi.waitFor(() => expect(useConnected().value).toBe(true))
   })
@@ -297,5 +378,125 @@ describe('airspace plugin', () => {
     window.dispatchEvent(new Event('online'))
     await new Promise<void>((r) => queueMicrotask(r))
     expect(oauth.init).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('pwa update plugin', () => {
+  function stubServiceWorker(registration: EventTarget, controller: unknown = {}) {
+    const container = Object.assign(new EventTarget(), {
+      controller,
+      ready: Promise.resolve(registration),
+      getRegistration: async () => registration,
+    })
+    stubNavigator({ onLine: true, serviceWorker: container })
+    return container
+  }
+
+  function createRegistration(waiting: unknown = null) {
+    return Object.assign(new EventTarget(), {
+      waiting,
+      installing: null as unknown,
+      update: vi.fn(async () => undefined),
+    })
+  }
+
+  function offer() {
+    return useToast().toasts.value.find((t) => t.id === 'pwa-update')
+  }
+
+  async function start() {
+    const app = useNuxtApp()
+    await run(pwaUpdatePlugin)
+    await app.callHook('app:mounted', app.vueApp)
+  }
+
+  it('checks for a new service worker when the app returns to the foreground, goes online or on a timer', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
+    const registration = createRegistration()
+    stubServiceWorker(registration)
+    await run(pwaUpdatePlugin)
+
+    document.dispatchEvent(new Event('visibilitychange'))
+    await vi.waitFor(() => expect(registration.update).toHaveBeenCalledTimes(1))
+
+    window.dispatchEvent(new Event('online'))
+    await new Promise((r) => setTimeout(r, 20))
+    expect(registration.update).toHaveBeenCalledTimes(1)
+
+    await vi.advanceTimersByTimeAsync(31 * 60 * 1000)
+    await vi.waitFor(() => expect(registration.update).toHaveBeenCalledTimes(2))
+  })
+
+  it('skips the check while offline', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
+    const registration = createRegistration()
+    stubServiceWorker(registration)
+    stubNavigator({ onLine: false })
+    await run(pwaUpdatePlugin)
+    await vi.advanceTimersByTimeAsync(31 * 60 * 1000)
+    expect(registration.update).not.toHaveBeenCalled()
+  })
+
+  it('offers the update that was already waiting at start up', async () => {
+    stubServiceWorker(createRegistration({ postMessage: vi.fn() }))
+    await start()
+    await vi.waitFor(() => expect(offer()).toBeDefined())
+    expect(offer()!.duration).toBe(0)
+  })
+
+  it('offers an update once the new service worker has installed', async () => {
+    const registration = createRegistration()
+    stubServiceWorker(registration)
+    await start()
+    await new Promise((r) => setTimeout(r, 0))
+    const worker = Object.assign(new EventTarget(), { state: 'installing' })
+    registration.installing = worker
+    registration.dispatchEvent(new Event('updatefound'))
+    expect(offer()).toBeUndefined()
+    worker.state = 'installed'
+    worker.dispatchEvent(new Event('statechange'))
+    await vi.waitFor(() => expect(offer()).toBeDefined())
+  })
+
+  it('does not offer the first install as an update', async () => {
+    const registration = createRegistration()
+    stubServiceWorker(registration, null)
+    await start()
+    await new Promise((r) => setTimeout(r, 0))
+    const worker = Object.assign(new EventTarget(), { state: 'installed' })
+    registration.installing = worker
+    registration.dispatchEvent(new Event('updatefound'))
+    worker.dispatchEvent(new Event('statechange'))
+    await new Promise((r) => setTimeout(r, 20))
+    expect(offer()).toBeUndefined()
+  })
+
+  it('activates the waiting worker, shows progress and reloads once it takes over', async () => {
+    const reload = vi.fn()
+    vi.stubGlobal('location', { ...window.location, reload })
+    const waiting = { postMessage: vi.fn() }
+    const container = stubServiceWorker(createRegistration(waiting))
+    await start()
+    await vi.waitFor(() => expect(offer()).toBeDefined())
+
+    ;(offer()!.actions![0]!.onClick as () => void)()
+    expect(waiting.postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' }, [])
+    await vi.waitFor(() => expect(useToast().toasts.value.some((t) => t.id === 'pwa-updating')).toBe(true))
+    expect(reload).not.toHaveBeenCalled()
+
+    container.dispatchEvent(new Event('controllerchange'))
+    expect(reload).toHaveBeenCalledTimes(1)
+  })
+
+  it('reloads anyway when the new worker never takes over', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const reload = vi.fn()
+    vi.stubGlobal('location', { ...window.location, reload })
+    stubServiceWorker(createRegistration({ postMessage: vi.fn() }))
+    await start()
+    await vi.waitFor(() => expect(offer()).toBeDefined())
+    ;(offer()!.actions![0]!.onClick as () => void)()
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(reload).toHaveBeenCalledTimes(1)
   })
 })

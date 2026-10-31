@@ -103,7 +103,8 @@
     "agreeMid": "e la nostra",
     "agreeEnd": ".",
     "terms": "Termini",
-    "privacyPolicy": "Informativa sulla privacy"
+    "privacyPolicy": "Informativa sulla privacy",
+    "expired": "La sessione è scaduta. Accedi di nuovo per continuare a sincronizzare."
   },
   "footer": {
     "copyright": "© {year} Skytick",
@@ -125,6 +126,12 @@
     "iosStepShare": "Tocca il pulsante Condividi nella barra degli strumenti del browser (potrebbe trovarsi nel menu ⋯).",
     "iosStepAdd": "Scorri in basso e scegli “Aggiungi alla schermata Home”.",
     "iosStepConfirm": "Tocca “Aggiungi”. Ora Skytick si apre dalla schermata Home come un'app."
+  },
+  "update": {
+    "title": "Aggiornamento disponibile",
+    "body": "Ricarica per ottenere l'ultima versione di Skytick.",
+    "action": "Ricarica",
+    "updating": "Aggiornamento di Skytick…"
   },
   "todo": {
     "add": "Aggiungi un'attività…",

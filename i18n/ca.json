@@ -103,7 +103,8 @@
     "agreeMid": "i la nostra",
     "agreeEnd": ".",
     "terms": "Termes",
-    "privacyPolicy": "Política de privadesa"
+    "privacyPolicy": "Política de privadesa",
+    "expired": "La sessió ha caducat. Torna a iniciar la sessió per continuar sincronitzant."
   },
   "footer": {
     "copyright": "© {year} Skytick",
@@ -125,6 +126,12 @@
     "iosStepShare": "Toca el botó Comparteix a la barra d'eines del navegador (potser és al menú ⋯).",
     "iosStepAdd": "Desplaça't cap avall i tria «Afegeix a la pantalla d'inici».",
     "iosStepConfirm": "Toca «Afegeix». Ara Skytick s'obre des de la pantalla d'inici com una aplicació."
+  },
+  "update": {
+    "title": "Actualització disponible",
+    "body": "Torna a carregar per obtenir l'última versió d'Skytick.",
+    "action": "Torna a carregar",
+    "updating": "S'està actualitzant Skytick…"
   },
   "todo": {
     "add": "Afegeix una tasca…",

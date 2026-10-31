@@ -103,7 +103,8 @@
     "agreeMid": "og",
     "agreeEnd": ".",
     "terms": "Vilkår",
-    "privacyPolicy": "Personvernerklæring"
+    "privacyPolicy": "Personvernerklæring",
+    "expired": "Økten din er utløpt. Logg inn igjen for å fortsette synkroniseringen."
   },
   "footer": {
     "copyright": "© {year} Skytick",
@@ -125,6 +126,12 @@
     "iosStepShare": "Trykk på Del-knappen i verktøylinjen i nettleseren (den kan ligge i ⋯-menyen).",
     "iosStepAdd": "Rull ned og velg «Legg til på Hjem-skjerm».",
     "iosStepConfirm": "Trykk på «Legg til». Nå åpnes Skytick fra startskjermen din som en app."
+  },
+  "update": {
+    "title": "Oppdatering tilgjengelig",
+    "body": "Last inn på nytt for å få den nyeste versjonen av Skytick.",
+    "action": "Last inn på nytt",
+    "updating": "Oppdaterer Skytick…"
   },
   "todo": {
     "add": "Legg til en oppgave…",

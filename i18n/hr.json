@@ -103,7 +103,8 @@
     "agreeMid": "i",
     "agreeEnd": ".",
     "terms": "Uvjete korištenja",
-    "privacyPolicy": "Politiku privatnosti"
+    "privacyPolicy": "Politiku privatnosti",
+    "expired": "Vaša je sesija istekla. Ponovno se prijavite kako bi se sinkronizacija nastavila."
   },
   "footer": {
     "copyright": "© {year} Skytick",
@@ -125,6 +126,12 @@
     "iosStepShare": "Dodirnite gumb za dijeljenje na alatnoj traci preglednika (možda je u izborniku ⋯).",
     "iosStepAdd": "Pomaknite se prema dolje i odaberite „Dodaj na početni zaslon“.",
     "iosStepConfirm": "Dodirnite „Dodaj“. Skytick se sada otvara s početnog zaslona kao prava aplikacija."
+  },
+  "update": {
+    "title": "Dostupno je ažuriranje",
+    "body": "Ponovno učitajte za najnoviju verziju aplikacije Skytick.",
+    "action": "Ponovno učitaj",
+    "updating": "Ažuriranje Skyticka…"
   },
   "todo": {
     "add": "Dodaj zadatak…",

@@ -103,7 +103,8 @@
     "agreeMid": "ja",
     "agreeEnd": ".",
     "terms": "käyttöehdot",
-    "privacyPolicy": "tietosuojakäytännön"
+    "privacyPolicy": "tietosuojakäytännön",
+    "expired": "Istuntosi on vanhentunut. Kirjaudu uudelleen sisään, jotta synkronointi jatkuu."
   },
   "footer": {
     "copyright": "© {year} Skytick",
@@ -125,6 +126,12 @@
     "iosStepShare": "Napauta selaimen työkalupalkin Jaa-painiketta (se voi olla ⋯-valikossa).",
     "iosStepAdd": "Vieritä alas ja valitse ”Lisää Koti-valikkoon”.",
     "iosStepConfirm": "Napauta ”Lisää”. Nyt Skytick avautuu aloitusnäytöltä kuin sovellus."
+  },
+  "update": {
+    "title": "Päivitys saatavilla",
+    "body": "Lataa uudelleen saadaksesi Skytickin uusimman version.",
+    "action": "Lataa uudelleen",
+    "updating": "Päivitetään Skytickiä…"
   },
   "todo": {
     "add": "Lisää tehtävä…",

@@ -103,7 +103,8 @@
     "agreeMid": "och",
     "agreeEnd": ".",
     "terms": "Villkor",
-    "privacyPolicy": "Integritetspolicy"
+    "privacyPolicy": "Integritetspolicy",
+    "expired": "Din session har gått ut. Logga in igen för att fortsätta synkronisera."
   },
   "footer": {
     "copyright": "© {year} Skytick",
@@ -125,6 +126,12 @@
     "iosStepShare": "Tryck på Dela-knappen i webbläsarens verktygsfält (den kan finnas i ⋯-menyn).",
     "iosStepAdd": "Scrolla ner och välj ”Lägg till på hemskärmen”.",
     "iosStepConfirm": "Tryck på ”Lägg till”. Nu öppnas Skytick från hemskärmen som en app."
+  },
+  "update": {
+    "title": "Uppdatering tillgänglig",
+    "body": "Ladda om för att få den senaste versionen av Skytick.",
+    "action": "Ladda om",
+    "updating": "Uppdaterar Skytick…"
   },
   "todo": {
     "add": "Lägg till en uppgift…",

@@ -103,7 +103,8 @@
     "agreeMid": "ve",
     "agreeEnd": "kabul etmiş olursunuz.",
     "terms": "Şartlar'ı",
-    "privacyPolicy": "Gizlilik Politikası'nı"
+    "privacyPolicy": "Gizlilik Politikası'nı",
+    "expired": "Oturumunuzun süresi doldu. Eşitlemeye devam etmek için yeniden giriş yapın."
   },
   "footer": {
     "copyright": "© {year} Skytick",
@@ -125,6 +126,12 @@
     "iosStepShare": "Tarayıcınızın araç çubuğundaki Paylaş düğmesine dokunun (⋯ menüsünde olabilir).",
     "iosStepAdd": "Aşağı kaydırın ve “Ana Ekrana Ekle”yi seçin.",
     "iosStepConfirm": "“Ekle”ye dokunun. Skytick artık ana ekranınızdan bir uygulama gibi açılır."
+  },
+  "update": {
+    "title": "Güncelleme mevcut",
+    "body": "Skytick'in en son sürümü için yeniden yükleyin.",
+    "action": "Yeniden yükle",
+    "updating": "Skytick güncelleniyor…"
   },
   "todo": {
     "add": "Görev ekle…",

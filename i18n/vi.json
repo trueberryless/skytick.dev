@@ -103,7 +103,8 @@
     "agreeMid": "và",
     "agreeEnd": "của chúng tôi.",
     "terms": "Điều khoản",
-    "privacyPolicy": "Chính sách quyền riêng tư"
+    "privacyPolicy": "Chính sách quyền riêng tư",
+    "expired": "Phiên của bạn đã hết hạn. Hãy đăng nhập lại để tiếp tục đồng bộ."
   },
   "footer": {
     "copyright": "© {year} Skytick",
@@ -125,6 +126,12 @@
     "iosStepShare": "Chạm vào nút Chia sẻ trên thanh công cụ của trình duyệt (có thể nằm trong menu ⋯).",
     "iosStepAdd": "Cuộn xuống và chọn “Thêm vào Màn hình chính”.",
     "iosStepConfirm": "Chạm “Thêm”. Giờ Skytick sẽ mở từ màn hình chính như một ứng dụng."
+  },
+  "update": {
+    "title": "Có bản cập nhật",
+    "body": "Tải lại để dùng phiên bản Skytick mới nhất.",
+    "action": "Tải lại",
+    "updating": "Đang cập nhật Skytick…"
   },
   "todo": {
     "add": "Thêm công việc…",

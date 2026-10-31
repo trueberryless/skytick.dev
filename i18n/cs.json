@@ -103,7 +103,8 @@
     "agreeMid": "a",
     "agreeEnd": ".",
     "terms": "Podmínkami",
-    "privacyPolicy": "Zásadami ochrany soukromí"
+    "privacyPolicy": "Zásadami ochrany soukromí",
+    "expired": "Vaše relace vypršela. Přihlaste se znovu, aby synchronizace pokračovala."
   },
   "footer": {
     "copyright": "© {year} Skytick",
@@ -125,6 +126,12 @@
     "iosStepShare": "Klepněte na tlačítko Sdílet na panelu nástrojů prohlížeče (může být v nabídce ⋯).",
     "iosStepAdd": "Přejděte dolů a zvolte „Přidat na plochu“.",
     "iosStepConfirm": "Klepněte na „Přidat“. Skytick se teď otevírá z plochy jako aplikace."
+  },
+  "update": {
+    "title": "K dispozici je aktualizace",
+    "body": "Obnovte stránku a získejte nejnovější verzi Skytick.",
+    "action": "Obnovit",
+    "updating": "Aktualizace Skytick…"
   },
   "todo": {
     "add": "Přidat úkol…",

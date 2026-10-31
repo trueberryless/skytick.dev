@@ -103,7 +103,8 @@
     "agreeMid": "en",
     "agreeEnd": ".",
     "terms": "Voorwaarden",
-    "privacyPolicy": "Privacybeleid"
+    "privacyPolicy": "Privacybeleid",
+    "expired": "Je sessie is verlopen. Log opnieuw in om te blijven synchroniseren."
   },
   "footer": {
     "copyright": "© {year} Skytick",
@@ -125,6 +126,12 @@
     "iosStepShare": "Tik op de Deel-knop in de werkbalk van je browser (die kan in het ⋯-menu staan).",
     "iosStepAdd": "Scroll omlaag en kies “Zet op beginscherm”.",
     "iosStepConfirm": "Tik op “Voeg toe”. Skytick opent nu vanaf je beginscherm als een app."
+  },
+  "update": {
+    "title": "Update beschikbaar",
+    "body": "Laad opnieuw om de nieuwste versie van Skytick te krijgen.",
+    "action": "Opnieuw laden",
+    "updating": "Skytick wordt bijgewerkt…"
   },
   "todo": {
     "add": "Een taak toevoegen…",

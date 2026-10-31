@@ -103,7 +103,8 @@
     "agreeMid": "at",
     "agreeEnd": ".",
     "terms": "Mga Tuntunin",
-    "privacyPolicy": "Patakaran sa Privacy"
+    "privacyPolicy": "Patakaran sa Privacy",
+    "expired": "Nag-expire ang iyong session. Mag-sign in ulit para magpatuloy ang pag-sync."
   },
   "footer": {
     "copyright": "© {year} Skytick",
@@ -125,6 +126,12 @@
     "iosStepShare": "I-tap ang Share button sa toolbar ng browser mo (maaaring nasa ⋯ menu ito).",
     "iosStepAdd": "Mag-scroll pababa at piliin ang “Add to Home Screen”.",
     "iosStepConfirm": "I-tap ang “Add”. Magbubukas na ang Skytick mula sa home screen mo na parang app."
+  },
+  "update": {
+    "title": "May available na update",
+    "body": "I-reload para makuha ang pinakabagong bersyon ng Skytick.",
+    "action": "I-reload",
+    "updating": "Ina-update ang Skytick…"
   },
   "todo": {
     "add": "Magdagdag ng gawain…",

@@ -103,7 +103,8 @@
     "agreeMid": "és az",
     "agreeEnd": ".",
     "terms": "Felhasználási feltételeket",
-    "privacyPolicy": "Adatvédelmi irányelveket"
+    "privacyPolicy": "Adatvédelmi irányelveket",
+    "expired": "A munkamenet lejárt. Jelentkezz be újra a szinkronizálás folytatásához."
   },
   "footer": {
     "copyright": "© {year} Skytick",
@@ -125,6 +126,12 @@
     "iosStepShare": "Koppints a Megosztás gombra a böngésző eszköztárán (lehet, hogy a ⋯ menüben van).",
     "iosStepAdd": "Görgess lefelé, és válaszd a „Főképernyőhöz adás” lehetőséget.",
     "iosStepConfirm": "Koppints a „Hozzáadás” gombra. A Skytick mostantól alkalmazásként nyílik meg a kezdőképernyőről."
+  },
+  "update": {
+    "title": "Frissítés érhető el",
+    "body": "Töltsd újra az Skytick legújabb verziójához.",
+    "action": "Újratöltés",
+    "updating": "Skytick frissítése…"
   },
   "todo": {
     "add": "Feladat hozzáadása…",

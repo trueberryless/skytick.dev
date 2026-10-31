@@ -75,7 +75,7 @@ export default defineNuxtConfig({
   },
 
   pwa: {
-    registerType: 'autoUpdate',
+    registerType: 'prompt',
     client: { registerPlugin: true, installPrompt: 'skytick-pwa-install-hidden', periodicSyncForUpdates: 0 },
     manifest: {
       id: '/',
@@ -107,6 +107,7 @@ export default defineNuxtConfig({
           options: { cacheName: 'skytick-icons', expiration: { maxEntries: 100 } },
         },
       ],
+      clientsClaim: true,
       importScripts: ['/sw-push.js'],
       sourcemap: false,
     },

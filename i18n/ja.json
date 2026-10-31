@@ -103,7 +103,8 @@
     "agreeMid": "と",
     "agreeEnd": "に同意したものとみなされます。",
     "terms": "利用規約",
-    "privacyPolicy": "プライバシーポリシー"
+    "privacyPolicy": "プライバシーポリシー",
+    "expired": "セッションの有効期限が切れました。同期を続けるには、もう一度サインインしてください。"
   },
   "footer": {
     "copyright": "© {year} Skytick",
@@ -125,6 +126,12 @@
     "iosStepShare": "ブラウザのツールバーにある共有ボタンをタップします（⋯メニューの中にある場合もあります）。",
     "iosStepAdd": "下にスクロールして「ホーム画面に追加」を選びます。",
     "iosStepConfirm": "「追加」をタップします。これでSkytickがアプリのようにホーム画面から開きます。"
+  },
+  "update": {
+    "title": "アップデートがあります",
+    "body": "再読み込みすると Skytick の最新バージョンになります。",
+    "action": "再読み込み",
+    "updating": "Skytick を更新しています…"
   },
   "todo": {
     "add": "タスクを追加…",

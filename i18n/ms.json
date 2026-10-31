@@ -103,7 +103,8 @@
     "agreeMid": "dan",
     "agreeEnd": "kami.",
     "terms": "Syarat",
-    "privacyPolicy": "Dasar Privasi"
+    "privacyPolicy": "Dasar Privasi",
+    "expired": "Sesi anda telah tamat. Log masuk semula untuk terus menyegerak."
   },
   "footer": {
     "copyright": "© {year} Skytick",
@@ -125,6 +126,12 @@
     "iosStepShare": "Ketik butang Kongsi pada bar alat pelayar anda (mungkin ada dalam menu ⋯).",
     "iosStepAdd": "Tatal ke bawah dan pilih “Tambah ke Skrin Utama”.",
     "iosStepConfirm": "Ketik “Tambah”. Skytick kini dibuka dari skrin utama anda seperti apl."
+  },
+  "update": {
+    "title": "Kemas kini tersedia",
+    "body": "Muat semula untuk mendapatkan versi terkini Skytick.",
+    "action": "Muat semula",
+    "updating": "Mengemas kini Skytick…"
   },
   "todo": {
     "add": "Tambah tugasan…",

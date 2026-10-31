@@ -49,7 +49,7 @@ export interface TranslationReview {
 export const UI_PARTS = [
   {
     id: 'basics',
-    groups: ['common', 'nav', 'a11y', 'language', 'offline', 'login', 'footer', 'theme', 'install'],
+    groups: ['common', 'nav', 'a11y', 'language', 'offline', 'login', 'footer', 'theme', 'install', 'update'],
   },
   { id: 'todos', groups: ['todo', 'details', 'lists', 'recurrence', 'hints', 'signInPrompt', 'storage', 'history'] },
   { id: 'settings', groups: ['settings', 'shortcuts'] },

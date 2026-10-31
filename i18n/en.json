@@ -103,7 +103,8 @@
     "agreeMid": "and",
     "agreeEnd": ".",
     "terms": "Terms",
-    "privacyPolicy": "Privacy Policy"
+    "privacyPolicy": "Privacy Policy",
+    "expired": "Your session expired. Sign in again to keep syncing."
   },
   "footer": {
     "copyright": "© {year} Skytick",
@@ -125,6 +126,12 @@
     "iosStepShare": "Tap the Share button in your browser's toolbar (it may be in the ⋯ menu).",
     "iosStepAdd": "Scroll down and choose “Add to Home Screen”.",
     "iosStepConfirm": "Tap “Add”. Skytick now opens from your home screen like an app."
+  },
+  "update": {
+    "title": "Update available",
+    "body": "Reload to get the latest version of Skytick.",
+    "action": "Reload",
+    "updating": "Updating Skytick…"
   },
   "todo": {
     "add": "Add a task…",

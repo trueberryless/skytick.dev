@@ -13,7 +13,7 @@ useHead({
 </script>
 
 <template>
-  <UApp>
+  <UApp :toaster="{ ui: { viewport: 'max-md:bottom-[calc(var(--bottom-nav-height)+4.5rem)]' } }">
     <NuxtPwaManifest />
     <NuxtRouteAnnouncer />
     <NuxtLayout>

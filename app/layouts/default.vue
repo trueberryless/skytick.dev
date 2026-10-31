@@ -45,7 +45,7 @@ onMounted(() => {
       id="main-content"
       ref="main"
       tabindex="-1"
-      class="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-6 pb-28 focus:outline-none md:pb-12"
+      class="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-6 pb-[calc(var(--bottom-nav-height)+1.5rem)] focus:outline-none md:pb-12"
     >
       <div :class="centered ? 'my-auto w-full' : 'w-full'">
         <slot />

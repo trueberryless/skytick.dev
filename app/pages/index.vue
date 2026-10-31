@@ -79,8 +79,7 @@ useShortcuts(
         </p>
 
         <SignInPrompt />
-        <RecurringSection />
-        <HistoryButtons />
+        <TodoDock />
       </template>
       <template #fallback>
         <div class="space-y-2" aria-hidden="true">

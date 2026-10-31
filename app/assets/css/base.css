@@ -1,14 +1,16 @@
 html {
   --header-height: calc(3.5rem + 1px + env(safe-area-inset-top));
+  --bottom-nav-height: calc(3.5rem + 1px + env(safe-area-inset-bottom));
   background: var(--ui-bg);
   scroll-padding-top: calc(var(--header-height) + 1rem);
-  scroll-padding-bottom: 5.5rem;
+  scroll-padding-bottom: calc(var(--bottom-nav-height) + 5rem);
 }
 
 @media (min-width: 48rem) {
   html {
+    --bottom-nav-height: 0px;
     scroll-padding-top: calc(var(--header-height) + 1rem);
-    scroll-padding-bottom: 1rem;
+    scroll-padding-bottom: 5rem;
   }
 }
 

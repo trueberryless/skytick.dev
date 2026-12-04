@@ -4,6 +4,7 @@ import { rememberedIdentity, rememberIdentity } from '~/composables/useAirspace'
 import { getDb } from '~/utils/db'
 import { collections } from '~~/shared/atproto/collections'
 import { signIn } from '../support/session'
+import { createSharedNetwork } from '../support/shared'
 import '../support/reset'
 
 type Records = Record<string, string[]>
@@ -23,6 +24,30 @@ function listing(records: Records, pages = 1) {
 }
 
 describe('useDeleteAllData', () => {
+  it('deletes owned shared lists and leaves the ones it joined', async () => {
+    signIn()
+    vi.stubGlobal('fetch', listing({}))
+    const network = createSharedNetwork()
+    const other = network.connect('did:plc:other')
+    await other.ensure({ authority: 'did:plc:other', skey: 'theirs' })
+    await other.addMember({ authority: 'did:plc:other', skey: 'theirs' }, 'did:plc:me')
+    const me = network.connect('did:plc:me')
+    await me.ensure({ authority: 'did:plc:me', skey: 'mine' })
+    await me.put({ authority: 'did:plc:other', skey: 'theirs' }, 'todo', 't', { text: 'x' })
+    await getDb().lists.put({
+      rkey: 'theirs',
+      value: { name: 'Theirs', createdAt: new Date(0).toISOString() },
+      synced: true,
+      home: 'shared:did:plc:other/theirs',
+    })
+
+    await useDeleteAllData().deleteAll()
+
+    expect(network.spaces.has('did:plc:me/mine')).toBe(false)
+    expect(network.spaces.has('did:plc:other/theirs')).toBe(true)
+    expect(network.recordsOf({ authority: 'did:plc:other', skey: 'theirs' }, 'did:plc:me').size).toBe(0)
+  })
+
   it('deletes every record and the vault, then signs out', async () => {
     const airspace = signIn()
     const { list, todo, recurrence } = collections

@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { inSetup } from '../support/nuxt'
 import { signIn } from '../support/session'
+import { createSharedNetwork } from '../support/shared'
+import { _setAirspace, useAuthUser } from '~/composables/useAirspace'
 import { dayKey } from '~/utils/day'
-import { getDb, getMeta } from '~/utils/db'
+import { getDb, setMeta } from '~/utils/db'
+import { sharedHome } from '~/utils/home'
 
-async function setup() {
-  const airspace = signIn()
+const CREATED = '2026-01-01T00:00:00.000Z'
+
+async function setup(did = 'did:plc:me') {
+  const airspace = signIn(did)
   useConnected().value = true
   useHydrated().value = true
   const sync = await inSetup(() => useSync())
@@ -15,21 +20,18 @@ async function setup() {
 }
 
 describe('useSync', () => {
-  it('queues nothing while there is no storage target (guest mode)', async () => {
-    const { sync, todos } = await setup()
+  it('queues nothing while signed out', async () => {
+    const todos = await inSetup(() => useTodos())
+    await todos.load()
     await todos.addTodo('local only')
     expect(await getDb().outbox.count()).toBe(0)
-    expect(sync.pending.value).toBe(0)
   })
 
-  it('uploads everything to the vault once a target is chosen', async () => {
+  it('stores new lists privately in the vault', async () => {
     const { airspace, sync, todos } = await setup()
     await todos.addTodo('hello')
-    await sync.setTarget('vault')
-    await sync.enqueueEverything('vault')
     await sync.flush()
 
-    expect(await getMeta('target')).toBe('vault')
     expect(airspace.vault.manage.ensure).toHaveBeenCalled()
     expect(airspace.vault.todo.rows.size).toBe(1)
     expect(airspace.vault.list.rows.size).toBe(1)
@@ -38,83 +40,142 @@ describe('useSync', () => {
     expect((await getDb().todos.toArray())[0]!.synced).toBe(true)
   })
 
-  it('writes public records when the target is public', async () => {
-    const { airspace, sync, todos } = await setup()
-    await sync.setTarget('public')
-    await todos.addTodo('open')
+  it('uploads tasks created before signing in', async () => {
+    const todos = await inSetup(() => useTodos())
+    await todos.load()
+    await todos.addTodo('made as a guest')
+    const airspace = signIn()
+    useConnected().value = true
+    useHydrated().value = true
+    const sync = await inSetup(() => useSync())
+    await sync.enqueueUnsynced()
     await sync.flush()
-    expect(airspace.todo.rows.size).toBe(1)
+    expect([...airspace.vault.todo.rows.values()]).toMatchObject([{ text: 'made as a guest' }])
+  })
+
+  it('keeps private lists on the device when the PDS has no spaces', async () => {
+    const { airspace, sync, todos } = await setup()
+    useSpacesSupport().supported.value = false
+    await todos.addTodo('stays here')
+    await sync.flush()
     expect(airspace.vault.todo.rows.size).toBe(0)
+    expect(await getDb().outbox.count()).toBe(0)
+
+    await todos.setVisibility(todos.activeListId.value, 'public')
+    await sync.flush()
+    expect([...airspace.todo.rows.values()]).toMatchObject([{ text: 'stays here' }])
+  })
+
+  it('moves a list between private and public', async () => {
+    const { airspace, sync, todos } = await setup()
+    const list = todos.activeListId.value
+    await todos.addTodo('mover')
+    await todos.addRule('Daily', list, { freq: 'daily', interval: 1, startOn: dayKey(new Date()) })
+    await sync.flush()
+
+    await todos.setVisibility(list, 'public')
+    await sync.flush()
+    expect(airspace.list.rows.has(list)).toBe(true)
+    expect(airspace.todo.rows.size).toBe(2)
+    expect(airspace.recurrence.rows.size).toBe(1)
+    expect(airspace.vault.list.rows.size).toBe(0)
+    expect(airspace.vault.todo.rows.size).toBe(0)
+    expect(todos.homeOfList(list)).toBe('public')
+
+    await todos.setVisibility(list, 'private')
+    await sync.flush()
+    expect(airspace.vault.todo.rows.size).toBe(2)
+    expect(airspace.todo.rows.size).toBe(0)
   })
 
   it('syncs deletions', async () => {
     const { airspace, sync, todos } = await setup()
-    await sync.setTarget('public')
     const rkey = (await todos.addTodo('temp'))!
     await sync.flush()
     await todos.removeTodo(rkey)
     await sync.flush()
-    expect(airspace.todo.rows.size).toBe(0)
+    expect(airspace.vault.todo.rows.size).toBe(0)
   })
 
   it('keeps changes queued and reports failure when the server rejects them', async () => {
     const { airspace, sync, todos } = await setup()
-    await sync.setTarget('public')
-    airspace.todo.put.mockRejectedValue(new Error('boom'))
+    airspace.vault.todo.put.mockRejectedValue(new Error('boom'))
     await todos.addTodo('retry me')
     await sync.flush()
     expect(sync.syncFailed.value).toBe(true)
+    expect(sync.syncError.value).toContain('boom')
     expect(await getDb().outbox.count()).toBeGreaterThan(0)
 
-    airspace.todo.put.mockImplementation(async () => ({ uri: '', cid: '', rkey: '' }))
+    airspace.vault.todo.put.mockImplementation(async () => ({ uri: '', cid: '', rkey: '' }))
     await sync.flush()
     expect(sync.syncFailed.value).toBe(false)
     expect(await getDb().outbox.count()).toBe(0)
   })
 
-  it('moves data to another location and removes it from the old one', async () => {
-    const { airspace, sync, todos } = await setup()
-    await sync.setTarget('public')
-    await todos.addTodo('mover')
-    await sync.flush()
-    await sync.setTarget('vault')
-    await sync.enqueueEverything('vault', 'public')
-    await sync.flush()
-    expect(airspace.vault.todo.rows.size).toBe(1)
-    expect(airspace.todo.rows.size).toBe(0)
-  })
-
   it('pulls remote records, keeps newer local edits and drops remotely deleted rows', async () => {
     const { airspace, sync, todos } = await setup()
-    await sync.setTarget('public')
     const list = todos.activeListId.value
-    const created = '2026-01-01T00:00:00.000Z'
-    airspace.todo.rows.set('remote1', { list, text: 'from phone', done: false, createdAt: created })
+    airspace.vault.todo.rows.set('remote1', { list, text: 'from phone', done: false, createdAt: CREATED })
 
     const keep = (await todos.addTodo('mine'))!
     await sync.flush()
-    airspace.todo.rows.delete(keep)
+    airspace.vault.todo.rows.delete(keep)
 
     expect(await sync.pull()).toBe(true)
     await todos.refresh()
     expect(todos.todos.value.map((t) => t.value.text)).toEqual(['from phone'])
   })
 
-  it('does not pull without a target or when offline', async () => {
-    const { sync } = await setup()
+  it('does not delete private rows when pulling public records', async () => {
+    const { airspace, sync, todos } = await setup()
+    await todos.addTodo('private task')
+    await sync.flush()
+    airspace.list.rows.set('pub', { name: 'Wishlist', createdAt: CREATED })
+    airspace.todo.rows.set('p1', { list: 'pub', text: 'Book', done: false, createdAt: CREATED })
+
+    await sync.pull()
+    await todos.refresh()
+    expect(todos.todos.value.map((t) => t.value.text).sort()).toEqual(['Book', 'private task'])
+    expect(todos.homeOfList('pub')).toBe('public')
+  })
+
+  it('does not pull while offline or signed out', async () => {
+    const sync = await inSetup(() => useSync())
     expect(await sync.pull()).toBe(false)
+  })
+
+  it('reports a failed pull', async () => {
+    const { airspace, sync } = await setup()
+    airspace.vault.list.list.mockRejectedValue(new Error('down'))
+    expect(await sync.pull()).toBe(false)
+  })
+
+  it('moves lists of an account that used public storage before', async () => {
+    await setMeta('target', 'public')
+    await getDb().lists.put({ rkey: 'old', value: { name: 'Old', createdAt: CREATED }, synced: true })
+    await getDb().outbox.put({
+      key: 'todo:t1',
+      op: 'put',
+      collection: 'todo',
+      rkey: 't1',
+      target: 'public',
+      value: { list: 'old', text: 'x', done: false, createdAt: CREATED },
+      queuedAt: CREATED,
+    })
+    const { todos } = await setup()
+    expect(todos.homeOfList('old')).toBe('public')
+    expect((await getDb().outbox.toArray()).map((op) => op.key)).toContain('public|todo:t1')
   })
 })
 
 describe('recurring tasks', () => {
   it('uploads the rule and its first generated task', async () => {
     const { airspace, sync, todos } = await setup()
-    await sync.setTarget('public')
     await todos.addTodo('Water plants', { rule: { freq: 'daily', interval: 1, startOn: dayKey(new Date()) } })
     await sync.flush()
-    expect(airspace.recurrence.rows.size).toBe(1)
-    expect(airspace.todo.rows.size).toBe(1)
-    expect([...airspace.recurrence.rows.values()][0]).toMatchObject({
+    expect(airspace.vault.recurrence.rows.size).toBe(1)
+    expect(airspace.vault.todo.rows.size).toBe(1)
+    expect([...airspace.vault.recurrence.rows.values()][0]).toMatchObject({
       text: 'Water plants',
       freq: 'daily',
       interval: 1,
@@ -126,56 +187,144 @@ describe('recurring tasks', () => {
 describe('merging with an existing account', () => {
   it('does not keep a second default list when signing in on a new device', async () => {
     const { airspace, sync, todos } = await setup()
-    airspace.list.rows.set('remotelist', { name: 'Tasks', createdAt: '2026-01-01T00:00:00.000Z' })
-    airspace.todo.rows.set('remotetodo', {
+    airspace.vault.list.rows.set('remotelist', { name: 'Tasks', createdAt: CREATED })
+    airspace.vault.todo.rows.set('remotetodo', {
       list: 'remotelist',
       text: 'From phone',
       done: false,
-      createdAt: '2026-01-01T00:00:00.000Z',
+      createdAt: CREATED,
     })
-    expect(todos.activeLists.value).toHaveLength(1)
     const localDefault = todos.activeLists.value[0]!.rkey
+    await getDb().outbox.clear()
+    await getDb().lists.update(localDefault, { synced: false })
 
-    await sync.setTarget('public')
     expect(await sync.pull()).toBe(true)
-    await sync.enqueueEverything('public')
     await sync.flush()
     await todos.refresh()
 
     expect(todos.activeLists.value.map((l) => l.rkey)).toEqual(['remotelist'])
     expect(todos.todos.value.map((t) => t.value.text)).toEqual(['From phone'])
-    expect(airspace.list.rows.has(localDefault)).toBe(false)
+    expect(airspace.vault.list.rows.has(localDefault)).toBe(false)
   })
 
-  it('merges local tasks into the same-named list and skips duplicates', async () => {
+  it('merges two same-named private lists and removes the extra one remotely', async () => {
     const { airspace, sync, todos } = await setup()
-    await todos.addTodo('Buy milk')
-    await todos.addTodo('Local only')
-    const created = '2026-01-01T00:00:00.000Z'
-    airspace.list.rows.set('remotelist', { name: todos.activeLists.value[0]!.value.name, createdAt: created })
-    airspace.todo.rows.set('r1', { list: 'remotelist', text: 'buy milk', done: false, createdAt: created })
-
-    await sync.setTarget('public')
-    await sync.pull()
-    await sync.enqueueEverything('public')
-    await sync.flush()
-    await todos.refresh()
-
-    expect(todos.activeLists.value).toHaveLength(1)
-    expect(todos.todos.value.map((t) => t.value.text).sort()).toEqual(['Local only', 'buy milk'])
-    expect([...airspace.todo.rows.values()].every((v) => (v as { list: string }).list === 'remotelist')).toBe(true)
-  })
-
-  it('merges two same-named lists that are both already synced and removes the extra one remotely', async () => {
-    const { airspace, sync, todos } = await setup()
-    await sync.setTarget('public')
-    airspace.list.rows.set('a', { name: 'Tasks', createdAt: '2026-01-01T00:00:00.000Z' })
-    airspace.list.rows.set('b', { name: 'tasks', createdAt: '2026-01-02T00:00:00.000Z' })
-    airspace.todo.rows.set('t', { list: 'b', text: 'x', done: false, createdAt: '2026-01-02T00:00:00.000Z' })
+    airspace.vault.list.rows.set('a', { name: 'Groceries', createdAt: CREATED })
+    airspace.vault.list.rows.set('b', { name: 'groceries', createdAt: '2026-01-02T00:00:00.000Z' })
+    airspace.vault.todo.rows.set('t', { list: 'b', text: 'x', done: false, createdAt: CREATED })
     await sync.pull()
     await sync.flush()
     await todos.refresh()
-    expect(airspace.list.rows.has('b')).toBe(false)
-    expect((airspace.todo.rows.get('t') as { list: string }).list).toBe('a')
+    expect(airspace.vault.list.rows.has('b')).toBe(false)
+    expect((airspace.vault.todo.rows.get('t') as { list: string }).list).toBe('a')
+  })
+})
+
+describe('shared lists', () => {
+  async function sharedList() {
+    const network = createSharedNetwork()
+    network.connect('did:plc:me')
+    const owner = await setup('did:plc:me')
+    const list = owner.todos.activeListId.value
+    await owner.todos.addTodo('Milk')
+    await owner.sync.flush()
+    await owner.todos.setVisibility(list, 'shared')
+    await owner.sync.flush()
+    const ref = { authority: 'did:plc:me', skey: list }
+    return { network, owner, list, ref }
+  }
+
+  async function switchTo(network: ReturnType<typeof createSharedNetwork>, did: string) {
+    clearNuxtState()
+    await getDb().delete()
+    await getDb().open()
+    network.connect(did)
+    return setup(did)
+  }
+
+  it('creates a space, moves the list into it and removes the private copy', async () => {
+    const { network, owner, list, ref } = await sharedList()
+    expect(owner.todos.homeOfList(list)).toBe(sharedHome(ref))
+    expect(network.spaces.has(`did:plc:me/${list}`)).toBe(true)
+    expect([...network.recordsOf(ref, 'did:plc:me').values()].map((r) => r.collection).sort()).toEqual(['list', 'todo'])
+    expect(owner.airspace.vault.list.rows.size).toBe(0)
+    expect(owner.airspace.vault.todo.rows.size).toBe(0)
+  })
+
+  it('lets an invited member join, edit and delete, with the newest change winning', async () => {
+    const { network, list, ref } = await sharedList()
+    const outsider = await switchTo(network, 'did:plc:friend')
+    expect(await outsider.todos.joinShared(ref)).toBe('denied')
+
+    const ownerBackend = network.connect('did:plc:me')
+    await ownerBackend.addMember(ref, 'did:plc:friend')
+    const friend = await switchTo(network, 'did:plc:friend')
+    expect(await friend.todos.joinShared(ref)).toBe('joined')
+    expect(friend.todos.activeListId.value).toBe(list)
+    const milk = friend.todos.todos.value.find((t) => t.value.text === 'Milk')!
+    await friend.todos.toggleTodo(milk.rkey)
+    const eggs = (await friend.todos.addTodo('Eggs', { listId: list }))!
+    await friend.sync.flush()
+    await friend.todos.removeTodo(eggs)
+    await friend.sync.flush()
+
+    const back = await switchTo(network, 'did:plc:me')
+    expect(await back.sync.pull()).toBe(true)
+    await back.todos.refresh()
+    const texts = back.todos.todos.value.map((t) => [t.value.text, t.value.done])
+    expect(texts).toEqual([['Milk', true]])
+    expect(back.todos.homeOfList(list)).toBe(sharedHome(ref))
+  })
+
+  it('forgets a list after the owner deletes it', async () => {
+    const { network, list, ref } = await sharedList()
+    await network.connect('did:plc:me').addMember(ref, 'did:plc:friend')
+    const friend = await switchTo(network, 'did:plc:friend')
+    await friend.todos.joinShared(ref)
+    expect(friend.todos.lists.value.some((l) => l.rkey === list)).toBe(true)
+
+    network.spaces.delete(`did:plc:me/${list}`)
+    await friend.sync.pull()
+    await friend.todos.refresh()
+    expect(friend.todos.lists.value.some((l) => l.rkey === list)).toBe(false)
+  })
+
+  it('deletes the space when the owner deletes the list', async () => {
+    const { network, owner, list } = await sharedList()
+    await owner.todos.addList('Second')
+    await owner.todos.removeList(list)
+    expect(network.spaces.has(`did:plc:me/${list}`)).toBe(false)
+    expect(owner.todos.lists.value.some((l) => l.rkey === list)).toBe(false)
+  })
+
+  it("clears only the member's own copy when they leave", async () => {
+    const { network, list, ref } = await sharedList()
+    await network.connect('did:plc:me').addMember(ref, 'did:plc:friend')
+    const friend = await switchTo(network, 'did:plc:friend')
+    await friend.todos.joinShared(ref)
+    await friend.sync.flush()
+    expect(network.recordsOf(ref, 'did:plc:friend').size).toBe(1)
+
+    await friend.todos.removeList(list)
+    expect(network.recordsOf(ref, 'did:plc:friend').size).toBe(0)
+    expect(network.recordsOf(ref, 'did:plc:me').size).toBe(2)
+    expect(friend.todos.lists.value.some((l) => l.rkey === list)).toBe(false)
+  })
+
+  it('turns a shared list private again and deletes the space', async () => {
+    const { network, owner, list, ref } = await sharedList()
+    await owner.todos.setVisibility(list, 'private')
+    await owner.sync.flush()
+    expect(network.spaces.has(`${ref.authority}/${ref.skey}`)).toBe(false)
+    expect(owner.airspace.vault.todo.rows.size).toBe(1)
+    expect(owner.todos.homeOfList(list)).toBe('private')
+  })
+
+  it('does not change visibility without an account', async () => {
+    const { owner, list } = await sharedList()
+    useAuthUser().value = null
+    _setAirspace(null)
+    await owner.todos.setVisibility(list, 'public')
+    expect(owner.todos.homeOfList(list)).not.toBe('public')
   })
 })

@@ -3,6 +3,7 @@ import { inSetup } from '../support/nuxt'
 import '../support/reset'
 import { dayKey } from '~/utils/day'
 import type { RuleInput } from '~/composables/useTodos'
+import { STARRED_VIEW } from '~/composables/useTodos'
 import { getDb } from '~/utils/db'
 
 async function store() {
@@ -206,5 +207,86 @@ describe('recurring tasks with array fields', () => {
     expect(await getDb().rules.count()).toBe(1)
     expect(s.todos.value).toHaveLength(1)
     expect(await getDb().todos.count()).toBe(1)
+  })
+})
+
+describe('stars, subtasks and the starred view', () => {
+  it('stars and unstars a task', async () => {
+    const s = await store()
+    const rkey = (await s.addTodo('Important', { starred: true }))!
+    expect(s.todos.value[0]!.value.starred).toBe(true)
+    await s.toggleStar(rkey)
+    expect(s.todos.value[0]!.value.starred).toBeUndefined()
+    await s.updateTodo(rkey, { starred: true })
+    expect(s.todos.value[0]!.value.starred).toBe(true)
+    await s.updateTodo(rkey, { starred: false })
+    expect(s.todos.value[0]!.value.starred).toBeUndefined()
+  })
+
+  it('adds tasks from the starred view to the first list, starred', async () => {
+    const s = await store()
+    s.setActiveList(STARRED_VIEW)
+    expect(s.activeListId.value).toBe(STARRED_VIEW)
+    await s.addTodo('From starred')
+    expect(s.todos.value[0]!.value).toMatchObject({ list: s.activeLists.value[0]!.rkey, starred: true })
+  })
+
+  it('adds subtasks at the bottom and removes them with their parent', async () => {
+    const s = await store()
+    const parent = (await s.addTodo('Trip'))!
+    await s.addTodo('Passport', { parent })
+    await s.addTodo('Tickets', { parent })
+    const children = s.todos.value.filter((t) => t.value.parent === parent)
+    expect(children.toSorted((a, b) => a.value.order! - b.value.order!).map((t) => t.value.text)).toEqual([
+      'Passport',
+      'Tickets',
+    ])
+    await s.removeTodo(parent)
+    expect(s.todos.value).toHaveLength(0)
+  })
+
+  it('moves a task with its subtasks to another list', async () => {
+    const s = await store()
+    const from = s.activeListId.value
+    const parent = (await s.addTodo('Trip', { dueOn: '2026-05-01' }))!
+    await s.addTodo('Passport', { parent })
+    const to = (await s.addList('Holiday'))!
+    await s.updateTodo(parent, { list: to, notes: 'pack light' })
+    expect(s.todos.value.every((t) => t.value.list === to)).toBe(true)
+    expect(s.todos.value.find((t) => t.rkey === parent)!.value).toMatchObject({
+      notes: 'pack light',
+      dueOn: '2026-05-01',
+    })
+    await s.moveTodo(parent, from)
+    expect(s.todos.value.every((t) => t.value.list === from)).toBe(true)
+  })
+
+  it('links a task to a repeat rule', async () => {
+    const s = await store()
+    const rkey = (await s.addTodo('Gym'))!
+    const rule = await s.addRule('Gym', s.activeListId.value, {
+      freq: 'weekly',
+      interval: 1,
+      startOn: '2026-01-05',
+      lastGeneratedOn: '2026-01-05',
+    })
+    await s.updateTodo(rkey, { recurrence: rule, occurrenceOn: '2026-01-05' })
+    expect(s.todos.value.find((t) => t.rkey === rkey)!.value).toMatchObject({
+      recurrence: rule,
+      occurrenceOn: '2026-01-05',
+    })
+  })
+
+  it('needs a shared backend to leave a shared list', async () => {
+    const s = await store()
+    await getDb().lists.put({
+      rkey: 'sk',
+      value: { name: 'Shared', createdAt: new Date(0).toISOString() },
+      synced: true,
+      home: 'shared:did:plc:other/sk',
+    })
+    await s.refresh()
+    expect(s.isOwner('sk')).toBe(false)
+    await expect(s.removeList('sk')).rejects.toThrow('Shared lists are not available.')
   })
 })

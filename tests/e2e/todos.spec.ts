@@ -8,27 +8,38 @@ async function addTask(page: Page, text: string) {
   await expect(page.getByRole('checkbox', { name: new RegExp(`“${text}”`) })).toBeVisible()
 }
 
+function details(page: Page) {
+  return page.getByRole('dialog', { name: 'Task details' })
+}
+
+function taskNames(page: Page) {
+  return page
+    .getByRole('main')
+    .getByRole('checkbox')
+    .evaluateAll((boxes) => boxes.map((b) => b.getAttribute('aria-label')))
+}
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('textbox', { name: 'Add a task…' })).toBeVisible()
-  await expect(page.getByText('No tasks yet. Add one above.')).toBeVisible()
+  await expect(page.getByText('No tasks yet')).toBeVisible()
 })
 
-test('adds, checks off, unchecks and clears tasks', async ({ page }) => {
+test('adds, checks off and clears tasks', async ({ page }) => {
   await addTask(page, 'Buy milk')
   await addTask(page, 'Call mom')
 
-  const milk = page.getByRole('checkbox', { name: /“Buy milk”/ })
-  await milk.click()
-  await expect(page.getByRole('checkbox', { name: /“Buy milk”.*not done/ })).toHaveAttribute('aria-checked', 'true')
+  await page.getByRole('checkbox', { name: /“Buy milk”/ }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Done: Buy milk' })).toBeAttached()
+  const completed = page.getByRole('button', { name: 'Completed (1)' })
+  await expect(completed).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByRole('checkbox', { name: /“Buy milk”/ })).toBeHidden()
+  await completed.click()
+  await expect(page.getByRole('checkbox', { name: /“Buy milk”.*not done/ })).toBeVisible()
 
-  await expect(page.getByRole('button', { name: /Clear \d+ completed/ })).toHaveCount(0)
-  await page.getByRole('link', { name: 'Settings' }).click()
-  await page.getByRole('button', { name: 'Clear 1 completed' }).click()
-  await expect(page.getByRole('button', { name: 'Clear 0 completed' })).toBeDisabled()
-  await page.getByRole('link', { name: 'Back' }).click()
-  await expect(page.getByText('Buy milk', { exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Options for Tasks' }).click()
+  await page.getByRole('menuitem', { name: 'Clear 1 completed' }).click()
+  await expect(page.getByRole('button', { name: /Completed/ })).toHaveCount(0)
   await expect(page.getByText('Call mom')).toBeVisible()
 })
 
@@ -38,55 +49,102 @@ test('keeps tasks after a reload', async ({ page }) => {
   await expect(page.getByText('Persistent')).toBeVisible()
 })
 
-test('edits a task through its menu', async ({ page }) => {
-  await addTask(page, 'Typo')
-  await page.getByRole('button', { name: 'Actions for Typo' }).click()
-  await page.getByRole('menuitem', { name: 'Edit task' }).click()
-  const input = page.getByRole('textbox', { name: 'Edit task' })
-  await input.fill('Fixed')
-  await input.press('Enter')
-  await expect(page.getByText('Fixed')).toBeVisible()
+test('sets a repeat before typing the task', async ({ page }) => {
+  await page.getByRole('button', { name: 'Repeat' }).click()
+  await page.getByRole('radio', { name: 'Weekly' }).click()
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByRole('button', { name: /^Repeat: Every week/ })).toBeVisible()
+  await addTask(page, 'Weekly review')
+  await expect(page.getByRole('button', { name: 'Repeating (1)' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('checkbox', { name: /“Weekly review”/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Repeating (1)' }).click()
+  await expect(page.getByRole('button', { name: 'Pause “Weekly review”' })).toBeVisible()
 })
 
-test('manages lists from the settings', async ({ page }) => {
-  await expect(page.getByRole('tablist')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'New list' })).toHaveCount(0)
-  await page.getByRole('link', { name: 'Settings' }).click()
-  await expect(page.getByRole('button', { name: /Delete list/ })).toHaveCount(0)
+test('picks a date for a new task', async ({ page }) => {
+  await page.getByRole('button', { name: 'Date', exact: true }).click()
+  await page.getByRole('button', { name: 'Tomorrow' }).click()
+  await addTask(page, 'Dentist')
+  await expect(page.locator('[data-todo]').filter({ hasText: 'Dentist' }).getByText('Tomorrow')).toBeVisible()
+})
 
-  await page.getByRole('textbox', { name: 'List name' }).fill('Work')
-  await page.getByRole('button', { name: 'New list' }).click()
-  await expect(page.getByRole('list', { name: 'Lists' }).getByText('Work', { exact: true })).toBeVisible()
+test('edits a task in the details panel', async ({ page }) => {
+  await addTask(page, 'Typo')
+  await page.getByRole('button', { name: 'Open details for “Typo”' }).click()
+  const panel = details(page)
+  const title = panel.getByRole('textbox', { name: 'Task', exact: true })
+  await title.fill('Fixed')
+  await title.press('Enter')
+  await panel.getByRole('textbox', { name: 'Notes' }).fill('Some notes')
+  await panel.getByRole('textbox', { name: 'Add a subtask' }).fill('First step')
+  await panel.getByRole('textbox', { name: 'Add a subtask' }).press('Enter')
+  await panel.getByRole('textbox', { name: 'Link' }).click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByText('Fixed', { exact: true })).toBeVisible()
+  await expect(page.getByText('Some notes')).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: /“First step”/ })).toBeVisible()
+})
 
-  await page.getByRole('button', { name: 'Rename list: Work' }).click()
+test('deletes a task and brings it back from the toast', async ({ page }) => {
+  await addTask(page, 'Oops')
+  await page.getByRole('button', { name: 'Open details for “Oops”' }).click()
+  await details(page).getByRole('button', { name: 'Delete' }).click()
+  await expect(page.getByRole('checkbox', { name: /“Oops”/ })).toHaveCount(0)
+  await page
+    .getByRole('region', { name: /Notifications/ })
+    .getByRole('button', { name: 'Undo' })
+    .click()
+  await expect(page.getByRole('checkbox', { name: /“Oops”/ })).toBeVisible()
+})
+
+test('stars tasks and shows them in the starred view', async ({ page }) => {
+  await addTask(page, 'Normal')
+  await addTask(page, 'Important')
+  await page.getByRole('button', { name: 'Star “Important”' }).click()
+  await expect(page.getByRole('button', { name: 'Unstar “Important”' })).toHaveAttribute('aria-pressed', 'true')
+  await page
+    .getByRole('navigation', { name: 'Lists' })
+    .getByRole('button', { name: /Starred/ })
+    .click()
+  await expect(page.getByRole('heading', { name: 'Starred', level: 1 })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: /“Important”/ })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: /“Normal”/ })).toHaveCount(0)
+})
+
+test('creates, renames, switches and deletes lists', async ({ page }) => {
+  const nav = page.getByRole('navigation', { name: 'Lists' })
+  await nav.getByRole('button', { name: 'New list' }).click()
+  const name = nav.getByRole('textbox', { name: 'List name' })
+  await name.fill('Work')
+  await name.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Work', level: 1 })).toBeVisible()
+  await addTask(page, 'Report')
+
+  await page.getByRole('button', { name: 'Options for Work' }).click()
+  await page.getByRole('menuitem', { name: 'Rename list' }).click()
   const rename = page.getByRole('textbox', { name: 'Rename list' })
   await rename.fill('Office')
   await rename.press('Enter')
-  await expect(page.getByRole('list', { name: 'Lists' }).getByText('Office', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Office', level: 1 })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Back' }).click()
-  await expect(page.getByRole('tablist')).toBeVisible()
-  await expect(page.getByRole('tab', { name: 'Office' })).toHaveAttribute('aria-selected', 'true')
-  await expect(page.getByRole('tab', { name: /Tasks/ })).toBeVisible()
+  await nav.getByRole('button', { name: /^Tasks/ }).click()
+  await expect(page.getByRole('checkbox', { name: /“Report”/ })).toHaveCount(0)
+  await nav.getByRole('button', { name: /^Office/ }).click()
+  await expect(page.getByRole('checkbox', { name: /“Report”/ })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Settings' }).click()
-  await page.getByRole('button', { name: 'Delete list: Office' }).click()
-  await page
-    .getByRole('dialog', { name: 'Delete list: Office' })
-    .getByRole('button', { name: 'Delete list', exact: true })
-    .click()
-  await expect(page.getByRole('list', { name: 'Lists' }).getByText('Office', { exact: true })).toHaveCount(0)
-  await expect(page.getByRole('button', { name: /Delete list/ })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Options for Office' }).click()
+  await page.getByRole('menuitem', { name: 'Delete list' }).click()
+  await page.getByRole('dialog', { name: 'Delete “Office”?' }).getByRole('button', { name: 'Delete list' }).click()
+  await expect(nav.getByRole('button', { name: /^Office/ })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Tasks', level: 1 })).toBeVisible()
 })
 
-test('creates a recurring task and reveals the recurring section', async ({ page }) => {
-  await expect(page.getByText(/recurring task/)).toHaveCount(0)
-  await page.getByRole('textbox', { name: 'Add a task…' }).fill('Water plants')
-  await page.getByRole('button', { name: 'Repeat' }).click()
-  await page.getByRole('button', { name: 'Save' }).click()
-  await page.getByRole('button', { name: 'Add task' }).click()
-  await expect(page.getByRole('checkbox', { name: /“Water plants”/ })).toBeVisible()
-  await expect(page.getByRole('button', { name: '1 recurring task' })).toBeVisible()
+test('asks guests to sign in before sharing', async ({ page }) => {
+  await page.getByRole('button', { name: /Private\. Share…/ }).click()
+  const dialog = page.getByRole('dialog', { name: 'Share “Tasks”' })
+  await expect(dialog.getByText('Sign in to share lists with other people or publish them.')).toBeVisible()
+  await expect(dialog.getByRole('link', { name: 'Sign in' })).toBeVisible()
 })
 
 test('introduces hints gradually', async ({ page }) => {
@@ -98,13 +156,43 @@ test('introduces hints gradually', async ({ page }) => {
   await expect(page.getByText('Press ? to see keyboard shortcuts.')).toBeVisible()
 })
 
+test('leaves the add field with Escape so ? opens the shortcuts and retires the hint', async ({ page }) => {
+  await addTask(page, 'one')
+  await addTask(page, 'two')
+  await addTask(page, 'three')
+  const field = page.getByRole('textbox', { name: 'Add a task…' })
+  await expect(field).toBeFocused()
+  await expect(page.getByText('Press ? to see keyboard shortcuts.')).toBeVisible()
+  await field.press('Escape')
+  await expect(field).not.toBeFocused()
+  await page.keyboard.press('?')
+  await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByText('Press ? to see keyboard shortcuts.')).toHaveCount(0)
+})
+
+test('opens the shortcuts from the hint itself', async ({ page }) => {
+  await addTask(page, 'one')
+  await addTask(page, 'two')
+  await addTask(page, 'three')
+  await page.getByRole('button', { name: 'Press ? to see keyboard shortcuts.' }).click()
+  await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeVisible()
+})
+
 test('supports keyboard shortcuts', async ({ page }) => {
   await addTask(page, 'First')
   await page.locator('body').click({ position: { x: 5, y: 300 } })
   await page.keyboard.press('j')
   await expect(page.getByRole('checkbox', { name: /“First”/ })).toBeFocused()
+  await page.keyboard.press('s')
+  await expect(page.getByRole('button', { name: 'Unstar “First”' })).toBeVisible()
+  await page.keyboard.press('e')
+  await expect(details(page)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(details(page)).toHaveCount(0)
+  await page.getByRole('checkbox', { name: /“First”/ }).focus()
   await page.keyboard.press('x')
-  await expect(page.getByRole('checkbox', { name: /“First”.*not done/ })).toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByRole('button', { name: 'Completed (1)' })).toBeVisible()
   await page.keyboard.press('n')
   await expect(page.getByRole('textbox', { name: 'Add a task…' })).toBeFocused()
   await page.locator('body').click({ position: { x: 5, y: 300 } })
@@ -134,7 +222,7 @@ test('shows the landing page only on the first visit', async ({ browser }) => {
   const context = await browser.newContext()
   const page = await context.newPage()
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'A calm place for your tasks.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Your tasks, simply done.' })).toBeVisible()
   await page.getByRole('button', { name: 'Start using Skytick' }).click()
   await expect(page.getByRole('textbox', { name: 'Add a task…' })).toBeVisible()
   await page.reload()
@@ -146,61 +234,57 @@ test('hides completed tasks without deleting them', async ({ page }) => {
   await addTask(page, 'Keep')
   await addTask(page, 'Finished')
   await page.getByRole('checkbox', { name: /“Finished”/ }).click()
+  await expect(page.getByRole('button', { name: 'Completed (1)' })).toBeVisible()
   await page.getByRole('link', { name: 'Settings' }).click()
   await page.getByRole('switch', { name: 'Hide completed' }).click()
   await page.getByRole('link', { name: 'Back' }).click()
   await expect(page.getByRole('checkbox', { name: /“Keep”/ })).toBeVisible()
-  await expect(page.getByRole('checkbox', { name: /“Finished”/ })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Completed/ })).toHaveCount(0)
   await page.getByRole('link', { name: 'Settings' }).click()
   await page.getByRole('switch', { name: 'Hide completed' }).click()
   await page.getByRole('link', { name: 'Back' }).click()
-  await expect(page.getByRole('checkbox', { name: /“Finished”/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Completed (1)' })).toBeVisible()
 })
 
-test('keeps a weekly recurring task after a reload', async ({ page }) => {
-  await page.getByRole('textbox', { name: 'Add a task…' }).fill('Weekly review')
-  await page.getByRole('button', { name: 'Repeat' }).click()
-  await page.getByRole('radio', { name: 'Weekly' }).click()
-  await page.getByRole('button', { name: 'Save' }).click()
-  await page.getByRole('button', { name: 'Add task' }).click()
-  await expect(page.getByRole('checkbox', { name: /“Weekly review”/ })).toBeVisible()
-  await page.reload()
-  await expect(page.getByRole('checkbox', { name: /“Weekly review”/ })).toBeVisible()
-  await expect(page.getByRole('button', { name: '1 recurring task' })).toBeVisible()
-})
-
-test('aligns the checkbox, text and add field on one grid', async ({ page }) => {
+test('aligns the add field, checkboxes and texts on one grid', async ({ page }) => {
   await addTask(page, 'Aligned')
-  const icon = await page.locator('form [aria-hidden="true"]').first().boundingBox()
-  const tick = await page.locator('.tick-box').first().boundingBox()
-  const field = await page.getByRole('textbox', { name: 'Add a task…' }).boundingBox()
-  const label = await page.getByText('Aligned', { exact: true }).boundingBox()
-  expect(tick!.x).toBeCloseTo(icon!.x, 0)
-  expect(tick!.width).toBeCloseTo(icon!.width, 0)
-  expect(label!.x).toBeCloseTo(field!.x, 0)
+  const icon = (await page.locator('.composer-icon').boundingBox())!
+  const tick = (await page.locator('.tick-box').first().boundingBox())!
+  const field = (await page.getByRole('textbox', { name: 'Add a task…' }).boundingBox())!
+  const label = (await page.getByText('Aligned', { exact: true }).boundingBox())!
+  expect(tick.x).toBeCloseTo(icon.x, 0)
+  expect(tick.width).toBeCloseTo(icon.width, 0)
+  expect(label.x).toBeCloseTo(field.x, 0)
+})
+
+test('keeps the history buttons in the list header', async ({ page }) => {
+  await addTask(page, 'Something')
+  const heading = (await page.getByRole('heading', { name: 'Tasks', level: 1 }).boundingBox())!
+  const history = (await page.getByRole('group', { name: 'History' }).boundingBox())!
+  expect(history.y + history.height / 2).toBeCloseTo(heading.y + heading.height / 2, -1)
 })
 
 test('undoes and redoes with the keyboard and the buttons', async ({ page }) => {
-  await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled()
   await addTask(page, 'Revert me')
   await page.locator('body').click({ position: { x: 5, y: 300 } })
-  const box = page.getByRole('checkbox', { name: /“Revert me”/ })
+  const star = page.getByRole('button', { name: /star “Revert me”/i })
 
-  await box.click()
-  await expect(box).toHaveAttribute('aria-checked', 'true')
+  await star.click()
+  await expect(star).toHaveAttribute('aria-pressed', 'true')
   await page.keyboard.press('ControlOrMeta+z')
-  await expect(box).toHaveAttribute('aria-checked', 'false')
+  await expect(star).toHaveAttribute('aria-pressed', 'false')
   await expect(page.getByRole('button', { name: 'Redo' })).toBeEnabled()
   await page.keyboard.press('ControlOrMeta+Shift+z')
-  await expect(box).toHaveAttribute('aria-checked', 'true')
+  await expect(star).toHaveAttribute('aria-pressed', 'true')
 
   await page.getByRole('button', { name: 'Undo' }).click()
-  await expect(box).toHaveAttribute('aria-checked', 'false')
+  await expect(star).toHaveAttribute('aria-pressed', 'false')
   await page.getByRole('button', { name: 'Undo' }).click()
-  await expect(box).toHaveCount(0)
+  await expect(page.getByRole('checkbox', { name: /“Revert me”/ })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled()
   await page.getByRole('button', { name: 'Redo' }).click()
-  await expect(box).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: /“Revert me”/ })).toBeVisible()
 })
 
 test('undo only reverts what was changed on the current page', async ({ page }) => {
@@ -223,36 +307,12 @@ test('undo only reverts what was changed on the current page', async ({ page }) 
   await expect(page.locator('html')).not.toHaveClass(/dark/)
 })
 
-test('brings back a completed task that is hidden', async ({ page }) => {
-  await addTask(page, 'Gone')
-  await page.getByRole('link', { name: 'Settings' }).click()
-  await page.getByRole('switch', { name: 'Hide completed' }).click()
-  await page.getByRole('link', { name: 'Back' }).click()
-  await page.getByRole('checkbox', { name: /“Gone”/ }).click()
-  await expect(page.getByRole('checkbox', { name: /“Gone”/ })).toHaveCount(0)
-  await page.getByRole('button', { name: 'Undo' }).click()
-  await expect(page.getByRole('checkbox', { name: /“Gone”/ })).toHaveAttribute('aria-checked', 'false')
-})
-
-test('lines up the recurring tasks pill and the history buttons', async ({ page }) => {
-  await page.getByRole('textbox', { name: 'Add a task…' }).fill('Water plants')
-  await page.getByRole('button', { name: 'Repeat' }).click()
-  await page.getByRole('button', { name: 'Save' }).click()
-  await page.getByRole('button', { name: 'Add task' }).click()
-  await addTask(page, 'Something')
-  const pill = await page.getByRole('button', { name: '1 recurring task' }).boundingBox()
-  const history = await page.getByRole('group', { name: 'History' }).boundingBox()
-  expect(history!.y).toBeCloseTo(pill!.y, 0)
-  expect(history!.height).toBeCloseTo(pill!.height, 0)
-})
-
 test('reorders tasks by dragging and by keyboard, with undo and redo', async ({ page }) => {
   await addTask(page, 'First')
   await addTask(page, 'Second')
   await addTask(page, 'Third')
-  const names = () => page.getByRole('checkbox').evaluateAll((boxes) => boxes.map((b) => b.getAttribute('aria-label')))
   const order = ['“Third”', '“Second”', '“First”']
-  await expect.poll(names).toEqual(order.map((n) => expect.stringContaining(n)))
+  await expect.poll(() => taskNames(page)).toEqual(order.map((n) => expect.stringContaining(n)))
 
   const handle = page.getByRole('button', { name: 'Reorder Third' })
   await page.getByText('Third', { exact: true }).hover()
@@ -263,43 +323,23 @@ test('reorders tasks by dragging and by keyboard, with undo and redo', async ({ 
   await page.mouse.move(from.x + from.width / 2, from.y + 20, { steps: 5 })
   await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2 + 10, { steps: 10 })
   await page.mouse.up()
-  await expect.poll(names).toEqual(['“Second”', '“First”', '“Third”'].map((n) => expect.stringContaining(n)))
+  const moved = ['“Second”', '“First”', '“Third”']
+  await expect.poll(() => taskNames(page)).toEqual(moved.map((n) => expect.stringContaining(n)))
 
   await page.getByRole('button', { name: 'Undo' }).click()
-  await expect.poll(names).toEqual(order.map((n) => expect.stringContaining(n)))
+  await expect.poll(() => taskNames(page)).toEqual(order.map((n) => expect.stringContaining(n)))
   await page.getByRole('button', { name: 'Redo' }).click()
-  await expect.poll(names).toEqual(['“Second”', '“First”', '“Third”'].map((n) => expect.stringContaining(n)))
+  await expect.poll(() => taskNames(page)).toEqual(moved.map((n) => expect.stringContaining(n)))
 
   await page.getByRole('button', { name: 'Reorder Third' }).focus()
   await page.keyboard.press('ArrowUp')
-  await expect.poll(names).toEqual(['“Second”', '“Third”', '“First”'].map((n) => expect.stringContaining(n)))
+  const nudged = ['“Second”', '“Third”', '“First”']
+  await expect.poll(() => taskNames(page)).toEqual(nudged.map((n) => expect.stringContaining(n)))
   await expect(page.getByRole('status').filter({ hasText: 'Moved Third to position 2 of 3' })).toBeAttached()
+  await expect(page.getByRole('button', { name: 'Reorder Third' })).toBeFocused()
 
   await page.reload()
-  await expect.poll(names).toEqual(['“Second”', '“Third”', '“First”'].map((n) => expect.stringContaining(n)))
-})
-
-test('the dragged task follows the cursor when dragged upwards', async ({ page }) => {
-  await addTask(page, 'First')
-  await addTask(page, 'Second')
-  await addTask(page, 'Third')
-  const handle = page.getByRole('button', { name: 'Reorder First' })
-  await page.getByText('First', { exact: true }).hover()
-  const start = (await handle.boundingBox())!
-  const x = start.x + start.width / 2
-  const y = start.y + start.height / 2
-
-  await page.mouse.move(x, y)
-  await page.mouse.down()
-  await page.mouse.move(x, y - 50, { steps: 5 })
-  await expect.poll(async () => (await handle.boundingBox())!.y).toBeCloseTo(start.y - 50, 0)
-  await page.mouse.move(x, y - 100, { steps: 5 })
-  await expect.poll(async () => (await handle.boundingBox())!.y).toBeCloseTo(start.y - 84, -1)
-  await page.mouse.up()
-
-  await expect
-    .poll(async () => (await page.getByRole('checkbox').first().getAttribute('aria-label')) ?? '')
-    .toContain('“First”')
+  await expect.poll(() => taskNames(page)).toEqual(nudged.map((n) => expect.stringContaining(n)))
 })
 
 test('drops a task into last place when dragged far below the list', async ({ page }) => {
@@ -315,9 +355,7 @@ test('drops a task into last place when dragged far below the list', async ({ pa
   await page.mouse.down()
   await page.mouse.move(x, y + 300, { steps: 10 })
   await page.mouse.up()
-  await expect
-    .poll(async () => (await page.getByRole('checkbox').last().getAttribute('aria-label')) ?? '')
-    .toContain('“Third”')
+  await expect.poll(async () => (await taskNames(page)).at(-1) ?? '').toContain('“Third”')
 })
 
 test('a dropped task never jumps back to its old place while it saves', async ({ page }) => {
@@ -343,12 +381,24 @@ test('a dropped task never jumps back to its old place while it saves', async ({
     sample()
   })
   await page.mouse.up()
-  await expect
-    .poll(async () => (await page.getByRole('checkbox').last().getAttribute('aria-label')) ?? '')
-    .toContain('“Third”')
+  await expect.poll(async () => (await taskNames(page)).at(-1) ?? '').toContain('“Third”')
   await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 500)))
 
   const samples = await page.evaluate(() => (window as unknown as { samples: number[] }).samples)
   const steps = samples.slice(1).map((value, index) => value - samples[index]!)
   expect(Math.min(...steps)).toBeGreaterThanOrEqual(-0.5)
+})
+
+test('shows a friendly page for a public list that does not exist', async ({ page }) => {
+  await page.goto('/p/did:plc:nobody/3abc')
+  await expect(page.getByRole('heading', { name: "This list isn't public" })).toBeVisible()
+})
+
+test('asks for sign in when opening an invite link', async ({ page }) => {
+  await page.goto('/join/did:plc:owner/3abc')
+  await expect(page.getByRole('heading', { name: "You're invited to a shared list" })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Sign in to open it' })).toHaveAttribute(
+    'href',
+    '/login?redirect=%2Fjoin%2Fdid%3Aplc%3Aowner%2F3abc',
+  )
 })

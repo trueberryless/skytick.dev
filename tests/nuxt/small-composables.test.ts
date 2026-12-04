@@ -233,3 +233,61 @@ describe('useHideDone', () => {
     a.value = false
   })
 })
+
+describe('useListNav', () => {
+  it('lists the starred view and every list with its open task count', async () => {
+    const todos = await inSetup(() => useTodos())
+    await todos.load()
+    await todos.addTodo('One', { starred: true })
+    const parent = (await todos.addTodo('Two'))!
+    await todos.addTodo('Child', { parent })
+    const nav = await inSetup(() => useListNav())
+    expect(nav.starred.value).toMatchObject({ id: 'starred', count: 1, icon: 'i-lucide-star' })
+    expect(nav.items.value).toEqual([{ id: todos.activeListId.value, name: 'Tasks', count: 2, icon: 'i-lucide-lock' }])
+  })
+})
+
+describe('useTaskView', () => {
+  it('remembers the sort mode per list', async () => {
+    const { sortOf, setSort } = await inSetup(() => useSortModes())
+    expect(sortOf('a')).toBe('manual')
+    setSort('a', 'date')
+    expect(sortOf('a')).toBe('date')
+    expect(sortOf('b')).toBe('manual')
+  })
+
+  it('keeps the open details, share dialog and collapsed sections', async () => {
+    expect(useTaskDetails().value).toBeNull()
+    expect(useShareDialog().value).toBeNull()
+    const collapsed = await inSetup(() => useCollapsed())
+    collapsed.value = { 'done:a': false }
+    await vi.waitFor(() => expect(JSON.parse(localStorage.getItem('skytick-collapsed')!)).toEqual({ 'done:a': false }))
+  })
+})
+
+describe('useProfiles', () => {
+  it('loads missing profiles once and remembers picked ones', async () => {
+    const fetch = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ profiles: [{ did: 'did:plc:a', handle: 'a.test' }] }),
+    }))
+    vi.stubGlobal('fetch', fetch)
+    const profiles = useProfiles()
+    await profiles.load(['did:plc:a', 'did:plc:a'])
+    await profiles.load(['did:plc:a'])
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(profiles.profileOf('did:plc:a')).toEqual({ did: 'did:plc:a', handle: 'a.test' })
+    profiles.remember({ did: 'did:plc:b', handle: 'b.test' })
+    expect(profiles.profileOf('did:plc:b')?.handle).toBe('b.test')
+  })
+
+  it('ignores failed lookups', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Promise.reject(new Error('offline'))),
+    )
+    const profiles = useProfiles()
+    await profiles.load(['did:plc:z'])
+    expect(profiles.profileOf('did:plc:z')).toBeUndefined()
+  })
+})

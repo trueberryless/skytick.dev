@@ -5,11 +5,23 @@ const { t } = useI18n()
 useHead(() => ({ title: 'Skytick' }))
 const { visited } = useVisited()
 
-const { ready, activeListId, activeLists, setActiveList, todos } = useTodos()
+const { ready, activeListId, activeLists, setActiveList, todos, toggleStar } = useTodos()
 const { flags, dismiss } = useAdaptive()
-const tabs = ref<{ startAdd: () => void } | null>(null)
-const add = ref<{ focus: () => void } | null>(null)
+const details = useTaskDetails()
+const shareDialog = useShareDialog()
+const shortcutHelp = useShortcutHelp()
+const isDesktop = useMediaQuery('(min-width: 48rem)')
+const sidebar = ref<{ startAdd: () => void } | null>(null)
+const chips = ref<{ startAdd: () => void } | null>(null)
+const composer = ref<{ focus: () => void } | null>(null)
 const list = ref<{ toggle: (rkey: string) => void } | null>(null)
+const header = ref<{ startRename: () => void } | null>(null)
+
+const navIds = computed(() => ['starred', ...activeLists.value.map((l) => l.rkey)])
+
+watch(shortcutHelp, (open) => {
+  if (open) dismiss('shortcuts')
+})
 
 function focusedTodo(): string | null {
   const el = document.activeElement?.closest<HTMLElement>('[data-todo]')
@@ -17,75 +29,113 @@ function focusedTodo(): string | null {
 }
 
 function move(step: 1 | -1) {
-  const boxes = [...document.querySelectorAll<HTMLElement>('[data-todo] [role="checkbox"]')]
+  const boxes = [...document.querySelectorAll<HTMLElement>('main [data-todo] [role="checkbox"]')]
   if (!boxes.length) return
-  const current = boxes.findIndex((b) => b === document.activeElement)
+  const current = boxes.findIndex((b) => b.closest('[data-todo]') === document.activeElement?.closest('[data-todo]'))
   const next =
     current === -1 ? (step === 1 ? 0 : boxes.length - 1) : Math.min(Math.max(current + step, 0), boxes.length - 1)
   boxes[next]?.focus()
 }
 
 function cycleList(step: 1 | -1) {
-  const all = activeLists.value
-  if (all.length < 2) return
-  const index = all.findIndex((l) => l.rkey === activeListId.value)
-  setActiveList(all[(index + step + all.length) % all.length]!.rkey)
+  const ids = navIds.value
+  const index = ids.indexOf(activeListId.value)
+  setActiveList(ids[(index + step + ids.length) % ids.length]!)
+}
+
+function startAddList() {
+  if (isDesktop.value) sidebar.value?.startAdd()
+  else chips.value?.startAdd()
+}
+
+function withFocused(run: (rkey: string) => void) {
+  const rkey = focusedTodo()
+  if (rkey) run(rkey)
 }
 
 useShortcuts(
   'todos',
   () => t('shortcuts.groups.todos'),
   () => [
-    { keys: ['n', '/'], label: t('shortcuts.newTodo'), run: () => add.value?.focus() },
+    { keys: ['n', '/'], label: t('shortcuts.newTodo'), run: () => composer.value?.focus() },
     { keys: ['j'], label: t('shortcuts.nextTodo'), run: () => move(1) },
     { keys: ['k'], label: t('shortcuts.previousTodo'), run: () => move(-1) },
     {
       keys: ['x'],
       label: t('shortcuts.toggleTodo'),
-      run: () => {
-        const rkey = focusedTodo()
-        if (rkey) list.value?.toggle(rkey)
-      },
+      run: () => withFocused((rkey) => list.value?.toggle(rkey)),
       when: () => todos.value.length > 0,
     },
-    { keys: ['l'], label: t('shortcuts.newList'), run: () => tabs.value?.startAdd() },
-    { keys: [']'], label: t('shortcuts.nextList'), run: () => cycleList(1), when: () => activeLists.value.length > 1 },
     {
-      keys: ['['],
-      label: t('shortcuts.previousList'),
-      run: () => cycleList(-1),
-      when: () => activeLists.value.length > 1,
+      keys: ['s'],
+      label: t('shortcuts.starTodo'),
+      run: () => withFocused((rkey) => void toggleStar(rkey)),
+      when: () => todos.value.length > 0,
     },
+    {
+      keys: ['e'],
+      label: t('shortcuts.openTodo'),
+      run: () => withFocused((rkey) => (details.value = rkey)),
+      when: () => todos.value.length > 0,
+    },
+    { keys: ['l'], label: t('shortcuts.newList'), run: startAddList },
+    { keys: ['r'], label: t('shortcuts.renameList'), run: () => header.value?.startRename() },
+    { keys: ['shift+s'], label: t('shortcuts.shareList'), run: () => (shareDialog.value = activeListId.value) },
+    { keys: [']'], label: t('shortcuts.nextList'), run: () => cycleList(1) },
+    { keys: ['['], label: t('shortcuts.previousList'), run: () => cycleList(-1) },
   ],
 )
 </script>
 
 <template>
   <WelcomeLanding v-if="!visited" />
-  <div v-else class="w-full space-y-4 pt-2">
-    <ListTabs ref="tabs" />
-    <AddTodo ref="add" />
-
+  <div v-else class="app-grid">
     <ClientOnly>
-      <template v-if="ready && activeListId">
-        <TodoList ref="list" :list-id="activeListId" />
-
-        <p v-if="flags.shortcutHint" class="text-muted flex items-center justify-center gap-2 text-xs">
-          <UIcon name="i-lucide-keyboard" class="size-3.5" aria-hidden="true" />
-          <span>{{ $t('hints.shortcuts') }}</span>
-          <button type="button" class="hover:text-default underline underline-offset-2" @click="dismiss('shortcuts')">
-            {{ $t('hints.dismiss') }}
-          </button>
-        </p>
-
-        <SignInPrompt />
-        <TodoDock />
-      </template>
+      <aside class="app-sidebar" :aria-label="$t('lists.label')">
+        <ListSidebar ref="sidebar" />
+      </aside>
       <template #fallback>
-        <div class="space-y-2" aria-hidden="true">
-          <div v-for="n in 3" :key="n" class="bg-muted h-9 animate-pulse rounded-lg" />
+        <div class="app-sidebar space-y-1" aria-hidden="true">
+          <div v-for="n in 4" :key="n" class="bg-muted h-9 animate-pulse rounded-md" />
         </div>
       </template>
     </ClientOnly>
+
+    <div class="min-w-0 space-y-5">
+      <ClientOnly>
+        <ListChips ref="chips" class="md:hidden" />
+        <template #fallback>
+          <div class="flex gap-2 py-1 md:hidden" aria-hidden="true">
+            <div v-for="n in 3" :key="n" class="bg-muted h-9 w-24 animate-pulse rounded-full" />
+          </div>
+        </template>
+      </ClientOnly>
+
+      <ClientOnly>
+        <template v-if="ready && activeListId">
+          <ListHeader ref="header" :key="`h-${activeListId}`" :list-id="activeListId" />
+          <TaskComposer ref="composer" :list-id="activeListId" />
+          <TaskList ref="list" :key="activeListId" :list-id="activeListId" />
+
+          <p v-if="flags.shortcutHint" class="text-muted hidden items-center gap-2 text-xs md:flex">
+            <UIcon name="i-lucide-keyboard" class="size-3.5" aria-hidden="true" />
+            <button type="button" class="hover:text-default" @click="shortcutHelp = true">
+              {{ $t('hints.shortcuts') }}
+            </button>
+            <button type="button" class="hover:text-default underline underline-offset-2" @click="dismiss('shortcuts')">
+              {{ $t('hints.dismiss') }}
+            </button>
+          </p>
+
+          <SignInPrompt />
+          <TaskDetails />
+          <ShareDialog />
+        </template>
+        <TaskSkeleton v-else />
+        <template #fallback>
+          <TaskSkeleton />
+        </template>
+      </ClientOnly>
+    </div>
   </div>
 </template>

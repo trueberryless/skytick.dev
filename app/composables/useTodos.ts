@@ -1,39 +1,60 @@
-import { dayKey } from '~/utils/day'
-import { getDb, getMeta, setMeta, tableFor, toPlain, type Row } from '~/utils/db'
 import { DEFAULT_LIST_KEY } from '~/composables/useSync'
-import { newRkey, planGeneration } from '~/utils/recurrence'
-import type { CollectionName, ListValue, RecurrenceValue, TodoValue } from '~/utils/records'
-import { stamp } from '~/utils/records'
+import { dayKey } from '~/utils/day'
+import type { Row } from '~/utils/db'
+import { getDb, getMeta, setMeta, tableFor, toPlain } from '~/utils/db'
 import type { Change, Snapshot } from '~/utils/history'
 import { snapshotKey } from '~/utils/history'
+import type { Home, Visibility } from '~/utils/home'
+import { isOwnHome, sharedHome, sharedRefOf, targetFor, visibilityOf } from '~/utils/home'
 import { planReorder, repairOrders } from '~/utils/order'
+import type { CollectionName, ListValue, RecurrenceValue, TodoValue } from '~/utils/records'
+import { stamp } from '~/utils/records'
+import { newRkey, planGeneration } from '~/utils/recurrence'
+import type { SharedRef } from '~/utils/shared-backend'
+import { sharedBackend } from '~/utils/shared-backend'
 
 export type ListRow = Row<ListValue>
 export type TodoRow = Row<TodoValue>
 export type RuleRow = Row<RecurrenceValue>
+
+export const STARRED_VIEW = 'starred'
 
 const CREATED_KEY = 'created'
 const ACTIVE_KEY = 'skytick-active-list'
 
 export type RuleInput = Pick<
   RecurrenceValue,
-  'freq' | 'interval' | 'weekdays' | 'monthDay' | 'remindHour' | 'startOn' | 'endOn'
+  'freq' | 'interval' | 'weekdays' | 'monthDay' | 'remindHour' | 'startOn' | 'endOn' | 'lastGeneratedOn'
 >
 
 export interface TodoPatch {
-  text?: string
-  notes?: string | null
-  link?: string | null
   dueOn?: string | null
-  remindAt?: string | null
+  link?: string | null
   list?: string
+  notes?: string | null
+  occurrenceOn?: string
+  recurrence?: string
+  remindAt?: string | null
+  starred?: boolean
+  text?: string
 }
+
+export interface AddTodoOptions {
+  dueOn?: string
+  listId?: string
+  parent?: string
+  rule?: RuleInput
+  starred?: boolean
+}
+
+type Value<C extends CollectionName> = C extends 'list' ? ListValue : C extends 'todo' ? TodoValue : RecurrenceValue
 
 export function useTodos() {
   const { $i18n } = useNuxtApp()
   const t = $i18n.t
   const sync = useSync()
   const history = useHistoryLog()
+  const user = useAuthUser()
   const lists = useState<ListRow[]>('skytick-lists', () => [])
   const todos = useState<TodoRow[]>('skytick-todos', () => [])
   const rules = useState<RuleRow[]>('skytick-rules', () => [])
@@ -49,31 +70,50 @@ export function useTodos() {
       ),
   )
   const activeListId = computed(() => {
+    if (storedActive.value === STARRED_VIEW) return STARRED_VIEW
     const stored = activeLists.value.find((l) => l.rkey === storedActive.value)
     return (stored ?? activeLists.value[0])?.rkey ?? ''
   })
   const activeList = computed(() => activeLists.value.find((l) => l.rkey === activeListId.value) ?? null)
+  const firstListId = computed(() => activeLists.value[0]?.rkey ?? '')
 
   function setActiveList(rkey: string) {
     storedActive.value = rkey
   }
 
-  async function save<C extends CollectionName>(
-    collection: C,
-    rkey: string,
-    value: C extends 'list' ? ListValue : C extends 'todo' ? TodoValue : RecurrenceValue,
-  ) {
-    const plain = toPlain(value)
+  function listById(rkey: string): ListRow | undefined {
+    return lists.value.find((l) => l.rkey === rkey)
+  }
+
+  function homeOfList(rkey: string): Home {
+    return listById(rkey)?.home ?? 'private'
+  }
+
+  function homeFor(collection: CollectionName, rkey: string, value: unknown): Home {
+    if (collection === 'list') return homeOfList(rkey)
+    return homeOfList((value as { list: string }).list)
+  }
+
+  function isOwner(listId: string): boolean {
+    return isOwnHome(homeOfList(listId), user.value?.did)
+  }
+
+  async function save<C extends CollectionName>(collection: C, rkey: string, value: Value<C>, home?: Home) {
+    const plain = toPlain(value) as Value<C>
     if ('order' in plain && typeof plain.order === 'number' && !Number.isInteger(plain.order)) {
       plain.order = Math.floor(plain.order)
     }
-    await tableFor(collection).put({ rkey, value: plain, synced: false })
-    await sync.enqueue({ op: 'put', collection, rkey, value: plain })
+    const where = home ?? homeFor(collection, rkey, plain)
+    const row: Row<unknown> = { rkey, value: plain, synced: false }
+    if (collection === 'list') row.home = where
+    await tableFor(collection).put(row)
+    await sync.enqueue({ op: 'put', collection, rkey, value: plain, target: targetFor(where) })
   }
 
-  async function drop(collection: CollectionName, rkey: string) {
+  async function drop(collection: CollectionName, rkey: string, value: unknown, home?: Home) {
+    const where = home ?? homeFor(collection, rkey, value)
     await tableFor(collection).delete(rkey)
-    await sync.enqueue({ op: 'delete', collection, rkey })
+    await sync.enqueue({ op: 'delete', collection, rkey, value, target: targetFor(where) })
   }
 
   function upsert<T>(rows: Row<T>[], row: Row<T>): Row<T>[] {
@@ -82,8 +122,8 @@ export function useTodos() {
     return next
   }
 
-  function setList(rkey: string, value: ListValue) {
-    lists.value = upsert(lists.value, { rkey, value, synced: false })
+  function setList(rkey: string, value: ListValue, home?: Home) {
+    lists.value = upsert(lists.value, { rkey, value, synced: false, home: home ?? homeOfList(rkey) })
   }
   function setTodo(rkey: string, value: TodoValue) {
     todos.value = upsert(todos.value, { rkey, value, synced: false })
@@ -105,8 +145,8 @@ export function useTodos() {
     if (lists.value.some((l) => !l.value.archivedAt)) return
     const rkey = newRkey()
     const value: ListValue = { name: t('lists.defaultName'), order: 0, createdAt: stamp() }
-    setList(rkey, value)
-    await save('list', rkey, value)
+    setList(rkey, value, 'private')
+    await save('list', rkey, value, 'private')
     await setMeta(DEFAULT_LIST_KEY, rkey)
   }
 
@@ -130,6 +170,7 @@ export function useTodos() {
   }
 
   async function load() {
+    await sync.migrateHomes()
     await reload()
     await repairTodoOrders()
     await ensureList()
@@ -137,9 +178,18 @@ export function useTodos() {
     ready.value = true
   }
 
-  function nextTopOrder(listId: string): number {
-    const orders = todos.value.filter((x) => x.value.list === listId).map((x) => x.value.order ?? 0)
+  function nextTopOrder(listId: string, parent?: string): number {
+    const orders = todos.value
+      .filter((x) => x.value.list === listId && x.value.parent === parent)
+      .map((x) => x.value.order ?? 0)
     return orders.length ? Math.min(...orders) - 1 : 0
+  }
+
+  function nextBottomOrder(listId: string, parent: string): number {
+    const orders = todos.value
+      .filter((x) => x.value.list === listId && x.value.parent === parent)
+      .map((x) => x.value.order ?? 0)
+    return orders.length ? Math.max(...orders) + 1 : 0
   }
 
   async function bumpCreated() {
@@ -147,16 +197,31 @@ export function useTodos() {
     await setMeta(CREATED_KEY, created.value)
   }
 
-  async function doAddTodo(text: string, options: { listId?: string; rule?: RuleInput } = {}): Promise<string | null> {
+  function resolveListId(listId?: string): string {
+    const id = listId ?? activeListId.value
+    return id === STARRED_VIEW ? firstListId.value : id
+  }
+
+  async function doAddTodo(text: string, options: AddTodoOptions = {}): Promise<string | null> {
     const clean = text.trim().replace(/\s+/g, ' ')
-    const listId = options.listId ?? activeListId.value
+    const listId = resolveListId(options.listId)
     if (!clean || !listId) return null
     if (options.rule) {
       await doAddRule(clean, listId, options.rule)
+      await bumpCreated()
       return null
     }
     const rkey = newRkey()
-    const value: TodoValue = { list: listId, text: clean, done: false, order: nextTopOrder(listId), createdAt: stamp() }
+    const value: TodoValue = {
+      list: listId,
+      text: clean,
+      done: false,
+      order: options.parent ? nextBottomOrder(listId, options.parent) : nextTopOrder(listId),
+      ...(options.parent ? { parent: options.parent } : {}),
+      ...(options.dueOn ? { dueOn: options.dueOn } : {}),
+      ...(options.starred || activeListId.value === STARRED_VIEW ? { starred: true } : {}),
+      createdAt: stamp(),
+    }
     setTodo(rkey, value)
     await save('todo', rkey, value)
     await bumpCreated()
@@ -174,6 +239,15 @@ export function useTodos() {
     await save('todo', rkey, value)
   }
 
+  async function doToggleStar(rkey: string) {
+    const row = todos.value.find((x) => x.rkey === rkey)
+    if (!row) return
+    const { starred, ...rest } = row.value
+    const value: TodoValue = { ...rest, ...(starred ? {} : { starred: true }), updatedAt: stamp() }
+    setTodo(rkey, value)
+    await save('todo', rkey, value)
+  }
+
   async function doEditTodo(rkey: string, text: string) {
     const row = todos.value.find((x) => x.rkey === rkey)
     const clean = text.trim().replace(/\s+/g, ' ')
@@ -186,7 +260,7 @@ export function useTodos() {
   async function doUpdateTodo(rkey: string, patch: TodoPatch) {
     const row = todos.value.find((x) => x.rkey === rkey)
     if (!row) return
-    const { text, notes, link, dueOn, remindAt, list } = patch
+    const { text, notes, link, dueOn, remindAt, list, starred, recurrence, occurrenceOn } = patch
     const next: TodoValue = { ...row.value, updatedAt: stamp() }
     const clean = text?.trim().replace(/\s+/g, ' ')
     if (clean) next.text = clean
@@ -200,32 +274,56 @@ export function useTodos() {
     apply('link', link)
     apply('dueOn', dueOn)
     apply('remindAt', remindAt)
+    if (recurrence) next.recurrence = recurrence
+    if (occurrenceOn) next.occurrenceOn = occurrenceOn
+    if (starred !== undefined) {
+      if (starred) next.starred = true
+      else delete next.starred
+    }
     if (list && list !== row.value.list) {
-      next.list = list
-      next.order = nextTopOrder(list)
+      await doMoveTodo(rkey, list, next)
+      return
     }
     setTodo(rkey, next)
     await save('todo', rkey, next)
   }
 
   async function doRemoveTodo(rkey: string) {
+    const row = todos.value.find((x) => x.rkey === rkey)
+    if (!row) return
+    for (const child of todos.value.filter((x) => x.value.parent === rkey)) await doRemoveTodo(child.rkey)
     todos.value = todos.value.filter((x) => x.rkey !== rkey)
-    await drop('todo', rkey)
+    await drop('todo', rkey, row.value)
   }
 
-  async function doMoveTodo(rkey: string, listId: string) {
+  async function doMoveTodo(rkey: string, listId: string, base?: TodoValue) {
     const row = todos.value.find((x) => x.rkey === rkey)
     if (!row || row.value.list === listId) return
-    const value: TodoValue = { ...row.value, list: listId, order: nextTopOrder(listId), updatedAt: stamp() }
+    const source = base ?? row.value
+    const fromHome = homeOfList(source.list)
+    const toHome = homeOfList(listId)
+    const { parent: _parent, ...rest } = source
+    const value: TodoValue = { ...rest, list: listId, order: nextTopOrder(listId), updatedAt: stamp() }
+    const children = todos.value.filter((x) => x.value.parent === rkey)
     setTodo(rkey, value)
-    await save('todo', rkey, value)
+    if (targetFor(fromHome) !== targetFor(toHome)) await drop('todo', rkey, row.value, fromHome)
+    await save('todo', rkey, value, toHome)
+    for (const child of children) {
+      const moved: TodoValue = { ...child.value, list: listId, updatedAt: stamp() }
+      setTodo(child.rkey, moved)
+      if (targetFor(fromHome) !== targetFor(toHome)) await drop('todo', child.rkey, child.value, fromHome)
+      await save('todo', child.rkey, moved, toHome)
+    }
   }
 
   async function doReorderTodo(rkey: string, targetIndex: number) {
     const row = todos.value.find((x) => x.rkey === rkey)
     if (!row) return
     const group = sortedByOrder(
-      todos.value.filter((x) => x.value.list === row.value.list && x.value.done === row.value.done),
+      todos.value.filter(
+        (x) =>
+          x.value.list === row.value.list && x.value.done === row.value.done && x.value.parent === row.value.parent,
+      ),
     ).map((x) => ({ rkey: x.rkey, order: x.value.order ?? 0 }))
     const now = stamp()
     for (const change of planReorder(group, rkey, targetIndex)) {
@@ -248,14 +346,14 @@ export function useTodos() {
     const rkey = newRkey()
     const order = Math.max(-1, ...lists.value.map((l) => l.value.order ?? 0)) + 1
     const value: ListValue = { name: clean, order, createdAt: stamp() }
-    setList(rkey, value)
-    await save('list', rkey, value)
+    setList(rkey, value, 'private')
+    await save('list', rkey, value, 'private')
     setActiveList(rkey)
     return rkey
   }
 
   async function doRenameList(rkey: string, name: string) {
-    const row = lists.value.find((l) => l.rkey === rkey)
+    const row = listById(rkey)
     const clean = name.trim().replace(/\s+/g, ' ')
     if (!row || !clean || clean === row.value.name) return
     const value: ListValue = { ...row.value, name: clean, updatedAt: stamp() }
@@ -265,10 +363,29 @@ export function useTodos() {
 
   async function doRemoveList(rkey: string) {
     if (activeLists.value.length <= 1) return
-    for (const row of todos.value.filter((x) => x.value.list === rkey)) await doRemoveTodo(row.rkey)
-    for (const row of rules.value.filter((x) => x.value.list === rkey)) await doRemoveRule(row.rkey)
+    const row = listById(rkey)
+    if (!row) return
+    const ref = sharedRefOf(row.home)
+    if (ref) {
+      await leaveOrDestroy(rkey, ref)
+      return
+    }
+    for (const todo of todos.value.filter((x) => x.value.list === rkey)) await doRemoveTodo(todo.rkey)
+    for (const rule of rules.value.filter((x) => x.value.list === rkey)) await doRemoveRule(rule.rkey)
     lists.value = lists.value.filter((l) => l.rkey !== rkey)
-    await drop('list', rkey)
+    await drop('list', rkey, row.value, row.home)
+    if (storedActive.value === rkey) storedActive.value = ''
+  }
+
+  async function leaveOrDestroy(rkey: string, ref: SharedRef) {
+    const backend = sharedBackend()
+    if (!backend) throw new Error('Shared lists are not available.')
+    if (ref.authority === user.value?.did) await backend.destroy(ref)
+    else await backend.leave(ref)
+    await sync.forgetShared(sharedHome(ref))
+    lists.value = lists.value.filter((l) => l.rkey !== rkey)
+    todos.value = todos.value.filter((x) => x.value.list !== rkey)
+    rules.value = rules.value.filter((x) => x.value.list !== rkey)
     if (storedActive.value === rkey) storedActive.value = ''
   }
 
@@ -284,15 +401,59 @@ export function useTodos() {
   async function doUpdateRule(rkey: string, patch: Partial<Omit<RecurrenceValue, 'createdAt'>>) {
     const row = rules.value.find((r) => r.rkey === rkey)
     if (!row) return
-    const value: RecurrenceValue = { ...row.value, ...patch, updatedAt: stamp() }
+    const value: RecurrenceValue = toPlain({ ...row.value, ...patch, updatedAt: stamp() })
     setRule(rkey, value)
     await save('recurrence', rkey, value)
     await runRecurrence()
   }
 
   async function doRemoveRule(rkey: string) {
+    const row = rules.value.find((r) => r.rkey === rkey)
+    if (!row) return
     rules.value = rules.value.filter((r) => r.rkey !== rkey)
-    await drop('recurrence', rkey)
+    await drop('recurrence', rkey, row.value)
+  }
+
+  async function setVisibility(rkey: string, visibility: Visibility) {
+    const row = listById(rkey)
+    const did = user.value?.did
+    if (!row || !did || !isOwner(rkey) || visibilityOf(row.home) === visibility) return
+    const from = row.home ?? 'private'
+    const to: Home = visibility === 'shared' ? sharedHome({ authority: did, skey: rkey }) : visibility
+    const children = [
+      ...todos.value.filter((x) => x.value.list === rkey).map((x) => ['todo', x] as const),
+      ...rules.value.filter((x) => x.value.list === rkey).map((x) => ['recurrence', x] as const),
+    ]
+    const now = stamp()
+    const listValue: ListValue = { ...row.value, updatedAt: now }
+    setList(rkey, listValue, to)
+    await save('list', rkey, listValue, to)
+    for (const [collection, child] of children) {
+      await save(collection, child.rkey, child.value as never, to)
+    }
+    const fromRef = sharedRefOf(from)
+    if (fromRef) {
+      await sync.flush()
+      await sharedBackend()
+        ?.destroy(fromRef)
+        .catch((err) => console.error('[skytick] failed to delete space', err))
+      return
+    }
+    for (const [collection, child] of children) {
+      await sync.enqueue({ op: 'delete', collection, rkey: child.rkey, target: targetFor(from) })
+    }
+    await sync.enqueue({ op: 'delete', collection: 'list', rkey, target: targetFor(from) })
+  }
+
+  async function joinShared(ref: SharedRef): Promise<'joined' | 'denied' | 'failed'> {
+    const result = await sync.pullShared(ref)
+    if (result === 'gone') return 'denied'
+    if (result === 'failed') return 'failed'
+    await reload()
+    const row = listById(ref.skey)
+    if (row && ref.authority !== user.value?.did) await save('list', row.rkey, row.value, row.home)
+    setActiveList(ref.skey)
+    return 'joined'
   }
 
   function snapshot(): Snapshot {
@@ -307,57 +468,15 @@ export function useTodos() {
     return history.track(snapshot, job)
   }
 
-  function addTodo(text: string, options: { listId?: string; rule?: RuleInput } = {}) {
-    return track(() => doAddTodo(text, options))
-  }
-  function toggleTodo(rkey: string) {
-    return track(() => doToggleTodo(rkey))
-  }
-  function editTodo(rkey: string, text: string) {
-    return track(() => doEditTodo(rkey, text))
-  }
-  function updateTodo(rkey: string, patch: TodoPatch) {
-    return track(() => doUpdateTodo(rkey, patch))
-  }
-  function removeTodo(rkey: string) {
-    return track(() => doRemoveTodo(rkey))
-  }
-  function moveTodo(rkey: string, listId: string) {
-    return track(() => doMoveTodo(rkey, listId))
-  }
-  function reorderTodo(rkey: string, targetIndex: number) {
-    return track(() => doReorderTodo(rkey, targetIndex))
-  }
-  function clearDone(listId: string) {
-    return track(() => doClearDone(listId))
-  }
-  function addList(name: string) {
-    return track(() => doAddList(name))
-  }
-  function renameList(rkey: string, name: string) {
-    return track(() => doRenameList(rkey, name))
-  }
-  function removeList(rkey: string) {
-    return track(() => doRemoveList(rkey))
-  }
-  function addRule(text: string, listId: string, input: RuleInput) {
-    return track(() => doAddRule(text, listId, input))
-  }
-  function updateRule(rkey: string, patch: Partial<Omit<RecurrenceValue, 'createdAt'>>) {
-    return track(() => doUpdateRule(rkey, patch))
-  }
-  function removeRule(rkey: string) {
-    return track(() => doRemoveRule(rkey))
-  }
-
   async function applyChanges(changes: Change[], direction: 'undo' | 'redo') {
     for (const { collection, rkey, before, after } of changes) {
       const target = direction === 'undo' ? before : after
       if (target === null) {
+        const current = (direction === 'undo' ? after : before) as object
         if (collection === 'list') lists.value = lists.value.filter((x) => x.rkey !== rkey)
         else if (collection === 'todo') todos.value = todos.value.filter((x) => x.rkey !== rkey)
         else rules.value = rules.value.filter((x) => x.rkey !== rkey)
-        await drop(collection, rkey)
+        await drop(collection, rkey, current)
         continue
       }
       const value = { ...(target as object), updatedAt: stamp() }
@@ -423,22 +542,28 @@ export function useTodos() {
     activeListId,
     activeList,
     setActiveList,
+    homeOfList,
+    isOwner,
     load,
     refresh,
-    addTodo,
-    toggleTodo,
-    editTodo,
-    updateTodo,
-    removeTodo,
-    moveTodo,
-    reorderTodo,
-    clearDone,
-    addList,
-    renameList,
-    removeList,
-    addRule,
-    updateRule,
-    removeRule,
+    addTodo: (text: string, options: AddTodoOptions = {}) => track(() => doAddTodo(text, options)),
+    toggleTodo: (rkey: string) => track(() => doToggleTodo(rkey)),
+    toggleStar: (rkey: string) => track(() => doToggleStar(rkey)),
+    editTodo: (rkey: string, text: string) => track(() => doEditTodo(rkey, text)),
+    updateTodo: (rkey: string, patch: TodoPatch) => track(() => doUpdateTodo(rkey, patch)),
+    removeTodo: (rkey: string) => track(() => doRemoveTodo(rkey)),
+    moveTodo: (rkey: string, listId: string) => track(() => doMoveTodo(rkey, listId)),
+    reorderTodo: (rkey: string, targetIndex: number) => track(() => doReorderTodo(rkey, targetIndex)),
+    clearDone: (listId: string) => track(() => doClearDone(listId)),
+    addList: (name: string) => track(() => doAddList(name)),
+    renameList: (rkey: string, name: string) => track(() => doRenameList(rkey, name)),
+    removeList: (rkey: string) => track(() => doRemoveList(rkey)),
+    addRule: (text: string, listId: string, input: RuleInput) => track(() => doAddRule(text, listId, input)),
+    updateRule: (rkey: string, patch: Partial<Omit<RecurrenceValue, 'createdAt'>>) =>
+      track(() => doUpdateRule(rkey, patch)),
+    removeRule: (rkey: string) => track(() => doRemoveRule(rkey)),
+    setVisibility,
+    joinShared,
     runRecurrence,
     applyChanges,
   }

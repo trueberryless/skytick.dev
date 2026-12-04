@@ -1,5 +1,8 @@
 import { collections } from '~~/shared/atproto/collections'
-import { clearLocalData } from '~/utils/db'
+import { clearLocalData, getDb } from '~/utils/db'
+import { sharedHome, sharedRefOf } from '~/utils/home'
+import type { SharedRef } from '~/utils/shared-backend'
+import { sharedBackend } from '~/utils/shared-backend'
 import { HISTORY_KEY } from '~/utils/history'
 
 export const DATA_DELETED_KEY = 'skytick-data-deleted'
@@ -62,6 +65,28 @@ export function useDeleteAllData() {
     return true
   }
 
+  async function sharedRefs(): Promise<SharedRef[]> {
+    const refs = new Map<string, SharedRef>()
+    for (const row of await getDb().lists.toArray()) {
+      const ref = sharedRefOf(row.home)
+      if (ref) refs.set(sharedHome(ref), ref)
+    }
+    for (const ref of (await sharedBackend()
+      ?.discover()
+      .catch(() => [])) ?? [])
+      refs.set(sharedHome(ref), ref)
+    return [...refs.values()]
+  }
+
+  async function deleteShared(refs: SharedRef[], did: string) {
+    const backend = sharedBackend()
+    if (!backend) return
+    for (const ref of refs) {
+      await retryOnRateLimit(() => (ref.authority === did ? backend.destroy(ref) : backend.leave(ref)))
+      done.value += 1
+    }
+  }
+
   async function deleteAll(): Promise<void> {
     if (running.value) return
     const airspace = requireAirspace()
@@ -69,6 +94,7 @@ export function useDeleteAllData() {
     done.value = 0
     total.value = 0
     try {
+      const shared = await sharedRefs()
       await clearLocalData()
       const { did, service } = await airspace.identity()
 
@@ -78,10 +104,11 @@ export function useDeleteAllData() {
         const rkeys = collections[name].singleton ? listed.filter((k) => k === 'self') : listed
         if (rkeys.length) plan.push({ name, rkeys })
       }
-      total.value = plan.reduce((n, p) => n + p.rkeys.length, 1)
+      total.value = plan.reduce((n, p) => n + p.rkeys.length, 1 + shared.length)
 
       await deleteVault()
       done.value += 1
+      await deleteShared(shared, did)
 
       for (const { name, rkeys } of plan) {
         for (const chunk of chunks(rkeys)) {

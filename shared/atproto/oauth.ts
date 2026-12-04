@@ -1,5 +1,5 @@
 import type { ClientMetadataOptions } from 'airspace/oauth/metadata'
-import { baseScopes, scopes } from './collections'
+import { baseScopes, scopes, sharedScopes } from './collections'
 
 const OAUTH_METADATA_PATH = '/oauth-client-metadata.json'
 const OAUTH_REDIRECT_PATH = '/'
@@ -15,4 +15,4 @@ export function clientMetadataOptions(baseUrl: string): ClientMetadataOptions {
   }
 }
 
-export const fallbackScopes = baseScopes
+export const FALLBACK_SCOPES = [scopes.filter((scope) => !sharedScopes.includes(scope)), baseScopes]

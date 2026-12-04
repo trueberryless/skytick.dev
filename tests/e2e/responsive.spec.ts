@@ -46,6 +46,7 @@ async function addTasks(page: Page, texts: string[]) {
     await expect(page.getByRole('checkbox', { name: new RegExp(`“${text}”`) })).toBeVisible()
   }
   await field.blur()
+  await expect(page.locator('.task-enter-active')).toHaveCount(0)
 }
 
 function taskNames(page: Page) {
@@ -64,7 +65,7 @@ test('reorders a task by holding it and moving the finger', async ({ page }) => 
     cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
 
   await touch('touchStart', third.y + third.height / 2)
-  await expect(page.locator('.todo-lifted')).toHaveCount(1)
+  await expect(page.locator('.task-lifted')).toHaveCount(1)
   const first = (await page.getByText('First', { exact: true }).boundingBox())!
   const target = first.y + first.height / 2 + 10
   for (let y = third.y + third.height / 2; y <= target; y += 8) await touch('touchMove', y)
@@ -84,31 +85,41 @@ test('a quick swipe over a task scrolls instead of lifting it', async ({ page })
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(box.y) })
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(box.y + 40) })
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-  await expect(page.locator('.todo-lifted')).toHaveCount(0)
+  await expect(page.locator('.task-lifted')).toHaveCount(0)
   await expect(page.getByRole('checkbox', { name: /“Only”/ })).toHaveAttribute('aria-checked', 'false')
 })
 
-test('the undo buttons sit above the bottom navigation and fade out the list behind them', async ({ page }) => {
+test('keeps the drag handle away from the screen edge', async ({ page }) => {
   await page.goto('/')
-  await addTasks(
-    page,
-    Array.from({ length: 16 }, (_, i) => `Task ${i + 1}`),
-  )
-  const nav = (await page.getByRole('navigation', { name: 'Main navigation' }).last().boundingBox())!
-  const history = page.getByRole('group', { name: 'History' })
+  await addTasks(page, ['Edge'])
+  const handle = (await page.getByRole('button', { name: 'Reorder Edge' }).boundingBox())!
+  expect(handle.x).toBeGreaterThanOrEqual(16)
+})
+
+test('switches lists with the chips above the list', async ({ page }) => {
+  await page.goto('/')
+  const chips = page.getByRole('navigation', { name: 'Lists' })
+  await chips.getByRole('button', { name: 'New list' }).click()
+  const name = chips.getByRole('textbox', { name: 'List name' })
+  await name.fill('Groceries')
+  await name.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Groceries', level: 1 })).toBeVisible()
+  await chips.getByRole('button', { name: 'Starred' }).click()
+  await expect(page.getByRole('heading', { name: 'Starred', level: 1 })).toBeVisible()
+})
+
+test('opens task details as a bottom sheet', async ({ page }) => {
+  await page.goto('/')
+  await addTasks(page, ['Sheet'])
+  await page.getByRole('button', { name: 'Open details for “Sheet”' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Task details' })
+  await expect(sheet).toBeVisible()
   const viewport = page.viewportSize()!
-
-  const bar = (await history.boundingBox())!
-  expect(bar.y + bar.height).toBeLessThanOrEqual(nav.y)
-  expect(bar.y + bar.height).toBeGreaterThan(nav.y - 32)
-  expect(bar.x + bar.width).toBeLessThanOrEqual(viewport.width)
-  const fade = await history.evaluate((el) => getComputedStyle(el.closest('[data-dock]')!).backgroundImage)
-  expect(fade).toContain('linear-gradient')
-
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-  const last = page.getByText('Task 1', { exact: true })
-  await expect(last).toBeInViewport()
-  const lastBox = (await last.boundingBox())!
-  const settled = (await history.boundingBox())!
-  expect(lastBox.y + lastBox.height).toBeLessThan(settled.y)
+  await expect
+    .poll(async () => {
+      const box = (await sheet.boundingBox())!
+      return Math.round(box.y + box.height)
+    })
+    .toBe(viewport.height)
+  expect((await sheet.boundingBox())!.width).toBe(viewport.width)
 })

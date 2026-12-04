@@ -1,0 +1,127 @@
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+import type { TodoRow } from '~/composables/useTodos'
+import { dayKey } from '~/utils/day'
+import { dueKind, formatDue } from '~/utils/due'
+import { linkLabel } from '~/utils/taskFields'
+
+const props = defineProps<{
+  checked: boolean
+  draggable?: boolean
+  lifted?: boolean
+  listName?: string
+  row: TodoRow
+  subtask?: boolean
+}>()
+const emit = defineEmits<{ drag: [event: PointerEvent]; nudge: [delta: number]; open: []; toggle: [] }>()
+
+const { t } = useI18n()
+const { current } = useLocale()
+const { rules, toggleStar } = useTodos()
+
+const value = computed(() => props.row.value)
+const repeating = computed(() =>
+  Boolean(value.value.recurrence && rules.value.some((r) => r.rkey === value.value.recurrence)),
+)
+const due = computed(() => {
+  const dueOn = value.value.dueOn
+  if (!dueOn) return null
+  const kind = dueKind(dueOn, dayKey(new Date()))
+  const label =
+    kind === 'today'
+      ? t('due.today')
+      : kind === 'tomorrow'
+        ? t('due.tomorrow')
+        : formatDue(dueOn, current.value, new Date())
+  return { kind: props.checked ? 'later' : kind, label }
+})
+const reminder = computed(() => {
+  const at = value.value.remindAt
+  if (!at || props.checked) return ''
+  return new Intl.DateTimeFormat(current.value, { hour: 'numeric', minute: '2-digit' }).format(new Date(at))
+})
+const link = computed(() => (value.value.link ? linkLabel(value.value.link) : ''))
+const hasMeta = computed(() => Boolean(props.listName || repeating.value || due.value || reminder.value || link.value))
+
+function openFromRow(event: MouseEvent) {
+  if ((event.target as Element).closest('a, button, input')) return
+  emit('open')
+}
+</script>
+
+<template>
+  <div
+    class="task-row group"
+    :class="{ 'task-done': checked, 'task-lifted': lifted, 'task-subtask': subtask }"
+    :data-todo="row.rkey"
+    @click="openFromRow"
+  >
+    <button
+      v-if="draggable"
+      type="button"
+      data-drag-handle
+      class="task-handle"
+      :aria-label="$t('todo.reorder', { text: value.text })"
+      @pointerdown="emit('drag', $event)"
+      @keydown.up.prevent="emit('nudge', -1)"
+      @keydown.down.prevent="emit('nudge', 1)"
+    >
+      <UIcon name="i-lucide-grip-vertical" class="size-4" aria-hidden="true" />
+    </button>
+
+    <TodoCheckbox
+      class="task-check"
+      :checked="checked"
+      :label="$t(checked ? 'todo.markOpen' : 'todo.markDone', { text: value.text })"
+      @toggle="emit('toggle')"
+    />
+
+    <div class="min-w-0 flex-1 py-0.5">
+      <button
+        type="button"
+        class="task-title block w-full text-start"
+        :aria-label="$t('details.openFor', { text: value.text })"
+        @click="emit('open')"
+      >
+        <span class="todo-text wrap-break-word">{{ value.text }}</span>
+      </button>
+      <p v-if="value.notes" class="text-muted mt-0.5 line-clamp-2 text-sm wrap-break-word">{{ value.notes }}</p>
+      <div v-if="hasMeta" class="task-meta">
+        <span v-if="listName" class="task-chip">
+          <UIcon name="i-lucide-list" class="size-3.5" aria-hidden="true" />
+          {{ listName }}
+        </span>
+        <span v-if="due" class="task-chip" :data-due="due.kind">
+          <UIcon name="i-lucide-calendar" class="size-3.5" aria-hidden="true" />
+          <span class="sr-only">{{ $t('due.title') }}:</span>
+          {{ due.label }}
+        </span>
+        <span v-if="repeating" class="task-chip">
+          <UIcon name="i-lucide-repeat" class="size-3.5" aria-hidden="true" />
+          <span class="sr-only">{{ $t('recurrence.title') }}</span>
+        </span>
+        <span v-if="reminder" class="task-chip">
+          <UIcon name="i-lucide-bell" class="size-3.5" aria-hidden="true" />
+          <span class="sr-only">{{ $t('details.reminder') }}:</span>
+          {{ reminder }}
+        </span>
+        <a :href="value.link" v-if="value.link" target="_blank" rel="noopener noreferrer" class="task-chip task-link">
+          <UIcon name="i-lucide-link" class="size-3.5 shrink-0" aria-hidden="true" />
+          <span class="truncate">{{ link }}</span>
+        </a>
+      </div>
+    </div>
+
+    <button
+      v-if="!checked || value.starred"
+      type="button"
+      class="task-star"
+      :class="{ 'task-star-on': value.starred }"
+      :aria-pressed="Boolean(value.starred)"
+      :aria-label="$t(value.starred ? 'todo.unstarFor' : 'todo.starFor', { text: value.text })"
+      @click="toggleStar(row.rkey)"
+    >
+      <UIcon name="i-lucide-star" class="size-4" :class="{ 'fill-current': value.starred }" aria-hidden="true" />
+    </button>
+  </div>
+</template>

@@ -14,6 +14,7 @@ import pwaUpdatePlugin from '~/plugins/pwa-update.client'
 import todosPlugin from '~/plugins/todos.client'
 import { dayKey } from '~/utils/day'
 import { getDb } from '~/utils/db'
+import { sharedBackend } from '~/utils/shared-backend'
 import { stubNavigator } from '../support/navigator'
 import { createBrowserOAuth, createSession, oauth } from '../support/oauth'
 import { signIn } from '../support/session'
@@ -23,6 +24,10 @@ vi.mock('airspace', async (importOriginal) => {
   const support = await import('../support/airspace')
   return { ...(await importOriginal<typeof import('airspace')>()), createAirspace: () => support.createFakeAirspace() }
 })
+
+vi.mock('~/utils/lex-space', () => ({
+  createLexSpaceBackend: vi.fn(async () => ({ discover: vi.fn(async () => []) })),
+}))
 
 function run(plugin: unknown) {
   const app = useNuxtApp()
@@ -111,15 +116,14 @@ describe('sync plugin', () => {
   it('does nothing while signed out', async () => {
     await run(offlinePlugin)
     await vi.waitFor(() => expect(useSync().pending.value).toBe(0))
-    expect(useSync().target.value).toBeNull()
+    expect(await getDb().outbox.count()).toBe(0)
   })
 
-  it('loads the target, uploads queued changes and pulls remote ones', async () => {
+  it('uploads queued changes and pulls remote ones', async () => {
     const airspace = signIn()
     useConnected().value = true
-    const sync = useSync()
-    await sync.setTarget('public')
-    airspace.todo.rows.set('remote1', {
+    useHydrated().value = true
+    airspace.vault.todo.rows.set('remote1', {
       text: 'from elsewhere',
       done: false,
       list: 'l',
@@ -127,37 +131,54 @@ describe('sync plugin', () => {
     })
     await run(offlinePlugin)
     await vi.waitFor(async () => expect(await getDb().todos.get('remote1')).toBeTruthy())
-    expect(sync.target.value).toBe('public')
   })
 
   it('syncs again when the connection comes back and when the tab returns after a while', async () => {
     const airspace = signIn()
-    const sync = useSync()
-    await sync.setTarget('public')
+    useHydrated().value = true
     await run(offlinePlugin)
-    await vi.waitFor(() => expect(sync.target.value).toBe('public'))
-    airspace.todo.list.mockClear()
+    airspace.vault.todo.list.mockClear()
     useConnected().value = true
-    await vi.waitFor(() => expect(airspace.todo.list).toHaveBeenCalled())
+    await vi.waitFor(() => expect(airspace.vault.todo.list).toHaveBeenCalled())
 
-    airspace.todo.list.mockClear()
+    airspace.vault.todo.list.mockClear()
     vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 10 * 60 * 1000)
     vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
     document.dispatchEvent(new Event('visibilitychange'))
-    await vi.waitFor(() => expect(airspace.todo.list).toHaveBeenCalled())
+    await vi.waitFor(() => expect(airspace.vault.todo.list).toHaveBeenCalled())
   })
 
   it('does not sync a tab that was visible a moment ago', async () => {
     const airspace = signIn()
     useConnected().value = true
-    const sync = useSync()
-    await sync.setTarget('public')
+    useHydrated().value = true
     await run(offlinePlugin)
-    await vi.waitFor(() => expect(airspace.todo.list).toHaveBeenCalled())
-    airspace.todo.list.mockClear()
+    await vi.waitFor(() => expect(airspace.vault.todo.list).toHaveBeenCalled())
+    await vi.waitFor(() => expect(useSync().pending.value).toBe(0))
+    airspace.vault.todo.list.mockClear()
     vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
     document.dispatchEvent(new Event('visibilitychange'))
-    expect(airspace.todo.list).not.toHaveBeenCalled()
+    expect(airspace.vault.todo.list).not.toHaveBeenCalled()
+  })
+
+  it('checks shared lists more often', async () => {
+    const airspace = signIn()
+    useConnected().value = true
+    useHydrated().value = true
+    await getDb().lists.put({
+      rkey: 'sk',
+      value: { name: 'Shared', createdAt: '2026-01-01T00:00:00.000Z' },
+      synced: true,
+      home: 'shared:did:plc:me/sk',
+    })
+    await run(offlinePlugin)
+    await vi.waitFor(() => expect(airspace.vault.todo.list).toHaveBeenCalled())
+    await vi.waitFor(() => expect(useTodos().lists.value.some((l) => l.rkey === 'sk')).toBe(true))
+    airspace.vault.todo.list.mockClear()
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 60 * 1000)
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
+    document.dispatchEvent(new Event('visibilitychange'))
+    await vi.waitFor(() => expect(airspace.vault.todo.list).toHaveBeenCalled())
   })
 })
 
@@ -307,6 +328,68 @@ describe('airspace plugin', () => {
       expect(oauth.signIn).toHaveBeenCalledWith('me.test', expect.objectContaining({ scopes: expect.anything() })),
     )
     expect(sessionStorage.getItem('skytick-signin-retried')).toBe('1')
+  })
+
+  it('drops the sharing scopes first and the private space second', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    sessionStorage.setItem('skytick-signin-handle', 'me.test')
+    sessionStorage.setItem('skytick-signin-retried', '1')
+    oauth.init.mockRejectedValue(new Error('missing scope'))
+    await run(airspacePlugin)
+    await vi.waitFor(() => expect(oauth.signIn).toHaveBeenCalled())
+    const { scopes } = (oauth.signIn.mock.calls.at(-1) as unknown[])[1] as { scopes: string[] }
+    expect(scopes.some((s) => s.startsWith('space:'))).toBe(false)
+    expect(sessionStorage.getItem('skytick-signin-retried')).toBe('2')
+  })
+
+  it('stops retrying once every fallback was tried', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    sessionStorage.setItem('skytick-signin-handle', 'me.test')
+    sessionStorage.setItem('skytick-signin-retried', '2')
+    oauth.init.mockRejectedValue(new Error('missing scope'))
+    await run(airspacePlugin)
+    await vi.waitFor(() => expect(sessionStorage.getItem('skytick-signin-handle')).toBeNull())
+    expect(oauth.signIn).not.toHaveBeenCalled()
+  })
+
+  it('enables shared lists when the session was granted the sharing scopes', async () => {
+    const { scopes } = await import('~~/shared/atproto/collections')
+    const granted = { ...createSession(), getTokenInfo: vi.fn(async () => ({ scope: scopes.join(' ') })) }
+    oauth.init.mockResolvedValue({ did: 'did:plc:me', session: granted })
+    await run(airspacePlugin)
+    await vi.waitFor(() => expect(useSharingAccess().value).toBe('granted'))
+    expect(sharedBackend()).not.toBeNull()
+  })
+
+  it('asks for sharing when the session lacks the scopes or the check fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    oauth.init.mockResolvedValue({
+      did: 'did:plc:me',
+      session: { ...createSession(), getTokenInfo: vi.fn(async () => ({ scope: 'atproto' })) },
+    })
+    await run(airspacePlugin)
+    await vi.waitFor(() => expect(useSharingAccess().value).toBe('missing'))
+    expect(sharedBackend()).toBeNull()
+  })
+
+  it('treats a failed token check as missing sharing access', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const failing = { ...createSession(), getTokenInfo: vi.fn(async () => Promise.reject(new Error('offline'))) }
+    oauth.init.mockResolvedValue({ did: 'did:plc:me', session: failing })
+    await run(airspacePlugin)
+    await vi.waitFor(() => expect(useSharingAccess().value).toBe('missing'))
+  })
+
+  it('signs in again with every scope to allow sharing', async () => {
+    oauth.init.mockResolvedValue({ did: 'did:plc:me', session })
+    await run(airspacePlugin)
+    await vi.waitFor(() => expect(useConnected().value).toBe(true))
+    useAuthUser().value = { did: 'did:plc:me', handle: 'me.test' }
+    await requestSharingAccess()
+    const { scopes } = await import('~~/shared/atproto/collections')
+    expect(oauth.signIn).toHaveBeenCalledWith('me.test', { scopes })
+    expect(sessionStorage.getItem('skytick-signin-handle')).toBe('me.test')
+    expect(sessionStorage.getItem('skytick-signin-redirect')).toBe('/')
   })
 
   it('gives up when the reduced scope sign in fails too', async () => {

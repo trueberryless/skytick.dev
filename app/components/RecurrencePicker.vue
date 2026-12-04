@@ -6,6 +6,7 @@ import type { Freq } from '~/utils/records'
 import { describeRule, weekdayNames } from '~/utils/recurrenceLabel'
 
 const model = defineModel<RuleInput | null>({ default: null })
+const { compact = false, labelled = false } = defineProps<{ compact?: boolean; labelled?: boolean }>()
 
 const { t } = useI18n()
 const { current } = useLocale()
@@ -20,6 +21,17 @@ const remindHour = ref(9)
 const hours = computed(() => {
   const format = new Intl.DateTimeFormat(current.value, { hour: 'numeric' })
   return Array.from({ length: 24 }, (_, hour) => ({ value: hour, label: format.format(new Date(2026, 0, 1, hour)) }))
+})
+
+watch(open, (isOpen) => {
+  const rule = model.value
+  if (!isOpen || !rule) return
+  freq.value = rule.freq
+  interval.value = rule.interval
+  weekdays.value = rule.weekdays?.length ? [...rule.weekdays] : [new Date().getDay()]
+  monthDay.value = rule.monthDay ?? new Date().getDate()
+  remindOn.value = rule.remindHour !== undefined
+  remindHour.value = rule.remindHour ?? 9
 })
 
 const freqs: Freq[] = ['daily', 'weekly', 'monthly', 'yearly']
@@ -56,15 +68,18 @@ function toggleDay(day: number) {
 </script>
 
 <template>
-  <UPopover v-model:open="open" :content="{ align: 'end' }">
-    <UButton
-      icon="i-lucide-repeat"
-      :color="model ? 'primary' : 'neutral'"
-      :variant="model ? 'soft' : 'ghost'"
-      size="sm"
+  <UPopover v-model:open="open" :content="{ align: 'end', collisionPadding: 12 }">
+    <button
+      type="button"
+      class="picker-chip"
+      :class="{ 'picker-chip-set': model }"
       :aria-label="model ? `${$t('recurrence.title')}: ${summary}` : $t('recurrence.title')"
       :title="$t('recurrence.title')"
-    />
+    >
+      <UIcon name="i-lucide-repeat" class="size-4 shrink-0" aria-hidden="true" />
+      <span v-if="labelled" class="max-w-48 truncate">{{ model ? summary : $t('recurrence.title') }}</span>
+      <span v-else-if="model && !compact" class="max-w-40 truncate max-sm:hidden">{{ summary }}</span>
+    </button>
     <template #content>
       <form class="w-72 space-y-4 p-4" @submit.prevent="apply">
         <p class="text-sm font-semibold">{{ $t('recurrence.title') }}</p>

@@ -1,4 +1,3 @@
-export type Visibility = 'public' | 'private'
 export type Freq = 'daily' | 'weekly' | 'monthly' | 'yearly'
 export type CollectionName = 'list' | 'todo' | 'recurrence'
 
@@ -7,6 +6,7 @@ export interface ListValue {
   color?: string
   order?: number
   archivedAt?: string
+  deletedAt?: string
   createdAt: string
   updatedAt?: string
 }
@@ -18,11 +18,14 @@ export interface TodoValue {
   link?: string
   done: boolean
   doneAt?: string
+  starred?: boolean
+  parent?: string
   order?: number
   dueOn?: string
   remindAt?: string
   recurrence?: string
   occurrenceOn?: string
+  deletedAt?: string
   createdAt: string
   updatedAt?: string
 }
@@ -39,6 +42,7 @@ export interface RecurrenceValue {
   endOn?: string
   paused?: boolean
   lastGeneratedOn?: string
+  deletedAt?: string
   createdAt: string
   updatedAt?: string
 }
@@ -67,6 +71,7 @@ export function normalizeList(raw: unknown): ListValue {
     color: str(r.color),
     order: num(r.order),
     archivedAt: str(r.archivedAt),
+    deletedAt: str(r.deletedAt),
     createdAt: str(r.createdAt) ?? EPOCH,
     updatedAt: str(r.updatedAt),
   })
@@ -81,11 +86,14 @@ export function normalizeTodo(raw: unknown): TodoValue {
     link: str(r.link),
     done: r.done === true,
     doneAt: r.done === true ? str(r.doneAt) : undefined,
+    starred: r.starred === true ? true : undefined,
+    parent: str(r.parent),
     order: num(r.order),
     dueOn: str(r.dueOn),
     remindAt: str(r.remindAt),
     recurrence: str(r.recurrence),
     occurrenceOn: str(r.occurrenceOn),
+    deletedAt: str(r.deletedAt),
     createdAt: str(r.createdAt) ?? EPOCH,
     updatedAt: str(r.updatedAt),
   })
@@ -106,6 +114,7 @@ export function normalizeRecurrence(raw: unknown): RecurrenceValue {
     endOn: str(r.endOn),
     paused: r.paused === true ? true : undefined,
     lastGeneratedOn: str(r.lastGeneratedOn),
+    deletedAt: str(r.deletedAt),
     createdAt: str(r.createdAt) ?? EPOCH,
     updatedAt: str(r.updatedAt),
   })

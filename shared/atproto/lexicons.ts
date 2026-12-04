@@ -7,6 +7,10 @@ export const lexicons = defineLexicons('dev.skytick', {
     color: field.text({ max: 9 }).optional().describe('Hex color of the list, e.g. #3b82f6.'),
     order: field.number().optional().describe('Position among the lists, lowest first.'),
     archivedAt: field.datetime().optional().describe('When the list was archived; absent while it is active.'),
+    deletedAt: field
+      .datetime()
+      .optional()
+      .describe('When the list was deleted. Only used in shared lists, where other members keep their copies.'),
     createdAt: field.datetime(),
     updatedAt: field.datetime().optional(),
   },
@@ -19,6 +23,11 @@ export const lexicons = defineLexicons('dev.skytick', {
     link: field.text({ max: 2000, format: 'uri' }).optional().describe('A web link related to the task.'),
     done: field.boolean(),
     doneAt: field.datetime().optional().describe('When the task was checked off; absent while it is open.'),
+    starred: field.boolean().optional().describe('Whether the task is starred.'),
+    parent: field
+      .text({ max: 64 })
+      .optional()
+      .describe('Record key (rkey) of the task this one is a subtask of; absent for top-level tasks.'),
     order: field.number().optional().describe('Position within its list, lowest first.'),
     dueOn: field.text({ max: 10 }).optional().describe('Local date (YYYY-MM-DD) the task is due.'),
     remindAt: field
@@ -33,6 +42,10 @@ export const lexicons = defineLexicons('dev.skytick', {
       .text({ max: 10 })
       .optional()
       .describe('Local date (YYYY-MM-DD) of the occurrence this task was generated for.'),
+    deletedAt: field
+      .datetime()
+      .optional()
+      .describe('When the task was deleted. Only used in shared lists, where other members keep their copies.'),
     createdAt: field.datetime(),
     updatedAt: field.datetime().optional(),
   },
@@ -64,13 +77,23 @@ export const lexicons = defineLexicons('dev.skytick', {
       .text({ max: 10 })
       .optional()
       .describe('Local date (YYYY-MM-DD) of the newest occurrence that was already turned into a task.'),
+    deletedAt: field
+      .datetime()
+      .optional()
+      .describe('When the rule was deleted. Only used in shared lists, where other members keep their copies.'),
     createdAt: field.datetime(),
     updatedAt: field.datetime().optional(),
   },
 
   vault: space(['list', 'todo', 'recurrence'], {
     key: 'self',
-    name: 'Skytick',
+    title: 'Skytick',
     description: 'Private Skytick lists, tasks and recurring tasks.',
+  }),
+
+  shared: space(['list', 'todo', 'recurrence'], {
+    key: 'tid',
+    title: 'Skytick shared list',
+    description: 'A Skytick list shared with other people, who can read and edit it.',
   }),
 })

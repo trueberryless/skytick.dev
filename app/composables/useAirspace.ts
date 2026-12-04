@@ -2,7 +2,7 @@ import type { Airspace } from 'airspace'
 import { createAirspace } from 'airspace'
 import type { BrowserOAuth } from 'airspace/oauth/browser'
 import { clearReminders } from '~/utils/reminders'
-import { collections, spaces } from '~~/shared/atproto/collections'
+import { collections, scopes, spaces } from '~~/shared/atproto/collections'
 
 export type SkytickAirspace = Airspace<typeof collections, typeof spaces>
 
@@ -55,6 +55,24 @@ export function rememberIdentity(user: AuthUser | null): void {
     if (user) localStorage.setItem(IDENTITY_KEY, JSON.stringify(user))
     else localStorage.removeItem(IDENTITY_KEY)
   } catch {}
+}
+
+export type SharingAccess = 'unknown' | 'granted' | 'missing'
+
+export function useSharingAccess() {
+  return useState<SharingAccess>('skytick-sharing', () => 'unknown')
+}
+
+export async function requestSharingAccess(): Promise<void> {
+  const user = useAuthUser().value
+  if (!_oauth || !user) return
+  const identifier = user.handle ?? user.did
+  try {
+    sessionStorage.setItem(SIGNIN_HANDLE_KEY, identifier)
+    sessionStorage.removeItem(SIGNIN_RETRY_KEY)
+    sessionStorage.setItem(SIGNIN_REDIRECT_KEY, window.location.pathname + window.location.search)
+  } catch {}
+  await _oauth.signIn(identifier, { scopes })
 }
 
 export function useConnected() {

@@ -1,8 +1,10 @@
 import type { OAuthSession } from '@atproto/oauth-client-browser'
 import { createAirspace } from 'airspace'
 import { createBrowserOAuth } from 'airspace/oauth/browser'
-import { collections, spaces } from '~~/shared/atproto/collections'
-import { clientMetadataOptions, fallbackScopes } from '~~/shared/atproto/oauth'
+import { createLexSpaceBackend } from '~/utils/lex-space'
+import { _setSharedBackend } from '~/utils/shared-backend'
+import { collections, hasSharedScopes, spaces } from '~~/shared/atproto/collections'
+import { FALLBACK_SCOPES, clientMetadataOptions } from '~~/shared/atproto/oauth'
 
 const RECONNECT_MS = 30 * 1000
 
@@ -13,6 +15,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   const online = useOnline()
   const toast = useToast()
   const historyLog = useHistoryLog()
+  const sharing = useSharingAccess()
   const origin = window.location.origin
   const remembered = rememberedIdentity()
   let oauth: Awaited<ReturnType<typeof createBrowserOAuth>> | null = null
@@ -79,15 +82,17 @@ export default defineNuxtPlugin((nuxtApp) => {
       safeRemove(SIGNIN_REDIRECT_KEY)
       if (result.state && redirect) void router.replace(redirect)
       void verifySession(result.session)
+      void enableSharing(result.session)
     } catch (err) {
       const message = String((err as Error)?.message ?? err)
       const handle = safeGet(SIGNIN_HANDLE_KEY)
       const alreadyRetried = safeGet(SIGNIN_RETRY_KEY)
       const isScopeError = /scope|space declaration|retrieve space/i.test(message)
-      if (handle && !alreadyRetried && isScopeError) {
-        safeSet(SIGNIN_RETRY_KEY, '1')
+      const step = Number(alreadyRetried ?? 0)
+      if (handle && step < FALLBACK_SCOPES.length && isScopeError) {
+        safeSet(SIGNIN_RETRY_KEY, String(step + 1))
         try {
-          await oauth.signIn(handle, { scopes: fallbackScopes })
+          await oauth.signIn(handle, { scopes: FALLBACK_SCOPES[step] })
           return
         } catch (retryErr) {
           console.error('[skytick] scope-fallback sign-in failed', retryErr)
@@ -104,6 +109,17 @@ export default defineNuxtPlugin((nuxtApp) => {
     }
   }
 
+  async function enableSharing(session: OAuthSession) {
+    try {
+      const info = await session.getTokenInfo()
+      sharing.value = hasSharedScopes(info.scope) ? 'granted' : 'missing'
+      if (sharing.value === 'granted') _setSharedBackend(await createLexSpaceBackend(session as never))
+    } catch (err) {
+      console.error('[skytick] could not enable shared lists', err)
+      sharing.value = 'missing'
+    }
+  }
+
   async function verifySession(session: OAuthSession) {
     try {
       await session.getTokenInfo()
@@ -115,6 +131,8 @@ export default defineNuxtPlugin((nuxtApp) => {
   function endSession() {
     const hadUser = Boolean(authUser.value)
     _setAirspace(null)
+    _setSharedBackend(null)
+    sharing.value = 'unknown'
     connected.value = false
     rememberIdentity(null)
     authUser.value = null

@@ -1,13 +1,15 @@
 import Dexie, { type Table } from 'dexie'
+import type { Home, StorageTarget } from '~/utils/home'
 import { clearReminders } from '~/utils/reminders'
 import type { CollectionName, ListValue, RecurrenceValue, TodoValue } from '~/utils/records'
 
-export type StorageTarget = 'vault' | 'public'
+export type { StorageTarget } from '~/utils/home'
 
 export interface Row<T> {
   rkey: string
   value: T
   synced: boolean
+  home?: Home
 }
 
 export interface OutboxOp {
@@ -80,4 +82,8 @@ export async function clearLocalData(): Promise<void> {
 export function tableFor(collection: CollectionName) {
   const db = getDb()
   return (collection === 'list' ? db.lists : collection === 'todo' ? db.todos : db.rules) as Table<Row<unknown>, string>
+}
+
+export function outboxKey(target: StorageTarget, collection: CollectionName, rkey: string): string {
+  return `${target}|${collection}:${rkey}`
 }

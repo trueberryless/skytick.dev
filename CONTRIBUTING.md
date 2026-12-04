@@ -52,6 +52,16 @@ The [translation dashboard](https://i18n.skytick.dev) (built with [Lunaria](http
 - In Lunaria, a translation counts as outdated when English changed in a later commit than the translation. Commits that change English without needing new translations (typo fixes, formatting) can include `lunaria-ignore` or `fix typo` in the message, or a `@lunaria-ignore:<path>` line in the body. Preview the dashboard locally with `pnpm lunaria:build && pnpm lunaria:preview`, which serves it on port 4321 so it doesn't clash with the app on port 3000.
 - Netlify builds the dashboard with `pnpm lunaria:build` and serves `dist/lunaria` at `i18n.skytick.dev`.
 
+## Private, shared and public lists
+
+Every list has a home, and its tasks and repeating tasks live in the same place:
+
+- Private lists live in the `dev.skytick.vault` space of the account. If the PDS doesn't support spaces, they stay on the device.
+- Shared lists each get their own `dev.skytick.shared` space, with the list's record key as the space key and a member list policy. Every member writes their copy of a record to their own repo in the space. Reading a shared list merges every member's repo and keeps the newest copy of each record, and deletions are written as copies with `deletedAt`. Shared lists use [`@atproto/lex-space`](https://www.npmjs.com/package/@atproto/lex-space), which handles the space credentials needed to read other members' repos; everything else goes through airspace.
+- Public lists are normal records in the public repo, and `/p/<handle>/<list>` shows them read-only.
+
+Sharing needs the `space:dev.skytick.shared` OAuth scopes. Accounts that signed in before they existed see an "Allow sharing" button, which signs them in again with the extra permission. A PDS only grants a `space:` scope for a space type whose lexicon is published, so publish the lexicons below before deploying a change to them. Until then, sign-in drops the sharing scopes and falls back to private and public lists.
+
 ## Publishing lexicons
 
 The `dev.skytick.*` record schemas are defined in [`shared/atproto/lexicons.ts`](shared/atproto/lexicons.ts) and published to the account that `_lexicon.skytick.dev` points to. After changing them:

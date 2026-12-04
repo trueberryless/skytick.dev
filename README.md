@@ -2,12 +2,14 @@
 
 [![Nuxt UI](https://img.shields.io/badge/Made%20with-Nuxt%20UI-00DC82?logo=nuxt&labelColor=020420)](https://ui.nuxt.com)
 
-Skytick is a minimal, privacy-friendly todo checklist built on [ATproto](https://atproto.com). Your lists and todos live in your own ATproto repository instead of a traditional app database, so you own your data and can delete it in one click. It supports recurring tasks, works offline as an installable PWA and syncs when you reconnect. Try it at [skytick.dev](https://skytick.dev).
+Skytick is a calm, private-by-default todo list built on [ATproto](https://atproto.com). Your lists live in your own ATproto account instead of a traditional app database, so you own your data and can delete it in one click. Lists are private unless you share them with people or publish them. It works offline as an installable PWA and syncs when you reconnect. Try it at [skytick.dev](https://skytick.dev).
 
 ## Features
 
-- Simple todo lists you own, stored in your personal ATproto repository
-- Recurring tasks with flexible schedules
+- Private lists by default, stored in a private space of your ATproto account
+- Shared lists that the people you invite can see and edit, built on atproto spaces
+- Public lists anyone can read with a link, even without an account
+- Due dates, recurring tasks, subtasks, stars, notes and links
 - Optional task reminders as push notifications, even when the app is closed
 - Offline-first PWA that syncs when you reconnect
 - Works without an account, sign in with ATproto to sync across devices

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import type { StorageTarget } from '~/utils/db'
 import { clearLocalData } from '~/utils/db'
 import { HISTORY_KEY } from '~/utils/history'
 
@@ -13,8 +12,6 @@ const loggedIn = useIsLoggedIn()
 const toast = useToast()
 const shortcutsEnabled = useShortcutsEnabled()
 const shortcutHelp = useShortcutHelp()
-const { supported, ensure } = useSpacesSupport()
-const { target, setTarget, enqueueEverything, flush } = useSync()
 const { download } = useExport()
 const { running: deletingAll, done: deletedCount, total: deleteTotal, deleteAll } = useDeleteAllData()
 const { available: installAvailable, installed } = useInstallApp()
@@ -37,10 +34,6 @@ async function clearAllDone() {
   for (const list of activeLists.value) await clearDone(list.rkey)
 }
 
-onMounted(() => {
-  if (loggedIn.value) void ensure()
-})
-
 const theme = computed({
   get: () => colorMode.preference,
   set: (value: string) => {
@@ -56,28 +49,6 @@ const themeItems = computed(() => [
 const localAccent = ref(accent.value)
 watch(accent, (v) => (localAccent.value = v))
 watch(localAccent, (value) => void setPref('accent', value))
-
-const storageItems = computed(() => [
-  { value: 'vault', label: t('storage.private'), description: t('storage.privateBody') },
-  { value: 'public', label: t('storage.public'), description: t('storage.publicBody') },
-])
-const storage = computed({
-  get: () => target.value ?? 'vault',
-  set: (value: StorageTarget) => void moveTo(value),
-})
-
-async function moveTo(next: StorageTarget) {
-  const from = target.value
-  if (!from || from === next) return
-  try {
-    await setTarget(next)
-    await enqueueEverything(next, from)
-    await flush()
-    toast.add({ title: t('settings.storageMoved'), color: 'success', icon: 'i-lucide-circle-check' })
-  } catch (err) {
-    toast.add({ title: t('settings.saveError'), description: String(err), color: 'error' })
-  }
-}
 
 async function deleteAllData() {
   try {
@@ -159,32 +130,13 @@ async function deleteLocal() {
             />
           </div>
         </div>
-        <ListManager />
       </section>
     </ClientOnly>
 
-    <section class="space-y-4">
-      <h2 class="text-lg font-semibold">{{ $t('settings.storage') }}</h2>
-      <ClientOnly>
-        <template v-if="loggedIn">
-          <URadioGroup
-            v-if="supported && target"
-            v-model="storage"
-            :items="storageItems"
-            variant="card"
-            :legend="$t('storage.choose')"
-          />
-          <UAlert
-            v-else-if="target"
-            color="warning"
-            variant="subtle"
-            icon="i-lucide-globe"
-            :title="$t('storage.publicWarningTitle')"
-            :description="$t('storage.unsupportedSettings')"
-          />
-        </template>
+    <ClientOnly>
+      <section v-if="!loggedIn" class="space-y-4">
+        <h2 class="text-lg font-semibold">{{ $t('settings.storage') }}</h2>
         <UAlert
-          v-else
           color="neutral"
           variant="subtle"
           icon="i-lucide-hard-drive"
@@ -195,8 +147,8 @@ async function deleteLocal() {
             <UButton to="/login" size="sm" :label="$t('common.signIn')" />
           </template>
         </UAlert>
-      </ClientOnly>
-    </section>
+      </section>
+    </ClientOnly>
 
     <section class="space-y-4">
       <h2 class="text-lg font-semibold">{{ $t('settings.keyboard') }}</h2>

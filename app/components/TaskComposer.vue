@@ -1,0 +1,105 @@
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+import type { RuleInput } from '~/composables/useTodos'
+import { STARRED_VIEW } from '~/composables/useTodos'
+import { dayKey } from '~/utils/day'
+import { dueKind, formatDue } from '~/utils/due'
+import { describeRule } from '~/utils/recurrenceLabel'
+
+const props = defineProps<{ listId: string }>()
+
+const { t } = useI18n()
+const { addTodo } = useTodos()
+const { current } = useLocale()
+const { flags, dismiss } = useAdaptive()
+
+const text = ref('')
+const dueOn = ref('')
+const rule = ref<RuleInput | null>(null)
+const starred = ref(false)
+const input = ref<HTMLInputElement | null>(null)
+
+const inStarred = computed(() => props.listId === STARRED_VIEW)
+const summary = computed(() => (rule.value ? describeRule(rule.value, t, current.value) : ''))
+const dueText = computed(() => {
+  if (!dueOn.value) return ''
+  const kind = dueKind(dueOn.value, dayKey(new Date()))
+  if (kind === 'today') return t('due.today')
+  if (kind === 'tomorrow') return t('due.tomorrow')
+  return formatDue(dueOn.value, current.value, new Date())
+})
+
+async function submit() {
+  const value = text.value
+  if (!value.trim()) return
+  const options = {
+    ...(rule.value ? { rule: rule.value } : {}),
+    ...(dueOn.value ? { dueOn: dueOn.value } : {}),
+    ...(starred.value ? { starred: true } : {}),
+  }
+  text.value = ''
+  rule.value = null
+  dueOn.value = ''
+  starred.value = false
+  input.value?.focus()
+  await addTodo(value, options)
+}
+
+function focus() {
+  input.value?.focus()
+  input.value?.select()
+}
+
+defineExpose({ focus })
+</script>
+
+<template>
+  <form class="space-y-1" @submit.prevent="submit">
+    <div class="composer">
+      <span class="composer-icon" aria-hidden="true">
+        <UIcon name="i-lucide-plus" class="size-4" />
+      </span>
+      <input
+        id="add-todo"
+        ref="input"
+        v-model="text"
+        type="text"
+        enterkeyhint="enter"
+        autocomplete="off"
+        maxlength="500"
+        class="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-(--ui-text-muted)"
+        :placeholder="$t('todo.add')"
+        :aria-label="$t('todo.add')"
+        @keydown.esc="input?.blur()"
+      />
+      <div class="flex shrink-0 items-center gap-0.5">
+        <DuePicker v-show="!rule" v-model="dueOn" />
+        <RecurrencePicker v-model="rule" />
+        <button
+          v-if="!inStarred"
+          type="button"
+          class="picker-chip"
+          :class="{ 'picker-chip-set': starred }"
+          :aria-pressed="starred"
+          :aria-label="$t('todo.star')"
+          :title="$t('todo.star')"
+          @click="starred = !starred"
+        >
+          <UIcon name="i-lucide-star" class="size-4" :class="{ 'fill-current': starred }" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+
+    <p v-if="rule || dueOn" class="text-muted flex items-center gap-1.5 ps-7 text-xs sm:hidden">
+      <UIcon :name="rule ? 'i-lucide-repeat' : 'i-lucide-calendar'" class="size-3.5" aria-hidden="true" />
+      {{ rule ? summary : dueText }}
+    </p>
+    <p v-else-if="flags.repeatHint" class="text-muted flex items-center gap-2 ps-7 text-xs">
+      <UIcon name="i-lucide-repeat" class="size-3.5" aria-hidden="true" />
+      <span>{{ $t('hints.repeat') }}</span>
+      <button type="button" class="hover:text-default underline underline-offset-2" @click="dismiss('repeat')">
+        {{ $t('hints.dismiss') }}
+      </button>
+    </p>
+  </form>
+</template>

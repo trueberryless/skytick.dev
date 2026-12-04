@@ -1,0 +1,50 @@
+import { useI18n } from 'vue-i18n'
+import { STARRED_VIEW } from '~/composables/useTodos'
+import { visibilityOf } from '~/utils/home'
+
+export const VISIBILITY_ICONS = {
+  private: 'i-lucide-lock',
+  public: 'i-lucide-globe',
+  shared: 'i-lucide-users',
+} as const
+
+export interface ListNavItem {
+  count: number
+  icon: string
+  id: string
+  name: string
+}
+
+export function useListNav() {
+  const { t } = useI18n()
+  const { activeLists, todos, activeListId, setActiveList, addList } = useTodos()
+
+  const openCounts = computed(() => {
+    const counts = new Map<string, number>()
+    for (const row of todos.value) {
+      if (row.value.done || row.value.parent) continue
+      counts.set(row.value.list, (counts.get(row.value.list) ?? 0) + 1)
+    }
+    return counts
+  })
+
+  const starredCount = computed(() => todos.value.filter((x) => x.value.starred && !x.value.done).length)
+
+  const starred = computed<ListNavItem>(() => ({
+    count: starredCount.value,
+    icon: 'i-lucide-star',
+    id: STARRED_VIEW,
+    name: t('lists.starred'),
+  }))
+
+  const items = computed<ListNavItem[]>(() =>
+    activeLists.value.map((list) => ({
+      count: openCounts.value.get(list.rkey) ?? 0,
+      icon: VISIBILITY_ICONS[visibilityOf(list.home)],
+      id: list.rkey,
+      name: list.value.name,
+    })),
+  )
+
+  return { activeListId, addList, items, setActiveList, starred }
+}

@@ -56,7 +56,6 @@ onMounted(() => {
     <AppBottomNav />
     <ClientOnly>
       <KeyboardShortcuts />
-      <StorageNotice />
     </ClientOnly>
   </div>
 </template>

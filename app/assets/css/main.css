@@ -7,6 +7,7 @@
 @import './tokens/theme.css' layer(app.tokens);
 @import './base.css' layer(app.base);
 @import './todo.css' layer(app.todo);
+@import './app.css' layer(components);
 @import './a11y.css' layer(app.a11y);
 
 @theme static {

@@ -114,13 +114,13 @@
     "copyright": "© {year} Skytick",
     "terms": "Conditions",
     "privacy": "Confidentialité",
-    "builtOn": "Fonctionne avec ATproto",
+    "builtOn": "Repose sur ATproto",
     "hostedOn": "Déployé avec Netlify",
     "legal": "Mentions légales",
     "translations": "Traductions et IA"
   },
   "install": {
-    "section": "Application",
+    "section": "Appli",
     "title": "Installer Skytick",
     "body": "Ajoutez Skytick à votre écran d'accueil.",
     "button": "Installer",

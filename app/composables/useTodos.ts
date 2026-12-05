@@ -223,9 +223,9 @@ export function useTodos() {
       ...(options.starred || activeListId.value === STARRED_VIEW ? { starred: true } : {}),
       createdAt: stamp(),
     }
+    await reopenParentOf(value, value.createdAt)
     setTodo(rkey, value)
     await save('todo', rkey, value)
-    await reopenParentOf(value, value.createdAt)
     await bumpCreated()
     return rkey
   }
@@ -235,25 +235,27 @@ export function useTodos() {
     if (!row) return
     const now = stamp()
     const done = !row.value.done
-    const children = todos.value.filter((x) => x.value.parent === rkey)
-    const together = done
-      ? children.filter((x) => !x.value.done)
-      : children.filter((x) => x.value.done && x.value.doneAt === row.value.doneAt)
-    await setDone(row, done, now)
+    const together = todos.value
+      .filter((x) => x.value.parent === rkey && x.value.list === row.value.list)
+      .filter((x) => (done ? !x.value.done : x.value.done && x.value.doneAt === row.value.doneAt))
+      .map((x) => x.rkey)
+    await setDone(rkey, done, now)
     for (const child of together) await setDone(child, done, now)
     if (!done) await reopenParentOf(row.value, now)
   }
 
-  async function setDone(row: TodoRow, done: boolean, now: string) {
+  async function setDone(rkey: string, done: boolean, now: string) {
+    const row = todos.value.find((x) => x.rkey === rkey)
+    if (!row || row.value.done === done) return
     const { doneAt: _doneAt, ...rest } = row.value
     const value: TodoValue = { ...rest, done, ...(done ? { doneAt: now } : {}), updatedAt: now }
-    setTodo(row.rkey, value)
-    await save('todo', row.rkey, value)
+    setTodo(rkey, value)
+    await save('todo', rkey, value)
   }
 
   async function reopenParentOf(value: TodoValue, now: string) {
-    const parent = value.parent ? todos.value.find((x) => x.rkey === value.parent) : undefined
-    if (parent?.value.done) await setDone(parent, false, now)
+    const parent = todos.value.find((x) => x.rkey === value.parent && x.value.list === value.list)
+    if (parent?.value.done) await setDone(parent.rkey, false, now)
   }
 
   async function doToggleStar(rkey: string) {
@@ -551,11 +553,13 @@ export function useTodos() {
     return (orders.length ? Math.min(...orders) : 0) - 1 - offset
   }
 
-  async function refresh() {
-    await reload()
-    await repairTodoOrders()
-    await ensureList()
-    await runRecurrence()
+  function refresh() {
+    return history.enqueue(async () => {
+      await reload()
+      await repairTodoOrders()
+      await ensureList()
+      await runRecurrence()
+    })
   }
 
   return {

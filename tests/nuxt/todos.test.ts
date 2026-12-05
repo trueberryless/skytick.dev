@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { inSetup } from '../support/nuxt'
 import '../support/reset'
 import { dayKey } from '~/utils/day'
@@ -264,6 +264,35 @@ describe('stars, subtasks and the starred view', () => {
 
     await s.toggleTodo(parent)
     expect([doneOf(parent), doneOf(early), doneOf(open)]).toEqual([false, true, false])
+  })
+
+  it('keeps a subtask done that was finished on its own in the same millisecond', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-05-01T10:00:00.000Z') })
+    try {
+      const s = await store()
+      const parent = (await s.addTodo('Essay'))!
+      const child = (await s.addTodo('Outline', { parent }))!
+      const doneOf = (rkey: string) => s.todos.value.find((t) => t.rkey === rkey)!.value.done
+      await s.toggleTodo(child)
+      await s.toggleTodo(parent)
+      await s.toggleTodo(parent)
+      expect([doneOf(parent), doneOf(child)]).toEqual([false, true])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('leaves tasks in other lists alone when completing or reopening', async () => {
+    const s = await store()
+    const parent = (await s.addTodo('Here'))!
+    const other = (await s.addList('Other'))!
+    const stray = (await s.addTodo('Elsewhere', { listId: other, parent }))!
+    const doneOf = (rkey: string) => s.todos.value.find((t) => t.rkey === rkey)!.value.done
+    await s.toggleTodo(parent)
+    expect([doneOf(parent), doneOf(stray)]).toEqual([true, false])
+    await s.toggleTodo(stray)
+    await s.toggleTodo(stray)
+    expect([doneOf(parent), doneOf(stray)]).toEqual([true, false])
   })
 
   it('reopens a finished parent when one of its subtasks needs work again', async () => {

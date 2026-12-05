@@ -128,8 +128,11 @@ export const NORMALIZERS = {
   recurrence: normalizeRecurrence,
 } as const
 
+let lastStamp = 0
+
 export function stamp(): string {
-  return new Date().toISOString()
+  lastStamp = Math.max(Date.now(), lastStamp + 1)
+  return new Date(lastStamp).toISOString()
 }
 
 export function changedAt(value: { updatedAt?: string; createdAt: string }): string {

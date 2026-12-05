@@ -36,7 +36,12 @@ export function useListNav() {
     return counts
   })
 
-  const starredCount = computed(() => todos.value.filter((x) => x.value.starred && !x.value.done).length)
+  const starredCount = computed(() => {
+    const starred = new Set(todos.value.filter((x) => x.value.starred).map((x) => x.rkey))
+    return todos.value.filter(
+      (x) => starred.has(x.rkey) && !x.value.done && !(x.value.parent && starred.has(x.value.parent)),
+    ).length
+  })
 
   const starred = computed<ListNavItem>(() => ({
     count: starredCount.value,

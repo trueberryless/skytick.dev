@@ -251,6 +251,36 @@ describe('stars, subtasks and the starred view', () => {
     expect(s.todos.value).toHaveLength(0)
   })
 
+  it('completes the open subtasks with their parent and reopens only those', async () => {
+    const s = await store()
+    const parent = (await s.addTodo('Trip'))!
+    const early = (await s.addTodo('Book train', { parent }))!
+    const open = (await s.addTodo('Pack', { parent }))!
+    await s.toggleTodo(early)
+    const doneOf = (rkey: string) => s.todos.value.find((t) => t.rkey === rkey)!.value.done
+
+    await s.toggleTodo(parent)
+    expect([doneOf(parent), doneOf(early), doneOf(open)]).toEqual([true, true, true])
+
+    await s.toggleTodo(parent)
+    expect([doneOf(parent), doneOf(early), doneOf(open)]).toEqual([false, true, false])
+  })
+
+  it('reopens a finished parent when one of its subtasks needs work again', async () => {
+    const s = await store()
+    const parent = (await s.addTodo('Report'))!
+    const child = (await s.addTodo('Charts', { parent }))!
+    const doneOf = (rkey: string) => s.todos.value.find((t) => t.rkey === rkey)!.value.done
+
+    await s.toggleTodo(parent)
+    await s.toggleTodo(child)
+    expect([doneOf(parent), doneOf(child)]).toEqual([false, false])
+
+    await s.toggleTodo(parent)
+    const added = (await s.addTodo('Appendix', { parent }))!
+    expect([doneOf(parent), doneOf(child), doneOf(added)]).toEqual([false, true, false])
+  })
+
   it('moves a task with its subtasks to another list', async () => {
     const s = await store()
     const from = s.activeListId.value

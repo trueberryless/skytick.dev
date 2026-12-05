@@ -225,6 +225,7 @@ export function useTodos() {
     }
     setTodo(rkey, value)
     await save('todo', rkey, value)
+    await reopenParentOf(value, value.createdAt)
     await bumpCreated()
     return rkey
   }
@@ -234,10 +235,25 @@ export function useTodos() {
     if (!row) return
     const now = stamp()
     const done = !row.value.done
+    const children = todos.value.filter((x) => x.value.parent === rkey)
+    const together = done
+      ? children.filter((x) => !x.value.done)
+      : children.filter((x) => x.value.done && x.value.doneAt === row.value.doneAt)
+    await setDone(row, done, now)
+    for (const child of together) await setDone(child, done, now)
+    if (!done) await reopenParentOf(row.value, now)
+  }
+
+  async function setDone(row: TodoRow, done: boolean, now: string) {
     const { doneAt: _doneAt, ...rest } = row.value
     const value: TodoValue = { ...rest, done, ...(done ? { doneAt: now } : {}), updatedAt: now }
-    setTodo(rkey, value)
-    await save('todo', rkey, value)
+    setTodo(row.rkey, value)
+    await save('todo', row.rkey, value)
+  }
+
+  async function reopenParentOf(value: TodoValue, now: string) {
+    const parent = value.parent ? todos.value.find((x) => x.rkey === value.parent) : undefined
+    if (parent?.value.done) await setDone(parent, false, now)
   }
 
   async function doToggleStar(rkey: string) {

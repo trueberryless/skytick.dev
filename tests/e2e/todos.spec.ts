@@ -114,6 +114,35 @@ test('stars tasks and shows them in the starred view', async ({ page }) => {
   await expect(page.getByRole('checkbox', { name: /“Normal”/ })).toHaveCount(0)
 })
 
+test('shows the subtasks of a starred task in the starred view', async ({ page }) => {
+  await addTask(page, 'Assignment')
+  await page.getByRole('button', { name: 'Open details for “Assignment”' }).click()
+  const subtask = details(page).getByRole('textbox', { name: 'Add a subtask' })
+  for (const text of ['Argument parsing', 'Signals']) {
+    await subtask.fill(text)
+    await subtask.press('Enter')
+  }
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Star “Assignment”' }).click()
+  await page.getByRole('button', { name: 'Star “Signals”' }).click()
+  await page
+    .getByRole('navigation', { name: 'Lists' })
+    .getByRole('button', { name: /Starred/ })
+    .click()
+
+  const parent = page.getByRole('listitem').filter({ has: page.getByRole('checkbox', { name: /“Assignment”/ }) })
+  const children = parent.getByRole('list').getByRole('checkbox')
+  await expect(children).toHaveCount(2)
+  await expect(page.getByRole('checkbox', { name: /“Signals”/ })).toHaveCount(1)
+
+  await page.getByRole('checkbox', { name: /“Assignment”/ }).click()
+  await expect(children).toHaveCount(0)
+  await page.getByRole('button', { name: 'Completed (1)' }).click()
+  await page.getByRole('checkbox', { name: 'Mark “Assignment” as not done' }).click()
+  await expect(children.first()).toHaveAttribute('aria-checked', 'false')
+  await expect(children).toHaveCount(2)
+})
+
 test('creates, renames, switches and deletes lists', async ({ page }) => {
   const nav = page.getByRole('navigation', { name: 'Lists' })
   await nav.getByRole('button', { name: 'New list' }).click()

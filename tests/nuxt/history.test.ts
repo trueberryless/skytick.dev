@@ -13,6 +13,16 @@ async function setup(path = '/') {
 const texts = (todos: ReturnType<typeof useTodos>) => todos.todos.value.map((t) => t.value.text).toSorted()
 
 describe('useHistory', () => {
+  it('undoes completing a parent and its subtasks in one step', async () => {
+    const { todos, history } = await setup()
+    const parent = (await todos.addTodo('Move'))!
+    await todos.addTodo('Boxes', { parent })
+    await todos.toggleTodo(parent)
+    expect(todos.todos.value.every((t) => t.value.done)).toBe(true)
+    await history.undo()
+    expect(todos.todos.value.some((t) => t.value.done)).toBe(false)
+  })
+
   it('undoes and redoes a list icon change', async () => {
     const { todos, history } = await setup()
     const list = todos.activeListId.value

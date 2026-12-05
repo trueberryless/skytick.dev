@@ -247,6 +247,16 @@ describe('useListNav', () => {
     expect(nav.items.value).toEqual([{ id: todos.activeListId.value, name: 'Tasks', count: 2, icon: 'i-lucide-lock' }])
   })
 
+  it('counts a starred subtask of a starred parent once', async () => {
+    const todos = await inSetup(() => useTodos())
+    await todos.load()
+    const parent = (await todos.addTodo('Parent', { starred: true }))!
+    await todos.addTodo('Child', { parent, starred: true })
+    await todos.addTodo('Loose', { starred: true })
+    const nav = await inSetup(() => useListNav())
+    expect(nav.starred.value.count).toBe(2)
+  })
+
   it('fills the starred icon while the starred view is open', async () => {
     const todos = await inSetup(() => useTodos())
     await todos.load()

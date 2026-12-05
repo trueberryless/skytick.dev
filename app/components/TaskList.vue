@@ -46,34 +46,41 @@ function shownDone(row: TodoRow): boolean {
   return lingering.value.has(row.rkey) || row.value.done
 }
 
+const starredKeys = computed(
+  () => new Set(todos.value.filter((x) => x.value.starred && listNames.value.has(x.value.list)).map((x) => x.rkey)),
+)
+
 function isTopLevel(row: TodoRow): boolean {
-  return !row.value.parent || !known.value.has(row.value.parent)
+  const parent = row.value.parent
+  if (!parent || !known.value.has(parent)) return true
+  return isStarred.value && !starredKeys.value.has(parent)
 }
 
 const scope = computed(() =>
   isStarred.value
-    ? todos.value.filter((x) => x.value.starred && listNames.value.has(x.value.list))
+    ? todos.value.filter(
+        (x) => starredKeys.value.has(x.rkey) || (x.value.parent && starredKeys.value.has(x.value.parent)),
+      )
     : todos.value.filter((x) => x.value.list === props.listId),
 )
 
 const openRows = computed(() =>
   scope.value
-    .filter((row) => (isStarred.value || isTopLevel(row)) && (!row.value.done || lingering.value.has(row.rkey)))
+    .filter((row) => isTopLevel(row) && (!row.value.done || lingering.value.has(row.rkey)))
     .sort((a, b) => pendingIndex(a.rkey) - pendingIndex(b.rkey) || compareTasks(mode.value, a.value, b.value)),
 )
 
 const completedRows = computed(() =>
   scope.value
-    .filter((row) => (isStarred.value || isTopLevel(row)) && row.value.done && !lingering.value.has(row.rkey))
+    .filter((row) => isTopLevel(row) && row.value.done && !lingering.value.has(row.rkey))
     .sort((a, b) => (b.value.doneAt ?? '').localeCompare(a.value.doneAt ?? '')),
 )
 
 const childrenOf = computed(() => {
   const map = new Map<string, TodoRow[]>()
-  if (isStarred.value) return map
   for (const row of scope.value) {
     const parent = row.value.parent
-    if (!parent || !known.value.has(parent)) continue
+    if (!parent || isTopLevel(row)) continue
     map.set(parent, [...(map.get(parent) ?? []), row])
   }
   for (const rows of map.values()) rows.sort((a, b) => compareTasks('manual', a.value, b.value))
@@ -116,7 +123,7 @@ function toggle(rkey: string) {
     next.delete(rkey)
     lingering.value = next
   }
-  if (!wasDone && (isTopLevel(row) || isStarred.value)) {
+  if (!wasDone && isTopLevel(row)) {
     lingering.value = new Map(lingering.value).set(rkey, wasDone)
     clearTimeout(timers.get(rkey))
     timers.set(

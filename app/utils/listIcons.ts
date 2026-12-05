@@ -68,3 +68,14 @@ export function isListIcon(value: unknown): value is ListIcon {
 export function resolveListIcon(value: unknown): string | undefined {
   return isListIcon(value) ? LIST_ICONS[value] : undefined
 }
+
+export const LIST_ICON_COLUMNS = 8
+
+export function iconGridStep(key: string, isRtl: boolean): number | undefined {
+  const forward = isRtl ? -1 : 1
+  if (key === 'ArrowRight') return forward
+  if (key === 'ArrowLeft') return -forward
+  if (key === 'ArrowDown') return LIST_ICON_COLUMNS
+  if (key === 'ArrowUp') return -LIST_ICON_COLUMNS
+  return undefined
+}

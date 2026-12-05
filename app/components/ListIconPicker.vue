@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import type { ListIcon } from '~/utils/listIcons'
-import { LIST_ICON_IDS, LIST_ICONS, isListIcon } from '~/utils/listIcons'
-
-const COLUMNS = 8
-const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -COLUMNS, ArrowDown: COLUMNS }
+import { LIST_ICON_IDS, LIST_ICONS, iconGridStep, isListIcon } from '~/utils/listIcons'
 
 const props = defineProps<{ fallback: string; listId: string; name: string; value?: string }>()
 
@@ -19,9 +16,9 @@ async function choose(icon: ListIcon | undefined) {
 }
 
 function moveFocus(event: KeyboardEvent) {
-  const step = STEPS[event.key]
-  if (!step) return
   const grid = event.currentTarget as HTMLElement
+  const step = iconGridStep(event.key, getComputedStyle(grid).direction === 'rtl')
+  if (!step) return
   const buttons = [...grid.querySelectorAll<HTMLButtonElement>('button')]
   const index = buttons.indexOf(document.activeElement as HTMLButtonElement)
   const next = buttons[Math.min(buttons.length - 1, Math.max(0, index + step))]

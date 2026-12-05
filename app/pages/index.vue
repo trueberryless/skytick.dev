@@ -117,12 +117,16 @@ useShortcuts(
           <TaskComposer ref="composer" :list-id="activeListId" />
           <TaskList ref="list" :key="activeListId" :list-id="activeListId" />
 
-          <p v-if="flags.shortcutHint" class="text-muted hidden items-center gap-2 text-xs md:flex">
+          <p v-if="flags.shortcutHint" class="list-hint max-md:hidden">
             <UIcon name="i-lucide-keyboard" class="size-3.5" aria-hidden="true" />
             <button type="button" class="hover:text-default" @click="shortcutHelp = true">
               {{ $t('hints.shortcuts') }}
             </button>
-            <button type="button" class="hover:text-default underline underline-offset-2" @click="dismiss('shortcuts')">
+            <button
+              type="button"
+              class="hover:text-default shrink-0 underline underline-offset-2"
+              @click="dismiss('shortcuts')"
+            >
               {{ $t('hints.dismiss') }}
             </button>
           </p>

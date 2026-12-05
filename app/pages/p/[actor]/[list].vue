@@ -110,7 +110,7 @@ function dueLabel(value: TodoValue): string {
             </div>
             <ul v-if="childrenOf(task.rkey).length" class="ps-8" role="list">
               <li v-for="child in childrenOf(task.rkey)" :key="child.rkey" class="public-row py-1.5">
-                <span class="public-dot" :class="{ 'public-dot-done': child.value.done }" aria-hidden="true" />
+                <span class="public-dot mt-0" :class="{ 'public-dot-done': child.value.done }" aria-hidden="true" />
                 <span class="min-w-0 flex-1 text-sm" :class="{ 'text-muted line-through': child.value.done }">
                   {{ child.value.text }}
                 </span>

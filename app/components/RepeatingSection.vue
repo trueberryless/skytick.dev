@@ -52,7 +52,7 @@ const open = computed({
           <li v-for="row in rows" :key="row.rkey" class="task-item">
             <div class="task-item-inner">
               <div class="rule-row">
-                <span class="task-check grid place-items-center" aria-hidden="true">
+                <span class="task-check grid size-5 place-items-center" aria-hidden="true">
                   <UIcon :name="row.paused ? 'i-lucide-circle-pause' : 'i-lucide-repeat'" class="text-muted size-4" />
                 </span>
                 <div class="min-w-0 flex-1 py-0.5" :class="{ 'opacity-60': row.paused }">
@@ -65,24 +65,26 @@ const open = computed({
                     <template v-if="row.paused"> · {{ $t('recurrence.paused') }}</template>
                   </p>
                 </div>
-                <UButton
-                  :icon="row.paused ? 'i-lucide-play' : 'i-lucide-pause'"
-                  color="neutral"
-                  variant="ghost"
-                  size="sm"
-                  square
-                  :aria-label="$t(row.paused ? 'recurrence.resume' : 'recurrence.pause', { text: row.text })"
-                  @click="updateRule(row.rkey, { paused: row.paused ? undefined : true })"
-                />
-                <UButton
-                  icon="i-lucide-trash-2"
-                  color="neutral"
-                  variant="ghost"
-                  size="sm"
-                  square
-                  :aria-label="$t('recurrence.delete', { text: row.text })"
-                  @click="removeRule(row.rkey)"
-                />
+                <div class="flex shrink-0 items-center gap-0.5">
+                  <UButton
+                    :icon="row.paused ? 'i-lucide-play' : 'i-lucide-pause'"
+                    color="neutral"
+                    variant="ghost"
+                    size="md"
+                    square
+                    :aria-label="$t(row.paused ? 'recurrence.resume' : 'recurrence.pause', { text: row.text })"
+                    @click="updateRule(row.rkey, { paused: row.paused ? undefined : true })"
+                  />
+                  <UButton
+                    icon="i-lucide-trash-2"
+                    color="neutral"
+                    variant="ghost"
+                    size="md"
+                    square
+                    :aria-label="$t('recurrence.delete', { text: row.text })"
+                    @click="removeRule(row.rkey)"
+                  />
+                </div>
               </div>
             </div>
           </li>

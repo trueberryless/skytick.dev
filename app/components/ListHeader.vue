@@ -132,40 +132,42 @@ defineExpose({ startRename })
       </button>
     </div>
 
-    <div class="flex shrink-0 items-center gap-1" role="group" :aria-label="$t('history.label')">
-      <UButton
-        icon="i-lucide-undo-2"
-        color="neutral"
-        variant="ghost"
-        size="md"
-        square
-        :disabled="!canUndo"
-        :aria-label="$t('history.undo')"
-        :title="$t('history.undo')"
-        @click="undo"
-      />
-      <UButton
-        icon="i-lucide-redo-2"
-        color="neutral"
-        variant="ghost"
-        size="md"
-        square
-        :disabled="!canRedo"
-        :aria-label="$t('history.redo')"
-        :title="$t('history.redo')"
-        @click="redo"
-      />
+    <div class="flex shrink-0 items-center gap-0.5 pe-1">
+      <div class="flex items-center gap-0.5" role="group" :aria-label="$t('history.label')">
+        <UButton
+          icon="i-lucide-undo-2"
+          color="neutral"
+          variant="ghost"
+          size="md"
+          square
+          :disabled="!canUndo"
+          :aria-label="$t('history.undo')"
+          :title="$t('history.undo')"
+          @click="undo"
+        />
+        <UButton
+          icon="i-lucide-redo-2"
+          color="neutral"
+          variant="ghost"
+          size="md"
+          square
+          :disabled="!canRedo"
+          :aria-label="$t('history.redo')"
+          :title="$t('history.redo')"
+          @click="redo"
+        />
+      </div>
+      <UDropdownMenu :items="menu" :content="{ align: 'end' }">
+        <UButton
+          icon="i-lucide-ellipsis"
+          color="neutral"
+          variant="ghost"
+          size="md"
+          square
+          :aria-label="$t('lists.options', { name })"
+        />
+      </UDropdownMenu>
     </div>
-    <UDropdownMenu :items="menu" :content="{ align: 'end' }">
-      <UButton
-        icon="i-lucide-ellipsis"
-        color="neutral"
-        variant="ghost"
-        size="md"
-        square
-        :aria-label="$t('lists.options', { name })"
-      />
-    </UDropdownMenu>
 
     <UModal
       v-model:open="confirmOpen"

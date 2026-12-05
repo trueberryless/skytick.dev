@@ -90,14 +90,14 @@ defineExpose({ focus })
       </div>
     </div>
 
-    <p v-if="rule || dueOn" class="text-muted flex items-center gap-1.5 ps-7 text-xs sm:hidden">
+    <p v-if="rule || dueOn" class="list-hint sm:hidden">
       <UIcon :name="rule ? 'i-lucide-repeat' : 'i-lucide-calendar'" class="size-3.5" aria-hidden="true" />
       {{ rule ? summary : dueText }}
     </p>
-    <p v-else-if="flags.repeatHint" class="text-muted flex items-center gap-2 ps-7 text-xs">
+    <p v-else-if="flags.repeatHint" class="list-hint">
       <UIcon name="i-lucide-repeat" class="size-3.5" aria-hidden="true" />
       <span>{{ $t('hints.repeat') }}</span>
-      <button type="button" class="hover:text-default underline underline-offset-2" @click="dismiss('repeat')">
+      <button type="button" class="hover:text-default shrink-0 underline underline-offset-2" @click="dismiss('repeat')">
         {{ $t('hints.dismiss') }}
       </button>
     </p>

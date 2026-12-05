@@ -259,6 +259,82 @@ test('aligns the add field, checkboxes and texts on one grid', async ({ page }) 
   expect(label.x).toBeCloseTo(field.x, 0)
 })
 
+function centerOf(box: { x: number; y: number; width: number; height: number }) {
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+}
+
+async function centerOfLocator(page: Page, selector: Parameters<Page['locator']>[0]) {
+  return centerOf((await page.locator(selector).first().boundingBox())!)
+}
+
+test('lines up the header, field and row buttons in the same columns', async ({ page }) => {
+  await addTask(page, 'Columns')
+  const star = page.getByRole('button', { name: 'Star “Columns”' })
+  await star.click()
+  const starred = page.getByRole('button', { name: 'Unstar “Columns”' })
+  await expect
+    .poll(async () => {
+      const rowStar = centerOf((await starred.boundingBox())!)
+      const rowTick = await centerOfLocator(page, '.task-row .tick-box')
+      return Math.round(rowStar.y - rowTick.y)
+    })
+    .toBe(0)
+  const rowStar = centerOf((await starred.boundingBox())!)
+  const pickers = await page
+    .locator('.composer .picker-chip')
+    .evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map((b) => b.left + b.width / 2))
+  const header = await Promise.all(
+    ['Undo', 'Redo', 'Options for Tasks'].map(async (name) =>
+      centerOf((await page.getByRole('button', { name }).boundingBox())!),
+    ),
+  )
+  expect(header.map((c) => Math.round(c.x))).toEqual(pickers.map((x) => Math.round(x)))
+  expect(rowStar.x).toBeCloseTo(pickers.at(-1)!, 0)
+})
+
+test('puts hints and section toggles on the checkbox and text columns', async ({ page }) => {
+  await addTask(page, 'Finished')
+  await page.getByRole('checkbox', { name: /“Finished”/ }).click()
+  await addTask(page, 'Open')
+  const tick = (await page.locator('.task-row .tick-box').first().boundingBox())!
+  const text = (await page.getByText('Open', { exact: true }).boundingBox())!
+  const hint = page.locator('.list-hint').first()
+  const hintIcon = centerOf((await hint.locator('.iconify').boundingBox())!)
+  const hintText = (await hint.getByText('Tasks can repeat.', { exact: false }).boundingBox())!
+  const toggle = page.getByRole('button', { name: 'Completed (1)' })
+  const chevron = centerOf((await toggle.locator('.iconify').boundingBox())!)
+  const label = (await toggle.getByText('Completed (1)').boundingBox())!
+  expect(hintIcon.x).toBeCloseTo(centerOf(tick).x, 0)
+  expect(hintText.x).toBeCloseTo(text.x, 0)
+  expect(chevron.x).toBeCloseTo(centerOf(tick).x, 0)
+  expect(label.x).toBeCloseTo(text.x, 0)
+})
+
+test('lines up the subtask icon with the first subtask in the details', async ({ page }) => {
+  await addTask(page, 'Parent')
+  await page.getByRole('button', { name: 'Open details for “Parent”' }).click()
+  const panel = details(page)
+  const field = panel.getByRole('textbox', { name: 'Add a subtask' })
+  await field.fill('First')
+  await field.press('Enter')
+  const list = panel.getByRole('list', { name: 'Subtasks' })
+  await expect(list.getByRole('checkbox')).toHaveCount(1)
+  const offsets = await list.evaluate((ul) => {
+    const middle = (el: Element) => {
+      const box = el.getBoundingClientRect()
+      return box.top + box.height / 2
+    }
+    const input = ul.parentElement!.querySelector('input')!
+    const fieldText = input.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(input).paddingInlineStart)
+    return {
+      icon: middle(ul.parentElement!.previousElementSibling!) - middle(ul.querySelector('[role="checkbox"]')!),
+      text: fieldText - ul.querySelector('li button:not([role="checkbox"])')!.getBoundingClientRect().left,
+    }
+  })
+  expect(offsets.icon).toBeCloseTo(0, 0)
+  expect(offsets.text).toBeCloseTo(0, 0)
+})
+
 test('keeps the history buttons in the list header', async ({ page }) => {
   await addTask(page, 'Something')
   const heading = (await page.getByRole('heading', { name: 'Tasks', level: 1 }).boundingBox())!

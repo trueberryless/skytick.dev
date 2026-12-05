@@ -391,6 +391,7 @@
     "creditsBody": "Estas personas leyeron las traducciones cadena por cadena y pusieron su nombre en ellas. ¡Gracias! 💛",
     "creditsEmpty": "Nadie ha revisado todavía una traducción. La tuya podría ser la primera.",
     "fluentSpeaker": "Hablante fluido",
+    "onBluesky": "{name} en Bluesky",
     "helpTitle": "¿Hablas alguno de estos idiomas?",
     "helpBody": "Puedes ayudar sin escribir código. Repasa una traducción cadena por cadena junto al original en inglés, corrige lo que suene mal y apruébala. Te mencionaremos aquí por tu nombre.",
     "reviewAction": "Revisar una traducción",

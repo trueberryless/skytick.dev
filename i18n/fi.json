@@ -391,6 +391,7 @@
     "creditsBody": "Nämä ihmiset ovat lukeneet käännökset merkkijono kerrallaan ja laittaneet nimensä niiden alle. Kiitos! 💛",
     "creditsEmpty": "Kukaan ei ole vielä tarkistanut käännöstä. Sinun voisi olla ensimmäinen.",
     "fluentSpeaker": "Sujuva puhuja",
+    "onBluesky": "{name} Blueskyssa",
     "helpTitle": "Puhutko jotakin näistä kielistä?",
     "helpBody": "Voit auttaa kirjoittamatta koodia. Käy käännös läpi merkkijono kerrallaan englanninkielisen alkuperäisen vierestä, korjaa se, mikä kuulostaa väärältä, ja hyväksy se. Mainitsemme sinut täällä nimeltä.",
     "reviewAction": "Tarkista käännös",

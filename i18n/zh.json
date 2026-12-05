@@ -391,6 +391,7 @@
     "creditsBody": "这些人逐条阅读了翻译，并署上了自己的名字。谢谢你们！💛",
     "creditsEmpty": "还没有人审核过翻译。你可以成为第一个。",
     "fluentSpeaker": "流利使用者",
+    "onBluesky": "{name} 的 Bluesky",
     "helpTitle": "会说其中某种语言吗？",
     "helpBody": "无需写任何代码也能帮上忙。对照英文原文逐条查看翻译，改掉不自然的地方，然后批准它。我们会在这里署上你的名字。",
     "reviewAction": "审核翻译",

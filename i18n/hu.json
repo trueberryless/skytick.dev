@@ -391,6 +391,7 @@
     "creditsBody": "Ezek az emberek szövegrészenként átolvasták a fordításokat, és a nevüket adták hozzá. Köszönjük! 💛",
     "creditsEmpty": "Még senki sem ellenőrzött fordítást. Lehetsz te az első.",
     "fluentSpeaker": "Folyékonyan beszélő",
+    "onBluesky": "{name} a Blueskyon",
     "helpTitle": "Beszélsz valamelyik nyelven?",
     "helpBody": "Segíthetsz kódolás nélkül. Menj végig egy fordításon szövegrészenként az angol eredeti mellett, javítsd, ami rosszul hangzik, és hagyd jóvá. Itt név szerint megemlítünk.",
     "reviewAction": "Fordítás ellenőrzése",

@@ -391,6 +391,7 @@
     "creditsBody": "Bu kişiler çevirileri satır satır okudu ve adlarını verdi. Teşekkürler! 💛",
     "creditsEmpty": "Henüz kimse bir çeviriyi kontrol etmedi. İlki siz olabilirsiniz.",
     "fluentSpeaker": "Akıcı konuşan",
+    "onBluesky": "Bluesky’da {name}",
     "helpTitle": "Bu dillerden birini konuşuyor musunuz?",
     "helpBody": "Kod yazmadan yardım edebilirsiniz. Bir çeviriyi İngilizce orijinalinin yanında satır satır okuyun, kulağa yanlış gelenleri düzeltin ve onaylayın. Sizi burada adınızla anacağız.",
     "reviewAction": "Bir çeviriyi incele",

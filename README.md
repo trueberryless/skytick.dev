@@ -1,6 +1,7 @@
 # Skytick
 
 [![Nuxt UI](https://img.shields.io/badge/Made%20with-Nuxt%20UI-00DC82?logo=nuxt&labelColor=020420)](https://ui.nuxt.com)
+[![Netlify Status](https://api.netlify.com/api/v1/badges/134d6369-4f7c-4598-b256-f701619c6dab/deploy-status)](https://app.netlify.com/projects/skytick/deploys)
 
 Skytick is a calm, private-by-default todo list built on [ATproto](https://atproto.com). Your lists live in your own ATproto account instead of a traditional app database, so you own your data and can delete it in one click. Lists are private unless you share them with people or publish them. It works offline as an installable PWA and syncs when you reconnect. Try it at [skytick.dev](https://skytick.dev).
 

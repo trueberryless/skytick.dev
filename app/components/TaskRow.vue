@@ -121,7 +121,7 @@ function openFromRow(event: MouseEvent) {
       :aria-label="$t(value.starred ? 'todo.unstarFor' : 'todo.starFor', { text: value.text })"
       @click="toggleStar(row.rkey)"
     >
-      <UIcon name="i-lucide-star" class="size-4" :class="{ 'fill-current': value.starred }" aria-hidden="true" />
+      <UIcon :name="STAR_ICONS[value.starred ? 'on' : 'off']" class="size-4" aria-hidden="true" />
     </button>
   </div>
 </template>

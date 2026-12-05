@@ -85,7 +85,7 @@ defineExpose({ focus })
           :title="$t('todo.star')"
           @click="starred = !starred"
         >
-          <UIcon name="i-lucide-star" class="size-4" :class="{ 'fill-current': starred }" aria-hidden="true" />
+          <UIcon :name="STAR_ICONS[starred ? 'on' : 'off']" class="size-4" aria-hidden="true" />
         </button>
       </div>
     </div>

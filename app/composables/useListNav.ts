@@ -8,6 +8,8 @@ export const VISIBILITY_ICONS = {
   shared: 'i-lucide-users',
 } as const
 
+export const STAR_ICONS = { off: 'i-lucide-star', on: 'i-skytick-star-filled' } as const
+
 export interface ListNavItem {
   count: number
   icon: string
@@ -32,7 +34,7 @@ export function useListNav() {
 
   const starred = computed<ListNavItem>(() => ({
     count: starredCount.value,
-    icon: 'i-lucide-star',
+    icon: STAR_ICONS[activeListId.value === STARRED_VIEW ? 'on' : 'off'],
     id: STARRED_VIEW,
     name: t('lists.starred'),
   }))

@@ -247,6 +247,14 @@ describe('useListNav', () => {
     expect(nav.items.value).toEqual([{ id: todos.activeListId.value, name: 'Tasks', count: 2, icon: 'i-lucide-lock' }])
   })
 
+  it('fills the starred icon while the starred view is open', async () => {
+    const todos = await inSetup(() => useTodos())
+    await todos.load()
+    const nav = await inSetup(() => useListNav())
+    nav.setActiveList('starred')
+    expect(nav.starred.value.icon).toBe('i-skytick-star-filled')
+  })
+
   it('pairs the private lock with an open lock for public lists', () => {
     expect(VISIBILITY_ICONS).toMatchObject({ private: 'i-lucide-lock', public: 'i-lucide-lock-open' })
   })

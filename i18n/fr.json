@@ -19,9 +19,9 @@
     "mainNav": "Navigation principale"
   },
   "shortcuts": {
-    "title": "Raccourcis clavier",
+    "title": "Raccourcis au clavier",
     "description": "Naviguez dans Skytick sans souris. Appuyez sur ? n'importe où pour ouvrir cette liste, ou sur Ctrl + / (⌘ + / sur Mac).",
-    "open": "Afficher les raccourcis clavier",
+    "open": "Afficher les raccourcis au clavier",
     "then": "puis",
     "or": "ou",
     "space": "Espace",
@@ -114,13 +114,13 @@
     "copyright": "© {year} Skytick",
     "terms": "Conditions",
     "privacy": "Confidentialité",
-    "builtOn": "Fonctionne avec ATproto",
+    "builtOn": "Repose sur ATproto",
     "hostedOn": "Déployé avec Netlify",
     "legal": "Mentions légales",
     "translations": "Traductions et IA"
   },
   "install": {
-    "section": "Application",
+    "section": "Appli",
     "title": "Installer Skytick",
     "body": "Ajoutez Skytick à votre écran d'accueil.",
     "button": "Installer",
@@ -214,7 +214,7 @@
   },
   "hints": {
     "repeat": "Les tâches peuvent se répéter. Utilisez le bouton de répétition à côté du champ.",
-    "shortcuts": "Appuyez sur ? pour voir les raccourcis clavier.",
+    "shortcuts": "Appuyez sur ? pour voir les raccourcis au clavier.",
     "dismiss": "Compris"
   },
   "signInPrompt": {
@@ -244,7 +244,7 @@
     "guestBody": "Vous utilisez Skytick sans compte. Connectez-vous pour synchroniser entre vos appareils.",
     "keyboard": "Clavier",
     "data": "Vos données",
-    "export": "Exporter en JSON",
+    "export": "Exporter en format JSON",
     "deleteTitle": "Tout supprimer",
     "deleteAllBody": "Supprime toutes vos listes, tâches et tâches récurrentes de cet appareil et de votre compte.",
     "deleteLocalBody": "Supprime toutes vos listes, tâches et tâches récurrentes de cet appareil.",
@@ -294,7 +294,7 @@
     "title": "Politique de confidentialité",
     "updated": "Dernière mise à jour : décembre 2026",
     "s1Title": "Où vivent vos données",
-    "s1Body": "Skytick stocke vos listes dans votre propre compte ATproto : les listes privées dans un espace privé, les listes partagées dans un espace que seules les personnes invitées peuvent lire, et les listes publiques sous forme d'enregistrements publics. Nous n'exploitons aucune base de données de vos tâches et nous ne vendons ni ne partageons vos données, puisque nous ne les détenons jamais. Vous pouvez explorer vos enregistrements publics sur {link}.",
+    "s1Body": "Skytick stocke vos listes dans votre propre compte ATproto : les listes privées dans un espace privé, les listes partagées dans un espace que seules les personnes invitées peuvent lire et les listes publiques sous forme d'enregistrements publics. Nous n'exploitons aucune base de données de vos tâches et nous ne vendons ni ne partageons vos données, puisque nous ne les détenons jamais. Vous pouvez explorer vos enregistrements publics sur {link}.",
     "s2Title": "Authentification",
     "s2Body": "La connexion utilise ATproto OAuth. Les jetons sont gérés entièrement dans votre navigateur et stockés localement. Skytick ne voit jamais votre mot de passe, car vous vous authentifiez directement auprès de votre Personal Data Server.",
     "s3Title": "Ce que nous lisons",
@@ -311,7 +311,7 @@
   },
   "translations": {
     "title": "Traductions et IA",
-    "intro": "Skytick est un projet open source créé par un seul développeur, avec beaucoup d'aide de l'IA. Voici où l'IA a été utilisée, ce que cela signifie pour vous, et comment vous pouvez aider Skytick à sonner naturel dans chaque langue.",
+    "intro": "Skytick est un projet open source créé par un seul développeur, avec beaucoup d'aide de l'IA. Voici où l'IA a été utilisée, ce que cela signifie pour vous et comment vous pouvez aider Skytick à s'exprimer naturellement dans chaque langue.",
     "codeTitle": "Comment Skytick est construit",
     "codeBody": "Une grande partie du code de Skytick a été écrite avec l'aide de l'IA. Une personne relit, teste et publie chaque modification, et tout le code est disponible sur {link}.",
     "draftTitle": "Comment les traductions ont été faites",
@@ -331,7 +331,7 @@
     "creditsEmpty": "Personne n'a encore vérifié de traduction. La vôtre pourrait être la première.",
     "fluentSpeaker": "Locuteur courant",
     "helpTitle": "Vous parlez l'une de ces langues ?",
-    "helpBody": "Vous pouvez aider sans écrire de code. Parcourez une traduction phrase par phrase à côté de l'original anglais, corrigez ce qui sonne faux et approuvez-la. Nous vous citerons ici par votre nom.",
+    "helpBody": "Vous pouvez aider sans écrire de code. Parcourez une traduction phrase par phrase à côté de l'original anglais, corrigez ce qui ne sonne pas bien et approuvez-la. Nous vous citerons ici par votre nom.",
     "reviewAction": "Relire une traduction",
     "dashboardAction": "Voir les textes manquants et obsolètes",
     "guideAction": "Guide de contribution",
@@ -342,7 +342,7 @@
     "settingsLink": "À propos des traductions et comment aider",
     "review": {
       "title": "Relire une traduction",
-      "intro": "Lisez chaque texte à côté de l'original anglais et corrigez tout ce qui sonne faux. Confirmez chaque section une fois lue ; après la dernière, vous pourrez approuver la traduction. Votre nom sera affiché comme celui de la personne qui l'a vérifiée : n'approuvez donc que ce dont vous répondriez.",
+      "intro": "Lisez chaque texte à côté de l'original anglais et corrigez tout ce qui n'est pas bien exprimé. Confirmez chaque section une fois lue ; après la dernière, vous pourrez approuver la traduction. Votre nom sera affiché comme celui de la personne qui l'a vérifiée : n'approuvez donc que ce dont vous êtes fier.",
       "account": "L'envoi de votre relecture ouvre un ticket GitHub prérempli ; il vous faut donc un compte GitHub.",
       "chooseLanguage": "Choisir une langue",
       "content": "Contenu",
@@ -387,7 +387,7 @@
         "receivedBody": "Vous pouvez fermer cette page. Un mainteneur va l'examiner, puis un bot la transformera en pull request.",
         "approvedTitle": "Le ticket n° {number} a été approuvé",
         "approvedBody": "Un bot ajoute votre relecture à une pull request. Elle sera en ligne une fois celle-ci fusionnée.",
-        "doneTitle": "Votre relecture est fusionnée 🎉",
+        "doneTitle": "Votre relecture a été incorporée 🎉",
         "doneBody": "Merci ! Elle sera en ligne sur skytick.dev avec la prochaine mise à jour.",
         "closedTitle": "Le ticket n° {number} a été fermé",
         "closedBody": "Il a été fermé sans être fusionné. Vous trouverez la raison sur GitHub.",
@@ -412,12 +412,12 @@
     "notes": "Notes",
     "link": "Lien",
     "linkInvalid": "Saisissez une adresse web valide.",
-    "reminder": "Me le rappeler",
+    "reminder": "Me rappeler",
     "reminderDay": "Date du rappel",
     "reminderHour": "Heure du rappel",
     "reminderHint": "Les rappels sont envoyés à l'heure pile. Votre appareil doit autoriser les notifications.",
     "list": "Liste",
-    "reminderBlocked": "Les notifications sont bloquées ou non prises en charge ici, ce rappel ne peut donc pas être envoyé.",
+    "reminderBlocked": "Les notifications sont bloquées ou non prises en charge ici; ce rappel ne peut donc pas être envoyé.",
     "openFor": "Ouvrir les détails de « {text} »",
     "notesPlaceholder": "Ajouter des notes",
     "deleted": "Tâche supprimée",
@@ -473,7 +473,7 @@
     "title": "Date",
     "today": "Aujourd'hui",
     "tomorrow": "Demain",
-    "nextWeek": "Semaine prochaine",
+    "nextWeek": "La semaine prochaine",
     "clear": "Retirer la date",
     "add": "Ajouter une date"
   },
@@ -492,7 +492,7 @@
     "back": "Aller à mes listes"
   },
   "publicList": {
-    "by": "Une liste de {name}",
+    "by": "Une liste appartenant à {name}",
     "empty": "Il ne reste rien sur cette liste.",
     "done": "Terminées : {count}",
     "cta": "Créez vos propres listes sur Skytick. Gratuit, privé par défaut et à vous pour toujours.",

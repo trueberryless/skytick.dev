@@ -21,9 +21,10 @@ describe('normalizeTodo', () => {
 
 describe('normalizeList', () => {
   it('keeps known fields', () => {
-    expect(normalizeList({ name: 'Home', order: 2, createdAt: 'x' })).toMatchObject({
+    expect(normalizeList({ name: 'Home', order: 2, icon: 'home', createdAt: 'x' })).toMatchObject({
       name: 'Home',
       order: 2,
+      icon: 'home',
       createdAt: 'x',
     })
   })

@@ -9,6 +9,7 @@ const props = defineProps<{
   checked: boolean
   draggable?: boolean
   lifted?: boolean
+  listIcon?: string
   listName?: string
   row: TodoRow
   subtask?: boolean
@@ -88,7 +89,7 @@ function openFromRow(event: MouseEvent) {
       <p v-if="value.notes" class="text-muted mt-0.5 line-clamp-2 text-sm wrap-break-word">{{ value.notes }}</p>
       <div v-if="hasMeta" class="task-meta">
         <span v-if="listName" class="task-chip">
-          <UIcon name="i-lucide-list" class="size-3.5" aria-hidden="true" />
+          <UIcon :name="listIcon ?? 'i-lucide-list'" class="size-3.5" aria-hidden="true" />
           {{ listName }}
         </span>
         <span v-if="due" class="task-chip" :data-due="due.kind">

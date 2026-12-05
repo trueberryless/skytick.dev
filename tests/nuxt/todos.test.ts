@@ -95,6 +95,12 @@ describe('useTodos', () => {
     await s.renameList(second, 'Office')
     expect(s.lists.value.find((l) => l.rkey === second)!.value.name).toBe('Office')
 
+    await s.setListIcon(second, 'work')
+    expect(s.lists.value.find((l) => l.rkey === second)!.value.icon).toBe('work')
+    expect((await getDb().lists.get(second))!.value.icon).toBe('work')
+    await s.setListIcon(second, undefined)
+    expect(s.lists.value.find((l) => l.rkey === second)!.value).not.toHaveProperty('icon')
+
     await s.removeList(second)
     expect(s.activeLists.value).toHaveLength(1)
     await s.removeList(first)

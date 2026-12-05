@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import { dayKey } from '~/utils/day'
 import { compareTasks, dueKind, formatDue } from '~/utils/due'
+import { resolveListIcon } from '~/utils/listIcons'
 import type { ListValue, TodoValue } from '~/utils/records'
 import { normalizeList, normalizeTodo } from '~/utils/records'
 
@@ -78,7 +79,12 @@ function dueLabel(value: TodoValue): string {
               {{ $t('share.public') }}
             </span>
           </div>
-          <h1 class="text-3xl font-semibold tracking-tight wrap-break-word">{{ list.name }}</h1>
+          <div class="flex items-center gap-3">
+            <span class="grid size-5 shrink-0 place-items-center text-(--accent)" aria-hidden="true">
+              <UIcon :name="resolveListIcon(list.icon) ?? VISIBILITY_ICONS.public" class="size-5" />
+            </span>
+            <h1 class="min-w-0 text-3xl font-semibold tracking-tight wrap-break-word">{{ list.name }}</h1>
+          </div>
         </header>
 
         <ul v-if="open.length" class="space-y-0.5" role="list">

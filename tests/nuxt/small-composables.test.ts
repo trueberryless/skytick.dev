@@ -255,6 +255,14 @@ describe('useListNav', () => {
     expect(nav.starred.value.icon).toBe('i-skytick-star-filled')
   })
 
+  it('shows a chosen list icon instead of the visibility icon', async () => {
+    const todos = await inSetup(() => useTodos())
+    await todos.load()
+    await todos.setListIcon(todos.activeListId.value, 'pets')
+    const nav = await inSetup(() => useListNav())
+    expect(nav.items.value[0]!.icon).toBe('i-lucide-paw-print')
+  })
+
   it('pairs the private lock with an open lock for public lists', () => {
     expect(VISIBILITY_ICONS).toMatchObject({ private: 'i-lucide-lock', public: 'i-lucide-lock-open' })
   })

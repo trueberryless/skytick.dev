@@ -39,6 +39,7 @@ const isStarred = computed(() => props.listId === STARRED_VIEW)
 const mode = computed(() => (isStarred.value ? 'date' : sortOf(props.listId)))
 const canDrag = computed(() => mode.value === 'manual' && !isStarred.value)
 const listNames = computed(() => new Map(activeLists.value.map((l) => [l.rkey, l.value.name])))
+const listIcons = computed(() => new Map(activeLists.value.map((l) => [l.rkey, iconOfList(l)])))
 const known = computed(() => new Set(todos.value.map((x) => x.rkey)))
 
 function shownDone(row: TodoRow): boolean {
@@ -365,6 +366,7 @@ defineExpose({ toggle })
               :draggable="canDrag && !shownDone(row)"
               :lifted="drag?.rkey === row.rkey"
               :list-name="isStarred ? listNames.get(row.value.list) : undefined"
+              :list-icon="isStarred ? listIcons.get(row.value.list) : undefined"
               @drag="startDrag($event, row.rkey)"
               @nudge="nudge(row.rkey, $event)"
               @toggle="toggle(row.rkey)"
@@ -434,6 +436,7 @@ defineExpose({ toggle })
                     :row="row"
                     checked
                     :list-name="isStarred ? listNames.get(row.value.list) : undefined"
+                    :list-icon="isStarred ? listIcons.get(row.value.list) : undefined"
                     @toggle="toggle(row.rkey)"
                     @open="openDetails(row.rkey)"
                   />

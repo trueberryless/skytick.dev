@@ -6,6 +6,7 @@ import type { Change, Snapshot } from '~/utils/history'
 import { snapshotKey } from '~/utils/history'
 import type { Home, Visibility } from '~/utils/home'
 import { isOwnHome, sharedHome, sharedRefOf, targetFor, visibilityOf } from '~/utils/home'
+import type { ListIcon } from '~/utils/listIcons'
 import { planReorder, repairOrders } from '~/utils/order'
 import type { CollectionName, ListValue, RecurrenceValue, TodoValue } from '~/utils/records'
 import { stamp } from '~/utils/records'
@@ -361,6 +362,15 @@ export function useTodos() {
     await save('list', rkey, value)
   }
 
+  async function doSetListIcon(rkey: string, icon: ListIcon | undefined) {
+    const row = listById(rkey)
+    if (!row || row.value.icon === icon) return
+    const value: ListValue = { ...row.value, icon, updatedAt: stamp() }
+    if (!icon) delete value.icon
+    setList(rkey, value)
+    await save('list', rkey, value)
+  }
+
   async function doRemoveList(rkey: string) {
     if (activeLists.value.length <= 1) return
     const row = listById(rkey)
@@ -557,6 +567,7 @@ export function useTodos() {
     clearDone: (listId: string) => track(() => doClearDone(listId)),
     addList: (name: string) => track(() => doAddList(name)),
     renameList: (rkey: string, name: string) => track(() => doRenameList(rkey, name)),
+    setListIcon: (rkey: string, icon: ListIcon | undefined) => track(() => doSetListIcon(rkey, icon)),
     removeList: (rkey: string) => track(() => doRemoveList(rkey)),
     addRule: (text: string, listId: string, input: RuleInput) => track(() => doAddRule(text, listId, input)),
     updateRule: (rkey: string, patch: Partial<Omit<RecurrenceValue, 'createdAt'>>) =>

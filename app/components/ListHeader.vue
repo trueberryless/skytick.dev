@@ -103,7 +103,17 @@ defineExpose({ startRename })
 
 <template>
   <div class="flex min-h-10 items-center gap-2">
-    <div class="flex min-w-0 flex-1 items-center gap-2">
+    <div class="flex min-w-0 flex-1 items-center gap-2 ps-7">
+      <span v-if="isStarred" class="list-icon" aria-hidden="true">
+        <UIcon :name="STAR_ICONS.on" class="size-5" />
+      </span>
+      <ListIconPicker
+        v-else-if="list"
+        :list-id="listId"
+        :name="name"
+        :value="list.value.icon"
+        :fallback="VISIBILITY_ICONS[visibility]"
+      />
       <input
         v-if="renaming"
         ref="input"

@@ -1,6 +1,8 @@
 import { useI18n } from 'vue-i18n'
+import type { ListRow } from '~/composables/useTodos'
 import { STARRED_VIEW } from '~/composables/useTodos'
 import { visibilityOf } from '~/utils/home'
+import { resolveListIcon } from '~/utils/listIcons'
 
 export const VISIBILITY_ICONS = {
   private: 'i-lucide-lock',
@@ -9,6 +11,10 @@ export const VISIBILITY_ICONS = {
 } as const
 
 export const STAR_ICONS = { off: 'i-lucide-star', on: 'i-skytick-star-filled' } as const
+
+export function iconOfList(list: ListRow): string {
+  return resolveListIcon(list.value.icon) ?? VISIBILITY_ICONS[visibilityOf(list.home)]
+}
 
 export interface ListNavItem {
   count: number
@@ -42,7 +48,7 @@ export function useListNav() {
   const items = computed<ListNavItem[]>(() =>
     activeLists.value.map((list) => ({
       count: openCounts.value.get(list.rkey) ?? 0,
-      icon: VISIBILITY_ICONS[visibilityOf(list.home)],
+      icon: iconOfList(list),
       id: list.rkey,
       name: list.value.name,
     })),

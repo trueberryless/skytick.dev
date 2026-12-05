@@ -5,6 +5,7 @@ export const lexicons = defineLexicons('dev.skytick', {
     description: 'A list of tasks.',
     name: field.text({ max: 100 }),
     color: field.text({ max: 9 }).optional().describe('Hex color of the list, e.g. #3b82f6.'),
+    icon: field.text({ max: 32 }).optional().describe('Icon of the list, e.g. home or work.'),
     order: field.number().optional().describe('Position among the lists, lowest first.'),
     archivedAt: field.datetime().optional().describe('When the list was archived; absent while it is active.'),
     deletedAt: field

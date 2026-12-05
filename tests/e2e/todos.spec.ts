@@ -335,6 +335,31 @@ test('lines up the subtask icon with the first subtask in the details', async ({
   expect(offsets.text).toBeCloseTo(0, 0)
 })
 
+test('gives a list its own icon on the checkbox column', async ({ page }) => {
+  await addTask(page, 'Homework')
+  const trigger = page.getByRole('button', { name: 'Change icon of Tasks' })
+  await trigger.click()
+  const school = page.getByRole('button', { name: 'School' })
+  await expect(page.getByRole('button', { name: 'Default icon' })).toHaveAttribute('aria-pressed', 'true')
+  await school.click()
+  await expect(school).toBeHidden()
+  await expect(trigger.locator('.iconify')).toHaveClass(/graduation-cap/)
+  const sidebar = page.getByRole('navigation', { name: 'Lists' }).getByRole('button', { name: /Tasks/ })
+  await expect(sidebar.locator('.iconify')).toHaveClass(/graduation-cap/)
+  const icon = centerOf((await trigger.locator('.iconify').boundingBox())!)
+  const tick = await centerOfLocator(page, '.task-row .tick-box')
+  const heading = (await page.getByRole('heading', { name: 'Tasks', level: 1 }).boundingBox())!
+  const text = (await page.getByText('Homework', { exact: true }).boundingBox())!
+  expect(icon.x).toBeCloseTo(tick.x, 0)
+  expect(heading.x).toBeCloseTo(text.x, 0)
+
+  await page.reload()
+  await trigger.click()
+  await expect(page.getByRole('button', { name: 'School' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Default icon' }).click()
+  await expect(trigger.locator('.iconify')).toHaveClass(/lucide:lock(?!-)/)
+})
+
 test('keeps the history buttons in the list header', async ({ page }) => {
   await addTask(page, 'Something')
   const heading = (await page.getByRole('heading', { name: 'Tasks', level: 1 }).boundingBox())!

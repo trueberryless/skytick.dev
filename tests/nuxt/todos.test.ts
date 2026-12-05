@@ -1,3 +1,4 @@
+import Dexie from 'dexie'
 import { describe, expect, it, vi } from 'vitest'
 import { inSetup } from '../support/nuxt'
 import '../support/reset'
@@ -279,6 +280,58 @@ describe('stars, subtasks and the starred view', () => {
       expect([doneOf(parent), doneOf(child)]).toEqual([false, true])
     } finally {
       vi.useRealTimers()
+    }
+  })
+
+  it('reopens only subtasks that were completed together with their parent', async () => {
+    const s = await store()
+    const list = s.activeListId.value
+    const task = (rkey: string, parent?: string) => ({
+      rkey,
+      value: { list, text: rkey, done: true, ...(parent ? { parent } : {}), createdAt: new Date(0).toISOString() },
+      synced: true,
+    })
+    await getDb().todos.bulkPut([task('old-parent'), task('old-child', 'old-parent')])
+    await s.refresh()
+    await s.toggleTodo('old-parent')
+    const doneOf = (rkey: string) => s.todos.value.find((t) => t.rkey === rkey)!.value.done
+    expect([doneOf('old-parent'), doneOf('old-child')]).toEqual([false, true])
+  })
+
+  it('does not keep a new subtask when its finished parent cannot be reopened', async () => {
+    const s = await store()
+    const parent = (await s.addTodo('Finished'))!
+    await s.toggleTodo(parent)
+    const table = getDb().todos
+    const put = table.put.bind(table)
+    const spy = vi
+      .spyOn(table, 'put')
+      .mockImplementation((row) => (row.rkey === parent ? Dexie.Promise.reject(new Error('disk full')) : put(row)))
+    try {
+      await expect(s.addTodo('Late step', { parent })).rejects.toThrow('disk full')
+    } finally {
+      spy.mockRestore()
+    }
+    expect(s.todos.value.map((t) => t.value.text)).toEqual(['Finished'])
+    expect(await table.count()).toBe(1)
+  })
+
+  it('waits with a refresh until running changes are saved', async () => {
+    const s = await store()
+    const log = await inSetup(() => useHistoryLog())
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    const running = log.enqueue(() => gate)
+    const read = vi.spyOn(getDb().todos, 'toArray')
+    try {
+      const refreshing = s.refresh()
+      expect(read).not.toHaveBeenCalled()
+      release()
+      await running
+      await refreshing
+      expect(read).toHaveBeenCalled()
+    } finally {
+      read.mockRestore()
     }
   })
 

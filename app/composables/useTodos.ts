@@ -223,9 +223,14 @@ export function useTodos() {
       ...(options.starred || activeListId.value === STARRED_VIEW ? { starred: true } : {}),
       createdAt: stamp(),
     }
-    await reopenParentOf(value, value.createdAt)
     setTodo(rkey, value)
     await save('todo', rkey, value)
+    try {
+      await reopenParentOf(value, value.createdAt)
+    } catch (error) {
+      await doRemoveTodo(rkey)
+      throw error
+    }
     await bumpCreated()
     return rkey
   }
@@ -237,7 +242,7 @@ export function useTodos() {
     const done = !row.value.done
     const together = todos.value
       .filter((x) => x.value.parent === rkey && x.value.list === row.value.list)
-      .filter((x) => (done ? !x.value.done : x.value.done && x.value.doneAt === row.value.doneAt))
+      .filter((x) => (done ? !x.value.done : x.value.done && !!x.value.doneAt && x.value.doneAt === row.value.doneAt))
       .map((x) => x.rkey)
     await setDone(rkey, done, now)
     for (const child of together) await setDone(child, done, now)

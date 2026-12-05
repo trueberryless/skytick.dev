@@ -294,7 +294,7 @@
     "title": "Politique de confidentialité",
     "updated": "Dernière mise à jour : décembre 2026",
     "s1Title": "Où vivent vos données",
-    "s1Body": "Skytick stocke vos listes dans votre propre compte ATproto : les listes privées dans un espace privé, les listes partagées dans un espace que seules les personnes invitées peuvent lire, et les listes publiques sous forme d'enregistrements publics. Nous n'exploitons aucune base de données de vos tâches et nous ne vendons ni ne partageons vos données, puisque nous ne les détenons jamais. Vous pouvez explorer vos enregistrements publics sur {link}.",
+    "s1Body": "Skytick stocke vos listes dans votre propre compte ATproto : les listes privées dans un espace privé, les listes partagées dans un espace que seules les personnes invitées peuvent lire et les listes publiques sous forme d'enregistrements publics. Nous n'exploitons aucune base de données de vos tâches et nous ne vendons ni ne partageons vos données, puisque nous ne les détenons jamais. Vous pouvez explorer vos enregistrements publics sur {link}.",
     "s2Title": "Authentification",
     "s2Body": "La connexion utilise ATproto OAuth. Les jetons sont gérés entièrement dans votre navigateur et stockés localement. Skytick ne voit jamais votre mot de passe, car vous vous authentifiez directement auprès de votre Personal Data Server.",
     "s3Title": "Ce que nous lisons",

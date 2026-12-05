@@ -257,6 +257,16 @@ describe('useListNav', () => {
     expect(nav.starred.value.count).toBe(2)
   })
 
+  it('counts a starred task below a starred subtask on its own', async () => {
+    const todos = await inSetup(() => useTodos())
+    await todos.load()
+    const parent = (await todos.addTodo('Parent', { starred: true }))!
+    const child = (await todos.addTodo('Child', { parent, starred: true }))!
+    await todos.addTodo('Grandchild', { parent: child, starred: true })
+    const nav = await inSetup(() => useListNav())
+    expect(nav.starred.value.count).toBe(2)
+  })
+
   it('fills the starred icon while the starred view is open', async () => {
     const todos = await inSetup(() => useTodos())
     await todos.load()

@@ -37,10 +37,8 @@ export function useListNav() {
   })
 
   const starredCount = computed(() => {
-    const starred = new Set(todos.value.filter((x) => x.value.starred).map((x) => x.rkey))
-    return todos.value.filter(
-      (x) => starred.has(x.rkey) && !x.value.done && !(x.value.parent && starred.has(x.value.parent)),
-    ).length
+    const roots = starredRoots(todos.value)
+    return todos.value.filter((x) => x.value.starred && !x.value.done && !isNestedInStarred(x.value, roots)).length
   })
 
   const starred = computed<ListNavItem>(() => ({

@@ -44,6 +44,7 @@ const known = computed(() => new Set(todos.value.map((x) => x.rkey)))
 const starredKeys = computed(
   () => new Set(todos.value.filter((x) => x.value.starred && listNames.value.has(x.value.list)).map((x) => x.rkey)),
 )
+const starredRootKeys = computed(() => starredRoots(todos.value, (list) => listNames.value.has(list)))
 
 function shownDone(row: TodoRow): boolean {
   return lingering.value.has(row.rkey) || row.value.done
@@ -52,14 +53,12 @@ function shownDone(row: TodoRow): boolean {
 function isTopLevel(row: TodoRow): boolean {
   const parent = row.value.parent
   if (!parent || !known.value.has(parent)) return true
-  return isStarred.value && !starredKeys.value.has(parent)
+  return isStarred.value && !starredRootKeys.value.has(parent)
 }
 
 const scope = computed(() =>
   isStarred.value
-    ? todos.value.filter(
-        (x) => starredKeys.value.has(x.rkey) || (x.value.parent && starredKeys.value.has(x.value.parent)),
-      )
+    ? todos.value.filter((x) => starredKeys.value.has(x.rkey) || isNestedInStarred(x.value, starredRootKeys.value))
     : todos.value.filter((x) => x.value.list === props.listId),
 )
 
@@ -446,6 +445,25 @@ defineExpose({ toggle })
                     @toggle="toggle(row.rkey)"
                     @open="openDetails(row.rkey)"
                   />
+                  <TransitionGroup
+                    v-if="childrenOf.get(row.rkey)?.length"
+                    tag="ul"
+                    name="task"
+                    role="list"
+                    class="task-sublist"
+                  >
+                    <li v-for="child in childrenOf.get(row.rkey)" :key="child.rkey" class="task-item">
+                      <div class="task-item-inner">
+                        <TaskRow
+                          subtask
+                          :row="child"
+                          :checked="child.value.done"
+                          @toggle="toggle(child.rkey)"
+                          @open="openDetails(child.rkey)"
+                        />
+                      </div>
+                    </li>
+                  </TransitionGroup>
                 </div>
               </li>
             </TransitionGroup>

@@ -138,6 +138,8 @@ test('shows the subtasks of a starred task in the starred view', async ({ page }
   await page.getByRole('checkbox', { name: /“Assignment”/ }).click()
   await expect(children).toHaveCount(0)
   await page.getByRole('button', { name: 'Completed (1)' }).click()
+  await expect(children).toHaveCount(2)
+  await expect(children.nth(1)).toHaveAttribute('aria-checked', 'true')
   await page.getByRole('checkbox', { name: 'Mark “Assignment” as not done' }).click()
   await expect(children.first()).toHaveAttribute('aria-checked', 'false')
   await expect(children).toHaveCount(2)

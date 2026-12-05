@@ -2,6 +2,9 @@
 import type { ListIcon } from '~/utils/listIcons'
 import { LIST_ICON_IDS, LIST_ICONS, isListIcon } from '~/utils/listIcons'
 
+const COLUMNS = 8
+const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -COLUMNS, ArrowDown: COLUMNS }
+
 const props = defineProps<{ fallback: string; listId: string; name: string; value?: string }>()
 
 const { setListIcon } = useTodos()
@@ -9,9 +12,6 @@ const { setListIcon } = useTodos()
 const open = ref(false)
 const selected = computed(() => (isListIcon(props.value) ? props.value : undefined))
 const current = computed(() => (selected.value ? LIST_ICONS[selected.value] : props.fallback))
-
-const COLUMNS = 8
-const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -COLUMNS, ArrowDown: COLUMNS }
 
 async function choose(icon: ListIcon | undefined) {
   open.value = false

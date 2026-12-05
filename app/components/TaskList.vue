@@ -41,14 +41,13 @@ const canDrag = computed(() => mode.value === 'manual' && !isStarred.value)
 const listNames = computed(() => new Map(activeLists.value.map((l) => [l.rkey, l.value.name])))
 const listIcons = computed(() => new Map(activeLists.value.map((l) => [l.rkey, iconOfList(l)])))
 const known = computed(() => new Set(todos.value.map((x) => x.rkey)))
+const starredKeys = computed(
+  () => new Set(todos.value.filter((x) => x.value.starred && listNames.value.has(x.value.list)).map((x) => x.rkey)),
+)
 
 function shownDone(row: TodoRow): boolean {
   return lingering.value.has(row.rkey) || row.value.done
 }
-
-const starredKeys = computed(
-  () => new Set(todos.value.filter((x) => x.value.starred && listNames.value.has(x.value.list)).map((x) => x.rkey)),
-)
 
 function isTopLevel(row: TodoRow): boolean {
   const parent = row.value.parent

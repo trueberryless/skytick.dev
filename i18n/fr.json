@@ -214,7 +214,7 @@
   },
   "hints": {
     "repeat": "Les tâches peuvent se répéter. Utilisez le bouton de répétition à côté du champ.",
-    "shortcuts": "Appuyez sur ? pour voir les raccourcis clavier.",
+    "shortcuts": "Appuyez sur ? pour voir les raccourcis au clavier.",
     "dismiss": "Compris"
   },
   "signInPrompt": {
@@ -412,12 +412,12 @@
     "notes": "Notes",
     "link": "Lien",
     "linkInvalid": "Saisissez une adresse web valide.",
-    "reminder": "Me le rappeler",
+    "reminder": "Me rappeler",
     "reminderDay": "Date du rappel",
     "reminderHour": "Heure du rappel",
     "reminderHint": "Les rappels sont envoyés à l'heure pile. Votre appareil doit autoriser les notifications.",
     "list": "Liste",
-    "reminderBlocked": "Les notifications sont bloquées ou non prises en charge ici, ce rappel ne peut donc pas être envoyé.",
+    "reminderBlocked": "Les notifications sont bloquées ou non prises en charge ici; ce rappel ne peut donc pas être envoyé.",
     "openFor": "Ouvrir les détails de « {text} »",
     "notesPlaceholder": "Ajouter des notes",
     "deleted": "Tâche supprimée",
@@ -473,7 +473,7 @@
     "title": "Date",
     "today": "Aujourd'hui",
     "tomorrow": "Demain",
-    "nextWeek": "Semaine prochaine",
+    "nextWeek": "La semaine prochaine",
     "clear": "Retirer la date",
     "add": "Ajouter une date"
   },
@@ -492,7 +492,7 @@
     "back": "Aller à mes listes"
   },
   "publicList": {
-    "by": "Une liste de {name}",
+    "by": "Une liste appartenant à {name}",
     "empty": "Il ne reste rien sur cette liste.",
     "done": "Terminées : {count}",
     "cta": "Créez vos propres listes sur Skytick. Gratuit, privé par défaut et à vous pour toujours.",

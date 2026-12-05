@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import Dexie from 'dexie'
+import { describe, expect, it, vi } from 'vitest'
 import { inSetup } from '../support/nuxt'
+import { signIn } from '../support/session'
 import '../support/reset'
+import { getDb } from '~/utils/db'
 import { HISTORY_KEY } from '~/utils/history'
 
 async function setup(path = '/') {
@@ -13,6 +16,27 @@ async function setup(path = '/') {
 const texts = (todos: ReturnType<typeof useTodos>) => todos.todos.value.map((t) => t.value.text).toSorted()
 
 describe('useHistory', () => {
+  it('keeps an undo step for the part of a change that was saved before it failed', async () => {
+    signIn()
+    const { todos, history } = await setup()
+    const parent = (await todos.addTodo('Move'))!
+    const child = (await todos.addTodo('Boxes', { parent }))!
+    const table = getDb().todos
+    const put = table.put.bind(table)
+    const spy = vi
+      .spyOn(table, 'put')
+      .mockImplementation((row) => (row.rkey === child ? Dexie.Promise.reject(new Error('disk full')) : put(row)))
+    try {
+      await expect(todos.toggleTodo(parent)).rejects.toThrow('disk full')
+    } finally {
+      spy.mockRestore()
+    }
+    const doneOf = (rkey: string) => todos.todos.value.find((t) => t.rkey === rkey)!.value.done
+    expect([doneOf(parent), doneOf(child)]).toEqual([true, false])
+    await history.undo()
+    expect([doneOf(parent), doneOf(child)]).toEqual([false, false])
+  })
+
   it('undoes completing a parent and its subtasks in one step', async () => {
     const { todos, history } = await setup()
     const parent = (await todos.addTodo('Move'))!

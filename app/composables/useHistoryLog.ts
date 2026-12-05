@@ -50,17 +50,19 @@ export function useHistoryLog() {
     const origin = scope.value
     return enqueue(async () => {
       const before = snapshot()
-      const result = await job()
-      const changes = diffSnapshots(before, snapshot())
-      if (origin && changes.length) {
-        state.value = recordEntry(state.value, origin, {
-          kind: 'data',
-          at: Date.now(),
-          summary: describeChanges(changes),
-          changes,
-        })
+      try {
+        return await job()
+      } finally {
+        const changes = diffSnapshots(before, snapshot())
+        if (origin && changes.length) {
+          state.value = recordEntry(state.value, origin, {
+            kind: 'data',
+            at: Date.now(),
+            summary: describeChanges(changes),
+            changes,
+          })
+        }
       }
-      return result
     })
   }
 

@@ -1,6 +1,7 @@
 import Dexie from 'dexie'
 import { describe, expect, it, vi } from 'vitest'
 import { inSetup } from '../support/nuxt'
+import { signIn } from '../support/session'
 import '../support/reset'
 import { dayKey } from '~/utils/day'
 import type { RuleInput } from '~/composables/useTodos'
@@ -253,6 +254,7 @@ describe('stars, subtasks and the starred view', () => {
   })
 
   it('completes the open subtasks with their parent and reopens only those', async () => {
+    signIn()
     const s = await store()
     const parent = (await s.addTodo('Trip'))!
     const early = (await s.addTodo('Book train', { parent }))!
@@ -268,6 +270,7 @@ describe('stars, subtasks and the starred view', () => {
   })
 
   it('keeps a subtask done that was finished on its own in the same millisecond', async () => {
+    signIn()
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-05-01T10:00:00.000Z') })
     try {
       const s = await store()
@@ -284,6 +287,7 @@ describe('stars, subtasks and the starred view', () => {
   })
 
   it('reopens only subtasks that were completed together with their parent', async () => {
+    signIn()
     const s = await store()
     const list = s.activeListId.value
     const task = (rkey: string, parent?: string) => ({
@@ -298,7 +302,8 @@ describe('stars, subtasks and the starred view', () => {
     expect([doneOf('old-parent'), doneOf('old-child')]).toEqual([false, true])
   })
 
-  it('does not keep a new subtask when its finished parent cannot be reopened', async () => {
+  it('adds nothing and keeps the parent finished when it cannot be reopened', async () => {
+    signIn()
     const s = await store()
     const parent = (await s.addTodo('Finished'))!
     await s.toggleTodo(parent)
@@ -312,11 +317,14 @@ describe('stars, subtasks and the starred view', () => {
     } finally {
       spy.mockRestore()
     }
-    expect(s.todos.value.map((t) => t.value.text)).toEqual(['Finished'])
-    expect(await table.count()).toBe(1)
+    expect(s.todos.value.map((t) => [t.value.text, t.value.done])).toEqual([['Finished', true]])
+    expect((await table.toArray()).map((t) => [t.value.text, t.value.done])).toEqual([['Finished', true]])
+    const outbox = await getDb().outbox.toArray()
+    expect(outbox.some((op) => op.rkey !== parent && op.collection === 'todo')).toBe(false)
   })
 
   it('waits with a refresh until running changes are saved', async () => {
+    signIn()
     const s = await store()
     const log = await inSetup(() => useHistoryLog())
     let release!: () => void
@@ -336,6 +344,7 @@ describe('stars, subtasks and the starred view', () => {
   })
 
   it('leaves tasks in other lists alone when completing or reopening', async () => {
+    signIn()
     const s = await store()
     const parent = (await s.addTodo('Here'))!
     const other = (await s.addList('Other'))!
@@ -349,6 +358,7 @@ describe('stars, subtasks and the starred view', () => {
   })
 
   it('reopens a finished parent when one of its subtasks needs work again', async () => {
+    signIn()
     const s = await store()
     const parent = (await s.addTodo('Report'))!
     const child = (await s.addTodo('Charts', { parent }))!

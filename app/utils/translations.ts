@@ -10,6 +10,7 @@ import {
 export const TRANSLATION_NOTICE_KEY = 'skytick-translation-notice-dismissed'
 
 export interface TranslationCredit {
+  did?: string
   github: string
   githubName?: string
   name?: string
@@ -26,6 +27,7 @@ export function translationCredits(): TranslationCredit[] {
       const person = people.get(check.github) ?? { github: check.github, languages: [], files: 0, since: check.date }
       if (check.name) person.name = check.name
       if (check.githubName) person.githubName = check.githubName
+      if (check.did) person.did = check.did
       if (check.date < person.since) person.since = check.date
       let language = person.languages.find((l) => l.code === code)
       if (!language) person.languages.push((language = { code, fluency: check.fluency }))

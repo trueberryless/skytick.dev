@@ -36,12 +36,13 @@ describe('translationCredits', () => {
   it('groups checks per person, merging languages', async () => {
     const { translationCredits } = await import('~/utils/translations')
     const [alice, bob] = translationCredits()
-    expect(alice).toMatchObject({ github: 'alice', name: 'Alice', files: 2, since: '2026-01-01' })
+    expect(alice).toMatchObject({ did: 'did:plc:a', github: 'alice', name: 'Alice', files: 2, since: '2026-01-01' })
     expect(alice!.languages).toEqual([
       { code: 'de', fluency: 'fluent' },
       { code: 'it', fluency: 'native' },
     ])
     expect(bob).toMatchObject({ github: 'bob', githubName: 'Bob Builder', files: 2, since: '2026-02-01' })
+    expect(bob).not.toHaveProperty('did')
     expect(bob!.languages.map((l) => l.code)).toEqual(['es', 'it'])
   })
 

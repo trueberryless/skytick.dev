@@ -391,6 +391,7 @@
     "creditsBody": "Títo ľudia prechádzali preklady reťazec po reťazci a podpísali sa pod ne. Ďakujeme! 💛",
     "creditsEmpty": "Zatiaľ nikto žiadny preklad neskontroloval. Mohli by ste byť prví.",
     "fluentSpeaker": "Plynulý hovorca",
+    "onBluesky": "{name} na Bluesky",
     "helpTitle": "Hovoríte niektorým z týchto jazykov?",
     "helpBody": "Pomôcť môžete bez písania kódu. Prejdite preklad reťazec po reťazci vedľa anglického originálu, opravte, čo znie zle, a schváľte ho. Uvedieme vás tu menom.",
     "reviewAction": "Skontrolovať preklad",

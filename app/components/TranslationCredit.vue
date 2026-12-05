@@ -21,7 +21,7 @@ function languageName(code: string): string {
         loading="lazy"
         size="lg"
       />
-      <div class="min-w-0">
+      <div class="min-w-0 flex-1">
         <p class="truncate font-semibold text-neutral-900 dark:text-white">
           {{ displayName ?? `@${person.github}` }}
         </p>
@@ -34,6 +34,17 @@ function languageName(code: string): string {
           >@{{ person.github }}</a
         >
       </div>
+      <a
+        v-if="person.did"
+        :href="`https://bsky.app/profile/${person.did}`"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="credit-bluesky"
+        :aria-label="$t('translations.onBluesky', { name: displayName ?? person.github })"
+        :title="$t('translations.onBluesky', { name: displayName ?? person.github })"
+      >
+        <UIcon name="i-skytick-bluesky" class="size-4" aria-hidden="true" />
+      </a>
     </div>
     <ul class="mt-4 space-y-3">
       <li v-for="language in person.languages" :key="language.code">

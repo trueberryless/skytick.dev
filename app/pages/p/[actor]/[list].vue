@@ -74,7 +74,7 @@ function dueLabel(value: TodoValue): string {
             <span class="truncate">{{ $t('publicList.by', { name: ownerName }) }}</span>
             <span aria-hidden="true">·</span>
             <span class="inline-flex items-center gap-1">
-              <UIcon name="i-lucide-globe" class="size-3.5" aria-hidden="true" />
+              <UIcon :name="VISIBILITY_ICONS.public" class="size-3.5" aria-hidden="true" />
               {{ $t('share.public') }}
             </span>
           </div>

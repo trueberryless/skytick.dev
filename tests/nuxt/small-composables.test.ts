@@ -1,6 +1,7 @@
 import { nextTick } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import { ACCENT_PRESETS } from '~/composables/useAccent'
+import { VISIBILITY_ICONS } from '~/composables/useListNav'
 import { getDb } from '~/utils/db'
 import { dayKey } from '~/utils/day'
 import { inSetup } from '../support/nuxt'
@@ -244,6 +245,10 @@ describe('useListNav', () => {
     const nav = await inSetup(() => useListNav())
     expect(nav.starred.value).toMatchObject({ id: 'starred', count: 1, icon: 'i-lucide-star' })
     expect(nav.items.value).toEqual([{ id: todos.activeListId.value, name: 'Tasks', count: 2, icon: 'i-lucide-lock' }])
+  })
+
+  it('pairs the private lock with an open lock for public lists', () => {
+    expect(VISIBILITY_ICONS).toMatchObject({ private: 'i-lucide-lock', public: 'i-lucide-lock-open' })
   })
 })
 

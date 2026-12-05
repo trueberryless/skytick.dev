@@ -4,7 +4,7 @@ import { visibilityOf } from '~/utils/home'
 
 export const VISIBILITY_ICONS = {
   private: 'i-lucide-lock',
-  public: 'i-lucide-globe',
+  public: 'i-lucide-lock-open',
   shared: 'i-lucide-users',
 } as const
 

@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import { dayKey } from '~/utils/day'
 import { compareTasks, dueKind, formatDue } from '~/utils/due'
+import { resolveListIcon } from '~/utils/listIcons'
 import type { ListValue, TodoValue } from '~/utils/records'
 import { normalizeList, normalizeTodo } from '~/utils/records'
 
@@ -74,11 +75,16 @@ function dueLabel(value: TodoValue): string {
             <span class="truncate">{{ $t('publicList.by', { name: ownerName }) }}</span>
             <span aria-hidden="true">·</span>
             <span class="inline-flex items-center gap-1">
-              <UIcon name="i-lucide-globe" class="size-3.5" aria-hidden="true" />
+              <UIcon :name="VISIBILITY_ICONS.public" class="size-3.5" aria-hidden="true" />
               {{ $t('share.public') }}
             </span>
           </div>
-          <h1 class="text-3xl font-semibold tracking-tight wrap-break-word">{{ list.name }}</h1>
+          <div class="flex items-center gap-3">
+            <span class="grid size-5 shrink-0 place-items-center text-(--accent)" aria-hidden="true">
+              <UIcon :name="resolveListIcon(list.icon) ?? VISIBILITY_ICONS.public" class="size-5" />
+            </span>
+            <h1 class="min-w-0 text-3xl font-semibold tracking-tight wrap-break-word">{{ list.name }}</h1>
+          </div>
         </header>
 
         <ul v-if="open.length" class="space-y-0.5" role="list">
@@ -110,7 +116,7 @@ function dueLabel(value: TodoValue): string {
             </div>
             <ul v-if="childrenOf(task.rkey).length" class="ps-8" role="list">
               <li v-for="child in childrenOf(task.rkey)" :key="child.rkey" class="public-row py-1.5">
-                <span class="public-dot" :class="{ 'public-dot-done': child.value.done }" aria-hidden="true" />
+                <span class="public-dot mt-0" :class="{ 'public-dot-done': child.value.done }" aria-hidden="true" />
                 <span class="min-w-0 flex-1 text-sm" :class="{ 'text-muted line-through': child.value.done }">
                   {{ child.value.text }}
                 </span>

@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import Dexie from 'dexie'
+import { describe, expect, it, vi } from 'vitest'
 import { inSetup } from '../support/nuxt'
+import { signIn } from '../support/session'
 import '../support/reset'
 import { dayKey } from '~/utils/day'
 import type { RuleInput } from '~/composables/useTodos'
@@ -94,6 +96,12 @@ describe('useTodos', () => {
 
     await s.renameList(second, 'Office')
     expect(s.lists.value.find((l) => l.rkey === second)!.value.name).toBe('Office')
+
+    await s.setListIcon(second, 'work')
+    expect(s.lists.value.find((l) => l.rkey === second)!.value.icon).toBe('work')
+    expect((await getDb().lists.get(second))!.value.icon).toBe('work')
+    await s.setListIcon(second, undefined)
+    expect(s.lists.value.find((l) => l.rkey === second)!.value).not.toHaveProperty('icon')
 
     await s.removeList(second)
     expect(s.activeLists.value).toHaveLength(1)
@@ -243,6 +251,126 @@ describe('stars, subtasks and the starred view', () => {
     ])
     await s.removeTodo(parent)
     expect(s.todos.value).toHaveLength(0)
+  })
+
+  it('completes the open subtasks with their parent and reopens only those', async () => {
+    signIn()
+    const s = await store()
+    const parent = (await s.addTodo('Trip'))!
+    const early = (await s.addTodo('Book train', { parent }))!
+    const open = (await s.addTodo('Pack', { parent }))!
+    await s.toggleTodo(early)
+    const doneOf = (rkey: string) => s.todos.value.find((t) => t.rkey === rkey)!.value.done
+
+    await s.toggleTodo(parent)
+    expect([doneOf(parent), doneOf(early), doneOf(open)]).toEqual([true, true, true])
+
+    await s.toggleTodo(parent)
+    expect([doneOf(parent), doneOf(early), doneOf(open)]).toEqual([false, true, false])
+  })
+
+  it('keeps a subtask done that was finished on its own in the same millisecond', async () => {
+    signIn()
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-05-01T10:00:00.000Z') })
+    try {
+      const s = await store()
+      const parent = (await s.addTodo('Essay'))!
+      const child = (await s.addTodo('Outline', { parent }))!
+      const doneOf = (rkey: string) => s.todos.value.find((t) => t.rkey === rkey)!.value.done
+      await s.toggleTodo(child)
+      await s.toggleTodo(parent)
+      await s.toggleTodo(parent)
+      expect([doneOf(parent), doneOf(child)]).toEqual([false, true])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('reopens only subtasks that were completed together with their parent', async () => {
+    signIn()
+    const s = await store()
+    const list = s.activeListId.value
+    const task = (rkey: string, parent?: string) => ({
+      rkey,
+      value: { list, text: rkey, done: true, ...(parent ? { parent } : {}), createdAt: new Date(0).toISOString() },
+      synced: true,
+    })
+    await getDb().todos.bulkPut([task('old-parent'), task('old-child', 'old-parent')])
+    await s.refresh()
+    await s.toggleTodo('old-parent')
+    const doneOf = (rkey: string) => s.todos.value.find((t) => t.rkey === rkey)!.value.done
+    expect([doneOf('old-parent'), doneOf('old-child')]).toEqual([false, true])
+  })
+
+  it('adds nothing and keeps the parent finished when it cannot be reopened', async () => {
+    signIn()
+    const s = await store()
+    const parent = (await s.addTodo('Finished'))!
+    await s.toggleTodo(parent)
+    const table = getDb().todos
+    const put = table.put.bind(table)
+    const spy = vi
+      .spyOn(table, 'put')
+      .mockImplementation((row) => (row.rkey === parent ? Dexie.Promise.reject(new Error('disk full')) : put(row)))
+    try {
+      await expect(s.addTodo('Late step', { parent })).rejects.toThrow('disk full')
+    } finally {
+      spy.mockRestore()
+    }
+    expect(s.todos.value.map((t) => [t.value.text, t.value.done])).toEqual([['Finished', true]])
+    expect((await table.toArray()).map((t) => [t.value.text, t.value.done])).toEqual([['Finished', true]])
+    const outbox = await getDb().outbox.toArray()
+    expect(outbox.some((op) => op.rkey !== parent && op.collection === 'todo')).toBe(false)
+  })
+
+  it('waits with a refresh until running changes are saved', async () => {
+    signIn()
+    const s = await store()
+    const log = await inSetup(() => useHistoryLog())
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    const running = log.enqueue(() => gate)
+    const read = vi.spyOn(getDb().todos, 'toArray')
+    try {
+      const refreshing = s.refresh()
+      expect(read).not.toHaveBeenCalled()
+      release()
+      await running
+      await refreshing
+      expect(read).toHaveBeenCalled()
+    } finally {
+      read.mockRestore()
+    }
+  })
+
+  it('leaves tasks in other lists alone when completing or reopening', async () => {
+    signIn()
+    const s = await store()
+    const parent = (await s.addTodo('Here'))!
+    const other = (await s.addList('Other'))!
+    const stray = (await s.addTodo('Elsewhere', { listId: other, parent }))!
+    const doneOf = (rkey: string) => s.todos.value.find((t) => t.rkey === rkey)!.value.done
+    await s.toggleTodo(parent)
+    expect([doneOf(parent), doneOf(stray)]).toEqual([true, false])
+    await s.toggleTodo(stray)
+    await s.toggleTodo(stray)
+    expect([doneOf(parent), doneOf(stray)]).toEqual([true, false])
+  })
+
+  it('reopens a finished parent when one of its subtasks needs work again', async () => {
+    signIn()
+    const s = await store()
+    const parent = (await s.addTodo('Report'))!
+    const child = (await s.addTodo('Charts', { parent }))!
+    const doneOf = (rkey: string) => s.todos.value.find((t) => t.rkey === rkey)!.value.done
+
+    await s.toggleTodo(parent)
+    await s.toggleTodo(child)
+    expect([doneOf(parent), doneOf(child)]).toEqual([false, false])
+
+    await s.toggleTodo(parent)
+    const added = (await s.addTodo('Appendix', { parent }))!
+    expect([doneOf(parent), doneOf(child), doneOf(added)]).toEqual([false, true, false])
   })
 
   it('moves a task with its subtasks to another list', async () => {

@@ -4,6 +4,7 @@ export type CollectionName = 'list' | 'todo' | 'recurrence'
 export interface ListValue {
   name: string
   color?: string
+  icon?: string
   order?: number
   archivedAt?: string
   deletedAt?: string
@@ -69,6 +70,7 @@ export function normalizeList(raw: unknown): ListValue {
   return compact({
     name: str(r.name) ?? '',
     color: str(r.color),
+    icon: str(r.icon),
     order: num(r.order),
     archivedAt: str(r.archivedAt),
     deletedAt: str(r.deletedAt),
@@ -126,8 +128,11 @@ export const NORMALIZERS = {
   recurrence: normalizeRecurrence,
 } as const
 
+let lastStamp = 0
+
 export function stamp(): string {
-  return new Date().toISOString()
+  lastStamp = Math.max(Date.now(), lastStamp + 1)
+  return new Date(lastStamp).toISOString()
 }
 
 export function changedAt(value: { updatedAt?: string; createdAt: string }): string {

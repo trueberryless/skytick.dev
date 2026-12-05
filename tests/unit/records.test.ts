@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { changedAt, normalizeList, normalizeRecurrence, normalizeTodo } from '~/utils/records'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { changedAt, normalizeList, normalizeRecurrence, normalizeTodo, stamp } from '~/utils/records'
 
 describe('normalizeTodo', () => {
   it('fills defaults and drops unknown or empty fields', () => {
@@ -21,9 +21,10 @@ describe('normalizeTodo', () => {
 
 describe('normalizeList', () => {
   it('keeps known fields', () => {
-    expect(normalizeList({ name: 'Home', order: 2, createdAt: 'x' })).toMatchObject({
+    expect(normalizeList({ name: 'Home', order: 2, icon: 'home', createdAt: 'x' })).toMatchObject({
       name: 'Home',
       order: 2,
+      icon: 'home',
       createdAt: 'x',
     })
   })
@@ -40,5 +41,16 @@ describe('changedAt', () => {
   it('prefers updatedAt', () => {
     expect(changedAt({ createdAt: 'a', updatedAt: 'b' })).toBe('b')
     expect(changedAt({ createdAt: 'a' })).toBe('a')
+  })
+})
+
+describe('stamp', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('never repeats a timestamp, even within one millisecond', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-05-01T10:00:00.000Z') })
+    const first = stamp()
+    const second = stamp()
+    expect(second > first).toBe(true)
   })
 })

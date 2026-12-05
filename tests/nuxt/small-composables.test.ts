@@ -1,6 +1,7 @@
 import { nextTick } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import { ACCENT_PRESETS } from '~/composables/useAccent'
+import { VISIBILITY_ICONS } from '~/composables/useListNav'
 import { getDb } from '~/utils/db'
 import { dayKey } from '~/utils/day'
 import { inSetup } from '../support/nuxt'
@@ -244,6 +245,47 @@ describe('useListNav', () => {
     const nav = await inSetup(() => useListNav())
     expect(nav.starred.value).toMatchObject({ id: 'starred', count: 1, icon: 'i-lucide-star' })
     expect(nav.items.value).toEqual([{ id: todos.activeListId.value, name: 'Tasks', count: 2, icon: 'i-lucide-lock' }])
+  })
+
+  it('counts a starred subtask of a starred parent once', async () => {
+    const todos = await inSetup(() => useTodos())
+    await todos.load()
+    const parent = (await todos.addTodo('Parent', { starred: true }))!
+    await todos.addTodo('Child', { parent, starred: true })
+    await todos.addTodo('Loose', { starred: true })
+    const nav = await inSetup(() => useListNav())
+    expect(nav.starred.value.count).toBe(2)
+  })
+
+  it('counts a starred task below a starred subtask on its own', async () => {
+    signIn()
+    const todos = await inSetup(() => useTodos())
+    await todos.load()
+    const parent = (await todos.addTodo('Parent', { starred: true }))!
+    const child = (await todos.addTodo('Child', { parent, starred: true }))!
+    await todos.addTodo('Grandchild', { parent: child, starred: true })
+    const nav = await inSetup(() => useListNav())
+    expect(nav.starred.value.count).toBe(2)
+  })
+
+  it('fills the starred icon while the starred view is open', async () => {
+    const todos = await inSetup(() => useTodos())
+    await todos.load()
+    const nav = await inSetup(() => useListNav())
+    nav.setActiveList('starred')
+    expect(nav.starred.value.icon).toBe('i-skytick-star-filled')
+  })
+
+  it('shows a chosen list icon instead of the visibility icon', async () => {
+    const todos = await inSetup(() => useTodos())
+    await todos.load()
+    await todos.setListIcon(todos.activeListId.value, 'pets')
+    const nav = await inSetup(() => useListNav())
+    expect(nav.items.value[0]!.icon).toBe('i-lucide-paw-print')
+  })
+
+  it('pairs the private lock with an open lock for public lists', () => {
+    expect(VISIBILITY_ICONS).toMatchObject({ private: 'i-lucide-lock', public: 'i-lucide-lock-open' })
   })
 })
 

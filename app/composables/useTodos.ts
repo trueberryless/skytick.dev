@@ -6,6 +6,7 @@ import type { Change, Snapshot } from '~/utils/history'
 import { snapshotKey } from '~/utils/history'
 import type { Home, Visibility } from '~/utils/home'
 import { isOwnHome, sharedHome, sharedRefOf, targetFor, visibilityOf } from '~/utils/home'
+import type { ListIcon } from '~/utils/listIcons'
 import { planReorder, repairOrders } from '~/utils/order'
 import type { CollectionName, ListValue, RecurrenceValue, TodoValue } from '~/utils/records'
 import { stamp } from '~/utils/records'
@@ -222,6 +223,7 @@ export function useTodos() {
       ...(options.starred || activeListId.value === STARRED_VIEW ? { starred: true } : {}),
       createdAt: stamp(),
     }
+    await reopenParentOf(value, value.createdAt)
     setTodo(rkey, value)
     await save('todo', rkey, value)
     await bumpCreated()
@@ -233,10 +235,35 @@ export function useTodos() {
     if (!row) return
     const now = stamp()
     const done = !row.value.done
+    const together = todos.value
+      .filter((x) => x.value.parent === rkey && x.value.list === row.value.list)
+      .filter((x) => (done ? !x.value.done : x.value.done && !!x.value.doneAt && x.value.doneAt === row.value.doneAt))
+      .map((x) => x.rkey)
+    await setDone(rkey, done, now)
+    for (const child of together) await setDone(child, done, now)
+    if (!done) await reopenParentOf(row.value, now)
+  }
+
+  async function setDone(rkey: string, done: boolean, now: string) {
+    const row = todos.value.find((x) => x.rkey === rkey)
+    if (!row || row.value.done === done) return
     const { doneAt: _doneAt, ...rest } = row.value
     const value: TodoValue = { ...rest, done, ...(done ? { doneAt: now } : {}), updatedAt: now }
     setTodo(rkey, value)
-    await save('todo', rkey, value)
+    try {
+      await save('todo', rkey, value)
+    } catch (error) {
+      const stored = await getDb()
+        .todos.get(rkey)
+        .catch(() => undefined)
+      setTodo(rkey, stored?.value ?? row.value)
+      throw error
+    }
+  }
+
+  async function reopenParentOf(value: TodoValue, now: string) {
+    const parent = todos.value.find((x) => x.rkey === value.parent && x.value.list === value.list)
+    if (parent?.value.done) await setDone(parent.rkey, false, now)
   }
 
   async function doToggleStar(rkey: string) {
@@ -357,6 +384,15 @@ export function useTodos() {
     const clean = name.trim().replace(/\s+/g, ' ')
     if (!row || !clean || clean === row.value.name) return
     const value: ListValue = { ...row.value, name: clean, updatedAt: stamp() }
+    setList(rkey, value)
+    await save('list', rkey, value)
+  }
+
+  async function doSetListIcon(rkey: string, icon: ListIcon | undefined) {
+    const row = listById(rkey)
+    if (!row || row.value.icon === icon) return
+    const value: ListValue = { ...row.value, icon, updatedAt: stamp() }
+    if (!icon) delete value.icon
     setList(rkey, value)
     await save('list', rkey, value)
   }
@@ -525,11 +561,13 @@ export function useTodos() {
     return (orders.length ? Math.min(...orders) : 0) - 1 - offset
   }
 
-  async function refresh() {
-    await reload()
-    await repairTodoOrders()
-    await ensureList()
-    await runRecurrence()
+  function refresh() {
+    return history.enqueue(async () => {
+      await reload()
+      await repairTodoOrders()
+      await ensureList()
+      await runRecurrence()
+    })
   }
 
   return {
@@ -557,6 +595,7 @@ export function useTodos() {
     clearDone: (listId: string) => track(() => doClearDone(listId)),
     addList: (name: string) => track(() => doAddList(name)),
     renameList: (rkey: string, name: string) => track(() => doRenameList(rkey, name)),
+    setListIcon: (rkey: string, icon: ListIcon | undefined) => track(() => doSetListIcon(rkey, icon)),
     removeList: (rkey: string) => track(() => doRemoveList(rkey)),
     addRule: (text: string, listId: string, input: RuleInput) => track(() => doAddRule(text, listId, input)),
     updateRule: (rkey: string, patch: Partial<Omit<RecurrenceValue, 'createdAt'>>) =>

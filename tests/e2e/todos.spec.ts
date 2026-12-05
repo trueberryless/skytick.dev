@@ -101,15 +101,48 @@ test('deletes a task and brings it back from the toast', async ({ page }) => {
 test('stars tasks and shows them in the starred view', async ({ page }) => {
   await addTask(page, 'Normal')
   await addTask(page, 'Important')
+  await expect(page.getByRole('button', { name: 'Star “Normal”' }).locator('.iconify')).toHaveClass(/lucide:star/)
   await page.getByRole('button', { name: 'Star “Important”' }).click()
-  await expect(page.getByRole('button', { name: 'Unstar “Important”' })).toHaveAttribute('aria-pressed', 'true')
+  const starred = page.getByRole('button', { name: 'Unstar “Important”' })
+  await expect(starred).toHaveAttribute('aria-pressed', 'true')
+  await expect(starred.locator('.iconify')).toHaveClass(/skytick:star-filled/)
+  const view = page.getByRole('navigation', { name: 'Lists' }).getByRole('button', { name: /Starred/ })
+  await view.click()
+  await expect(view.locator('.iconify')).toHaveClass(/skytick:star-filled/)
+  await expect(page.getByRole('heading', { name: 'Starred', level: 1 })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: /“Important”/ })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: /“Normal”/ })).toHaveCount(0)
+})
+
+test('shows the subtasks of a starred task in the starred view', async ({ page }) => {
+  await addTask(page, 'Assignment')
+  await page.getByRole('button', { name: 'Open details for “Assignment”' }).click()
+  const subtask = details(page).getByRole('textbox', { name: 'Add a subtask' })
+  for (const text of ['Argument parsing', 'Signals']) {
+    await subtask.fill(text)
+    await subtask.press('Enter')
+  }
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Star “Assignment”' }).click()
+  await page.getByRole('button', { name: 'Star “Signals”' }).click()
   await page
     .getByRole('navigation', { name: 'Lists' })
     .getByRole('button', { name: /Starred/ })
     .click()
-  await expect(page.getByRole('heading', { name: 'Starred', level: 1 })).toBeVisible()
-  await expect(page.getByRole('checkbox', { name: /“Important”/ })).toBeVisible()
-  await expect(page.getByRole('checkbox', { name: /“Normal”/ })).toHaveCount(0)
+
+  const parent = page.getByRole('listitem').filter({ has: page.getByRole('checkbox', { name: /“Assignment”/ }) })
+  const children = parent.getByRole('list').getByRole('checkbox')
+  await expect(children).toHaveCount(2)
+  await expect(page.getByRole('checkbox', { name: /“Signals”/ })).toHaveCount(1)
+
+  await page.getByRole('checkbox', { name: /“Assignment”/ }).click()
+  await expect(children).toHaveCount(0)
+  await page.getByRole('button', { name: 'Completed (1)' }).click()
+  await expect(children).toHaveCount(2)
+  await expect(children.nth(1)).toHaveAttribute('aria-checked', 'true')
+  await page.getByRole('checkbox', { name: 'Mark “Assignment” as not done' }).click()
+  await expect(children.first()).toHaveAttribute('aria-checked', 'false')
+  await expect(children).toHaveCount(2)
 })
 
 test('creates, renames, switches and deletes lists', async ({ page }) => {
@@ -255,6 +288,107 @@ test('aligns the add field, checkboxes and texts on one grid', async ({ page }) 
   expect(tick.x).toBeCloseTo(icon.x, 0)
   expect(tick.width).toBeCloseTo(icon.width, 0)
   expect(label.x).toBeCloseTo(field.x, 0)
+})
+
+function centerOf(box: { x: number; y: number; width: number; height: number }) {
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+}
+
+async function centerOfLocator(page: Page, selector: Parameters<Page['locator']>[0]) {
+  return centerOf((await page.locator(selector).first().boundingBox())!)
+}
+
+test('lines up the header, field and row buttons in the same columns', async ({ page }) => {
+  await addTask(page, 'Columns')
+  const star = page.getByRole('button', { name: 'Star “Columns”' })
+  await star.click()
+  const starred = page.getByRole('button', { name: 'Unstar “Columns”' })
+  await expect
+    .poll(async () => {
+      const rowStar = centerOf((await starred.boundingBox())!)
+      const rowTick = await centerOfLocator(page, '.task-row .tick-box')
+      return Math.round(rowStar.y - rowTick.y)
+    })
+    .toBe(0)
+  const rowStar = centerOf((await starred.boundingBox())!)
+  const pickers = await page
+    .locator('.composer .picker-chip')
+    .evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map((b) => b.left + b.width / 2))
+  const header = await Promise.all(
+    ['Undo', 'Redo', 'Options for Tasks'].map(async (name) =>
+      centerOf((await page.getByRole('button', { name }).boundingBox())!),
+    ),
+  )
+  expect(header.map((c) => Math.round(c.x))).toEqual(pickers.map((x) => Math.round(x)))
+  expect(rowStar.x).toBeCloseTo(pickers.at(-1)!, 0)
+})
+
+test('puts hints and section toggles on the checkbox and text columns', async ({ page }) => {
+  await addTask(page, 'Finished')
+  await page.getByRole('checkbox', { name: /“Finished”/ }).click()
+  await addTask(page, 'Open')
+  const tick = (await page.locator('.task-row .tick-box').first().boundingBox())!
+  const text = (await page.getByText('Open', { exact: true }).boundingBox())!
+  const hint = page.locator('.list-hint').first()
+  const hintIcon = centerOf((await hint.locator('.iconify').boundingBox())!)
+  const hintText = (await hint.getByText('Tasks can repeat.', { exact: false }).boundingBox())!
+  const toggle = page.getByRole('button', { name: 'Completed (1)' })
+  const chevron = centerOf((await toggle.locator('.iconify').boundingBox())!)
+  const label = (await toggle.getByText('Completed (1)').boundingBox())!
+  expect(hintIcon.x).toBeCloseTo(centerOf(tick).x, 0)
+  expect(hintText.x).toBeCloseTo(text.x, 0)
+  expect(chevron.x).toBeCloseTo(centerOf(tick).x, 0)
+  expect(label.x).toBeCloseTo(text.x, 0)
+})
+
+test('lines up the subtask icon with the first subtask in the details', async ({ page }) => {
+  await addTask(page, 'Parent')
+  await page.getByRole('button', { name: 'Open details for “Parent”' }).click()
+  const panel = details(page)
+  const field = panel.getByRole('textbox', { name: 'Add a subtask' })
+  await field.fill('First')
+  await field.press('Enter')
+  const list = panel.getByRole('list', { name: 'Subtasks' })
+  await expect(list.getByRole('checkbox')).toHaveCount(1)
+  const offsets = await list.evaluate((ul) => {
+    const middle = (el: Element) => {
+      const box = el.getBoundingClientRect()
+      return box.top + box.height / 2
+    }
+    const input = ul.parentElement!.querySelector('input')!
+    const fieldText = input.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(input).paddingInlineStart)
+    return {
+      icon: middle(ul.parentElement!.previousElementSibling!) - middle(ul.querySelector('[role="checkbox"]')!),
+      text: fieldText - ul.querySelector('li button:not([role="checkbox"])')!.getBoundingClientRect().left,
+    }
+  })
+  expect(offsets.icon).toBeCloseTo(0, 0)
+  expect(offsets.text).toBeCloseTo(0, 0)
+})
+
+test('gives a list its own icon on the checkbox column', async ({ page }) => {
+  await addTask(page, 'Homework')
+  const trigger = page.getByRole('button', { name: 'Change icon of Tasks' })
+  await trigger.click()
+  const school = page.getByRole('button', { name: 'School' })
+  await expect(page.getByRole('button', { name: 'Default icon' })).toHaveAttribute('aria-pressed', 'true')
+  await school.click()
+  await expect(school).toBeHidden()
+  await expect(trigger.locator('.iconify')).toHaveClass(/graduation-cap/)
+  const sidebar = page.getByRole('navigation', { name: 'Lists' }).getByRole('button', { name: /Tasks/ })
+  await expect(sidebar.locator('.iconify')).toHaveClass(/graduation-cap/)
+  const icon = centerOf((await trigger.locator('.iconify').boundingBox())!)
+  const tick = await centerOfLocator(page, '.task-row .tick-box')
+  const heading = (await page.getByRole('heading', { name: 'Tasks', level: 1 }).boundingBox())!
+  const text = (await page.getByText('Homework', { exact: true }).boundingBox())!
+  expect(icon.x).toBeCloseTo(tick.x, 0)
+  expect(heading.x).toBeCloseTo(text.x, 0)
+
+  await page.reload()
+  await trigger.click()
+  await expect(page.getByRole('button', { name: 'School' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Default icon' }).click()
+  await expect(trigger.locator('.iconify')).toHaveClass(/lucide:lock(?!-)/)
 })
 
 test('keeps the history buttons in the list header', async ({ page }) => {

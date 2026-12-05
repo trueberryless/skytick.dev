@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import Dexie from 'dexie'
+import { describe, expect, it, vi } from 'vitest'
 import { inSetup } from '../support/nuxt'
+import { signIn } from '../support/session'
 import '../support/reset'
+import { getDb } from '~/utils/db'
 import { HISTORY_KEY } from '~/utils/history'
 
 async function setup(path = '/') {
@@ -13,6 +16,70 @@ async function setup(path = '/') {
 const texts = (todos: ReturnType<typeof useTodos>) => todos.todos.value.map((t) => t.value.text).toSorted()
 
 describe('useHistory', () => {
+  it('keeps an undo step for the part of a change that was saved before it failed', async () => {
+    signIn()
+    const { todos, history } = await setup()
+    const parent = (await todos.addTodo('Move'))!
+    const child = (await todos.addTodo('Boxes', { parent }))!
+    const table = getDb().todos
+    const put = table.put.bind(table)
+    const spy = vi
+      .spyOn(table, 'put')
+      .mockImplementation((row) => (row.rkey === child ? Dexie.Promise.reject(new Error('disk full')) : put(row)))
+    try {
+      await expect(todos.toggleTodo(parent)).rejects.toThrow('disk full')
+    } finally {
+      spy.mockRestore()
+    }
+    const doneOf = (rkey: string) => todos.todos.value.find((t) => t.rkey === rkey)!.value.done
+    expect([doneOf(parent), doneOf(child)]).toEqual([true, false])
+    await history.undo()
+    expect([doneOf(parent), doneOf(child)]).toEqual([false, false])
+  })
+
+  it('keeps what was stored when a save fails after writing the task', async () => {
+    signIn()
+    const { todos, history } = await setup()
+    const rkey = (await todos.addTodo('Water plants'))!
+    const table = getDb().todos
+    const put = table.put.bind(table)
+    const spy = vi
+      .spyOn(table, 'put')
+      .mockImplementation((row) => put(row).then(() => Dexie.Promise.reject<string>(new Error('quota'))))
+    try {
+      await expect(todos.toggleTodo(rkey)).rejects.toThrow('quota')
+    } finally {
+      spy.mockRestore()
+    }
+    expect(todos.todos.value[0]!.value.done).toBe(true)
+    expect((await getDb().todos.get(rkey))!.value.done).toBe(true)
+    await history.undo()
+    expect(todos.todos.value[0]!.value.done).toBe(false)
+    expect((await getDb().todos.get(rkey))!.value.done).toBe(false)
+  })
+
+  it('undoes completing a parent and its subtasks in one step', async () => {
+    const { todos, history } = await setup()
+    const parent = (await todos.addTodo('Move'))!
+    await todos.addTodo('Boxes', { parent })
+    await todos.toggleTodo(parent)
+    expect(todos.todos.value.every((t) => t.value.done)).toBe(true)
+    await history.undo()
+    expect(todos.todos.value.some((t) => t.value.done)).toBe(false)
+  })
+
+  it('undoes and redoes a list icon change', async () => {
+    const { todos, history } = await setup()
+    const list = todos.activeListId.value
+    const iconOf = () => todos.lists.value.find((l) => l.rkey === list)!.value.icon
+    await todos.setListIcon(list, 'garden')
+    expect(iconOf()).toBe('garden')
+    await history.undo()
+    expect(iconOf()).toBeUndefined()
+    await history.redo()
+    expect(iconOf()).toBe('garden')
+  })
+
   it('undoes and redoes adding, editing, toggling and removing a task', async () => {
     const { todos, history } = await setup()
     const rkey = (await todos.addTodo('Milk'))!

@@ -1,12 +1,20 @@
 import { useI18n } from 'vue-i18n'
+import type { ListRow } from '~/composables/useTodos'
 import { STARRED_VIEW } from '~/composables/useTodos'
 import { visibilityOf } from '~/utils/home'
+import { resolveListIcon } from '~/utils/listIcons'
 
 export const VISIBILITY_ICONS = {
   private: 'i-lucide-lock',
-  public: 'i-lucide-globe',
+  public: 'i-lucide-lock-open',
   shared: 'i-lucide-users',
 } as const
+
+export const STAR_ICONS = { off: 'i-lucide-star', on: 'i-skytick-star-filled' } as const
+
+export function iconOfList(list: ListRow): string {
+  return resolveListIcon(list.value.icon) ?? VISIBILITY_ICONS[visibilityOf(list.home)]
+}
 
 export interface ListNavItem {
   count: number
@@ -28,11 +36,14 @@ export function useListNav() {
     return counts
   })
 
-  const starredCount = computed(() => todos.value.filter((x) => x.value.starred && !x.value.done).length)
+  const starredCount = computed(() => {
+    const roots = starredRoots(todos.value)
+    return todos.value.filter((x) => x.value.starred && !x.value.done && !isNestedInStarred(x.value, roots)).length
+  })
 
   const starred = computed<ListNavItem>(() => ({
     count: starredCount.value,
-    icon: 'i-lucide-star',
+    icon: STAR_ICONS[activeListId.value === STARRED_VIEW ? 'on' : 'off'],
     id: STARRED_VIEW,
     name: t('lists.starred'),
   }))
@@ -40,7 +51,7 @@ export function useListNav() {
   const items = computed<ListNavItem[]>(() =>
     activeLists.value.map((list) => ({
       count: openCounts.value.get(list.rkey) ?? 0,
-      icon: VISIBILITY_ICONS[visibilityOf(list.home)],
+      icon: iconOfList(list),
       id: list.rkey,
       name: list.value.name,
     })),

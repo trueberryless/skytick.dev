@@ -217,7 +217,7 @@ async function remove() {
         </div>
 
         <fieldset class="details-field">
-          <UIcon name="i-lucide-bell" class="details-icon mt-2" aria-hidden="true" />
+          <UIcon name="i-lucide-bell" class="details-icon mt-1.5" aria-hidden="true" />
           <div class="min-w-0 flex-1 space-y-2">
             <legend class="sr-only">{{ $t('details.reminder') }}</legend>
             <USwitch
@@ -286,7 +286,12 @@ async function remove() {
         </label>
 
         <div v-if="!isSubtask" class="details-field">
-          <UIcon name="i-lucide-list-tree" class="details-icon mt-2.5" aria-hidden="true" />
+          <UIcon
+            name="i-lucide-list-tree"
+            class="details-icon"
+            :class="children.length ? 'mt-1.5' : 'mt-2'"
+            aria-hidden="true"
+          />
           <div class="min-w-0 flex-1">
             <p class="sr-only">{{ $t('details.subtasks') }}</p>
             <ul v-if="children.length" class="mb-1" role="list" :aria-label="$t('details.subtasks')">
@@ -306,16 +311,21 @@ async function remove() {
                 </button>
               </li>
             </ul>
-            <input
-              v-model="subtask"
-              type="text"
-              maxlength="500"
-              enterkeyhint="done"
-              class="details-input"
-              :placeholder="$t('details.addSubtask')"
-              :aria-label="$t('details.addSubtask')"
-              @keydown.enter.prevent="addSubtask"
-            />
+            <div class="flex items-center gap-3">
+              <span class="grid size-5 shrink-0 place-items-center" aria-hidden="true">
+                <UIcon name="i-lucide-plus" class="text-muted size-4" />
+              </span>
+              <input
+                v-model="subtask"
+                type="text"
+                maxlength="500"
+                enterkeyhint="done"
+                class="details-input"
+                :placeholder="$t('details.addSubtask')"
+                :aria-label="$t('details.addSubtask')"
+                @keydown.enter.prevent="addSubtask"
+              />
+            </div>
           </div>
         </div>
       </form>

@@ -103,7 +103,17 @@ defineExpose({ startRename })
 
 <template>
   <div class="flex min-h-10 items-center gap-2">
-    <div class="flex min-w-0 flex-1 items-center gap-2">
+    <div class="flex min-w-0 flex-1 items-center gap-2 ps-7">
+      <span v-if="isStarred" class="list-icon" aria-hidden="true">
+        <UIcon :name="STAR_ICONS.on" class="size-5" />
+      </span>
+      <ListIconPicker
+        v-else-if="list"
+        :list-id="listId"
+        :name="name"
+        :value="list.value.icon"
+        :fallback="VISIBILITY_ICONS[visibility]"
+      />
       <input
         v-if="renaming"
         ref="input"
@@ -132,40 +142,42 @@ defineExpose({ startRename })
       </button>
     </div>
 
-    <div class="flex shrink-0 items-center gap-1" role="group" :aria-label="$t('history.label')">
-      <UButton
-        icon="i-lucide-undo-2"
-        color="neutral"
-        variant="ghost"
-        size="md"
-        square
-        :disabled="!canUndo"
-        :aria-label="$t('history.undo')"
-        :title="$t('history.undo')"
-        @click="undo"
-      />
-      <UButton
-        icon="i-lucide-redo-2"
-        color="neutral"
-        variant="ghost"
-        size="md"
-        square
-        :disabled="!canRedo"
-        :aria-label="$t('history.redo')"
-        :title="$t('history.redo')"
-        @click="redo"
-      />
+    <div class="flex shrink-0 items-center gap-0.5 pe-1">
+      <div class="flex items-center gap-0.5" role="group" :aria-label="$t('history.label')">
+        <UButton
+          icon="i-lucide-undo-2"
+          color="neutral"
+          variant="ghost"
+          size="md"
+          square
+          :disabled="!canUndo"
+          :aria-label="$t('history.undo')"
+          :title="$t('history.undo')"
+          @click="undo"
+        />
+        <UButton
+          icon="i-lucide-redo-2"
+          color="neutral"
+          variant="ghost"
+          size="md"
+          square
+          :disabled="!canRedo"
+          :aria-label="$t('history.redo')"
+          :title="$t('history.redo')"
+          @click="redo"
+        />
+      </div>
+      <UDropdownMenu :items="menu" :content="{ align: 'end' }">
+        <UButton
+          icon="i-lucide-ellipsis"
+          color="neutral"
+          variant="ghost"
+          size="md"
+          square
+          :aria-label="$t('lists.options', { name })"
+        />
+      </UDropdownMenu>
     </div>
-    <UDropdownMenu :items="menu" :content="{ align: 'end' }">
-      <UButton
-        icon="i-lucide-ellipsis"
-        color="neutral"
-        variant="ghost"
-        size="md"
-        square
-        :aria-label="$t('lists.options', { name })"
-      />
-    </UDropdownMenu>
 
     <UModal
       v-model:open="confirmOpen"

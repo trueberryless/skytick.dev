@@ -39,40 +39,46 @@ const isStarred = computed(() => props.listId === STARRED_VIEW)
 const mode = computed(() => (isStarred.value ? 'date' : sortOf(props.listId)))
 const canDrag = computed(() => mode.value === 'manual' && !isStarred.value)
 const listNames = computed(() => new Map(activeLists.value.map((l) => [l.rkey, l.value.name])))
+const listIcons = computed(() => new Map(activeLists.value.map((l) => [l.rkey, iconOfList(l)])))
 const known = computed(() => new Set(todos.value.map((x) => x.rkey)))
+const starredKeys = computed(
+  () => new Set(todos.value.filter((x) => x.value.starred && listNames.value.has(x.value.list)).map((x) => x.rkey)),
+)
+const starredRootKeys = computed(() => starredRoots(todos.value, (list) => listNames.value.has(list)))
 
 function shownDone(row: TodoRow): boolean {
   return lingering.value.has(row.rkey) || row.value.done
 }
 
 function isTopLevel(row: TodoRow): boolean {
-  return !row.value.parent || !known.value.has(row.value.parent)
+  const parent = row.value.parent
+  if (!parent || !known.value.has(parent)) return true
+  return isStarred.value && !isNestedInStarred(row.value, starredRootKeys.value)
 }
 
 const scope = computed(() =>
   isStarred.value
-    ? todos.value.filter((x) => x.value.starred && listNames.value.has(x.value.list))
+    ? todos.value.filter((x) => starredKeys.value.has(x.rkey) || isNestedInStarred(x.value, starredRootKeys.value))
     : todos.value.filter((x) => x.value.list === props.listId),
 )
 
 const openRows = computed(() =>
   scope.value
-    .filter((row) => (isStarred.value || isTopLevel(row)) && (!row.value.done || lingering.value.has(row.rkey)))
+    .filter((row) => isTopLevel(row) && (!row.value.done || lingering.value.has(row.rkey)))
     .sort((a, b) => pendingIndex(a.rkey) - pendingIndex(b.rkey) || compareTasks(mode.value, a.value, b.value)),
 )
 
 const completedRows = computed(() =>
   scope.value
-    .filter((row) => (isStarred.value || isTopLevel(row)) && row.value.done && !lingering.value.has(row.rkey))
+    .filter((row) => isTopLevel(row) && row.value.done && !lingering.value.has(row.rkey))
     .sort((a, b) => (b.value.doneAt ?? '').localeCompare(a.value.doneAt ?? '')),
 )
 
 const childrenOf = computed(() => {
   const map = new Map<string, TodoRow[]>()
-  if (isStarred.value) return map
   for (const row of scope.value) {
     const parent = row.value.parent
-    if (!parent || !known.value.has(parent)) continue
+    if (!parent || isTopLevel(row)) continue
     map.set(parent, [...(map.get(parent) ?? []), row])
   }
   for (const rows of map.values()) rows.sort((a, b) => compareTasks('manual', a.value, b.value))
@@ -115,7 +121,7 @@ function toggle(rkey: string) {
     next.delete(rkey)
     lingering.value = next
   }
-  if (!wasDone && (isTopLevel(row) || isStarred.value)) {
+  if (!wasDone && isTopLevel(row)) {
     lingering.value = new Map(lingering.value).set(rkey, wasDone)
     clearTimeout(timers.get(rkey))
     timers.set(
@@ -365,6 +371,7 @@ defineExpose({ toggle })
               :draggable="canDrag && !shownDone(row)"
               :lifted="drag?.rkey === row.rkey"
               :list-name="isStarred ? listNames.get(row.value.list) : undefined"
+              :list-icon="isStarred ? listIcons.get(row.value.list) : undefined"
               @drag="startDrag($event, row.rkey)"
               @nudge="nudge(row.rkey, $event)"
               @toggle="toggle(row.rkey)"
@@ -434,9 +441,29 @@ defineExpose({ toggle })
                     :row="row"
                     checked
                     :list-name="isStarred ? listNames.get(row.value.list) : undefined"
+                    :list-icon="isStarred ? listIcons.get(row.value.list) : undefined"
                     @toggle="toggle(row.rkey)"
                     @open="openDetails(row.rkey)"
                   />
+                  <TransitionGroup
+                    v-if="childrenOf.get(row.rkey)?.length"
+                    tag="ul"
+                    name="task"
+                    role="list"
+                    class="task-sublist"
+                  >
+                    <li v-for="child in childrenOf.get(row.rkey)" :key="child.rkey" class="task-item">
+                      <div class="task-item-inner">
+                        <TaskRow
+                          subtask
+                          :row="child"
+                          :checked="child.value.done"
+                          @toggle="toggle(child.rkey)"
+                          @open="openDetails(child.rkey)"
+                        />
+                      </div>
+                    </li>
+                  </TransitionGroup>
                 </div>
               </li>
             </TransitionGroup>

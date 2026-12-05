@@ -37,6 +37,27 @@ describe('useHistory', () => {
     expect([doneOf(parent), doneOf(child)]).toEqual([false, false])
   })
 
+  it('keeps what was stored when a save fails after writing the task', async () => {
+    signIn()
+    const { todos, history } = await setup()
+    const rkey = (await todos.addTodo('Water plants'))!
+    const table = getDb().todos
+    const put = table.put.bind(table)
+    const spy = vi
+      .spyOn(table, 'put')
+      .mockImplementation((row) => put(row).then(() => Dexie.Promise.reject<string>(new Error('quota'))))
+    try {
+      await expect(todos.toggleTodo(rkey)).rejects.toThrow('quota')
+    } finally {
+      spy.mockRestore()
+    }
+    expect(todos.todos.value[0]!.value.done).toBe(true)
+    expect((await getDb().todos.get(rkey))!.value.done).toBe(true)
+    await history.undo()
+    expect(todos.todos.value[0]!.value.done).toBe(false)
+    expect((await getDb().todos.get(rkey))!.value.done).toBe(false)
+  })
+
   it('undoes completing a parent and its subtasks in one step', async () => {
     const { todos, history } = await setup()
     const parent = (await todos.addTodo('Move'))!

@@ -253,7 +253,10 @@ export function useTodos() {
     try {
       await save('todo', rkey, value)
     } catch (error) {
-      setTodo(rkey, row.value)
+      const stored = await getDb()
+        .todos.get(rkey)
+        .catch(() => undefined)
+      setTodo(rkey, stored?.value ?? row.value)
       throw error
     }
   }

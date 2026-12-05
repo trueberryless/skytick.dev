@@ -741,19 +741,3 @@ fieldset:disabled .share-option {
   border-color: var(--accent);
   background-color: var(--accent);
 }
-
-.credit-bluesky {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 2rem;
-  height: 2rem;
-  margin-inline-end: -0.5rem;
-  border-radius: var(--radius-md);
-  color: var(--ui-text-muted);
-  transition: color 150ms ease;
-}
-
-.credit-bluesky:hover {
-  color: var(--ui-text-highlighted);
-}

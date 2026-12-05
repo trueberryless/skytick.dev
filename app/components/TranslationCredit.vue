@@ -39,7 +39,7 @@ function languageName(code: string): string {
         :href="`https://bsky.app/profile/${person.did}`"
         target="_blank"
         rel="noopener noreferrer"
-        class="credit-bluesky"
+        class="text-muted hover:text-highlighted -me-2 grid size-8 shrink-0 place-items-center rounded-md transition-colors"
         :aria-label="$t('translations.onBluesky', { name: displayName ?? person.github })"
         :title="$t('translations.onBluesky', { name: displayName ?? person.github })"
       >

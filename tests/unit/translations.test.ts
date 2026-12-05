@@ -23,7 +23,7 @@ beforeEach(() => {
   status.value = {
     'ui/de': { checks: [check('alice', { did: 'did:plc:a', name: 'Alice' })], pending: 0, total: 10 },
     'ui/fr': { checks: [], pending: 5, total: 5 },
-    'ui/es': { checks: [check('bob', { date: '2026-03-01' })], pending: 0, total: 8 },
+    'ui/es': { checks: [check('bob', { date: '2026-03-01', githubName: 'Bob Builder' })], pending: 0, total: 8 },
     'ui/it': {
       checks: [check('alice', { fluency: 'native', date: '2026-01-01' }), check('bob')],
       pending: 2,
@@ -41,8 +41,16 @@ describe('translationCredits', () => {
       { code: 'de', fluency: 'fluent' },
       { code: 'it', fluency: 'native' },
     ])
-    expect(bob).toMatchObject({ github: 'bob', files: 2, since: '2026-02-01' })
+    expect(bob).toMatchObject({ github: 'bob', githubName: 'Bob Builder', files: 2, since: '2026-02-01' })
     expect(bob!.languages.map((l) => l.code)).toEqual(['es', 'it'])
+  })
+
+  it('shows the credited name, then the GitHub name', async () => {
+    const { creditName, translationCredits } = await import('~/utils/translations')
+    const [alice, bob] = translationCredits()
+    expect(creditName(alice!)).toBe('Alice')
+    expect(creditName(bob!)).toBe('Bob Builder')
+    expect(creditName({ github: 'carol', languages: [], files: 0, since: '' })).toBeUndefined()
   })
 })
 

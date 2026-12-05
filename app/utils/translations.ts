@@ -11,6 +11,7 @@ export const TRANSLATION_NOTICE_KEY = 'skytick-translation-notice-dismissed'
 
 export interface TranslationCredit {
   github: string
+  githubName?: string
   name?: string
   languages: { code: string; fluency: Fluency }[]
   files: number
@@ -24,6 +25,7 @@ export function translationCredits(): TranslationCredit[] {
     for (const check of file.checks) {
       const person = people.get(check.github) ?? { github: check.github, languages: [], files: 0, since: check.date }
       if (check.name) person.name = check.name
+      if (check.githubName) person.githubName = check.githubName
       if (check.date < person.since) person.since = check.date
       let language = person.languages.find((l) => l.code === code)
       if (!language) person.languages.push((language = { code, fluency: check.fluency }))
@@ -33,6 +35,10 @@ export function translationCredits(): TranslationCredit[] {
     }
   }
   return [...people.values()].sort((a, b) => b.files - a.files || a.since.localeCompare(b.since))
+}
+
+export function creditName(person: TranslationCredit): string | undefined {
+  return person.name ?? person.githubName
 }
 
 export function translationFileStatus(scope: string, locale: string): TranslationFileStatus | undefined {

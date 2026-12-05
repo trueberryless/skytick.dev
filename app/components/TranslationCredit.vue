@@ -2,8 +2,10 @@
 import { useI18n } from 'vue-i18n'
 import type { TranslationCredit } from '~/utils/translations'
 
-defineProps<{ person: TranslationCredit }>()
+const props = defineProps<{ person: TranslationCredit }>()
 const { te, t } = useI18n()
+
+const displayName = computed(() => creditName(props.person))
 
 function languageName(code: string): string {
   return LOCALES.find((l) => l.code === code)?.name ?? (te(`languages.${code}`) ? t(`languages.${code}`) : code)
@@ -15,16 +17,16 @@ function languageName(code: string): string {
     <div class="flex items-center gap-3">
       <UAvatar
         :src="`https://github.com/${person.github}.png?size=96`"
-        :alt="person.name ?? person.github"
+        :alt="displayName ?? person.github"
         loading="lazy"
         size="lg"
       />
       <div class="min-w-0">
         <p class="truncate font-semibold text-neutral-900 dark:text-white">
-          {{ person.name ?? `@${person.github}` }}
+          {{ displayName ?? `@${person.github}` }}
         </p>
         <a
-          v-if="person.name"
+          v-if="displayName"
           :href="`https://github.com/${person.github}`"
           target="_blank"
           rel="noopener noreferrer"

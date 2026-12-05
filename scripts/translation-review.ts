@@ -17,6 +17,8 @@ import {
   CONFIRM_HEADING,
   englishLanguageName,
   fetchGithubName,
+  GITHUB_NAME_HEADING,
+  isGithubNameOptIn,
   isUiPart,
   filePath,
   MAX_CHANGES,
@@ -26,6 +28,7 @@ import {
   reviewableStrings,
   REVIEW_HEADING,
   reviewUrl,
+  shouldFetchGithubName,
   samePlaceholders,
   SOURCE_LANGUAGE,
   sourceText,
@@ -255,9 +258,18 @@ function baseChecks(file: string): TranslationVerification[] {
 }
 
 const identity = approved && handle ? await resolveHandle(handle) : null
-const githubName = approved && !credit ? await fetchGithubName(issue.user.login, process.env.GH_TOKEN) : undefined
-
 if (approved) {
+  const file = verificationPath(scope, language)
+  const checks = readChecks(file)
+  const index = checks.findIndex((c) => c.github === issue.user.login)
+  const showGithubName = isGithubNameOptIn(fields.get(GITHUB_NAME_HEADING))
+  const fetchName = shouldFetchGithubName({
+    credit,
+    existingIssue: checks[index]?.issue,
+    issue: issue.number,
+    optedIn: showGithubName,
+  })
+  const githubName = fetchName ? await fetchGithubName(issue.user.login, process.env.GH_TOKEN) : undefined
   const strings = Object.fromEntries(
     [...new Set([...reviewedKeys, ...Object.keys(review.changes)])]
       .filter((key) => reviewable.has(key))
@@ -270,16 +282,13 @@ if (approved) {
     github: issue.user.login,
     ...(identity ? { did: identity.did } : {}),
     ...(credit ? { name: credit } : {}),
-    ...(githubName ? { githubName } : {}),
+    ...(githubName ? { githubName, showGithubName } : {}),
     fluency: review.fluency!,
     date: new Date().toISOString().slice(0, 10),
     commit,
     issue: issue.number,
     strings,
   }
-  const file = verificationPath(scope, language)
-  const checks = readChecks(file)
-  const index = checks.findIndex((c) => c.github === entry.github)
   if (index === -1) checks.push(entry)
   else if (checks[index]!.issue !== entry.issue) {
     const { did } = checks[index]!

@@ -41,17 +41,29 @@ describe('translationCredits', () => {
       { code: 'de', fluency: 'fluent' },
       { code: 'it', fluency: 'native' },
     ])
-    expect(bob).toMatchObject({ github: 'bob', githubName: 'Bob Builder', files: 2, since: '2026-02-01' })
+    expect(bob).toMatchObject({ github: 'bob', files: 2, since: '2026-02-01' })
+    expect(bob).not.toHaveProperty('githubName')
     expect(bob).not.toHaveProperty('did')
     expect(bob!.languages.map((l) => l.code)).toEqual(['es', 'it'])
   })
 
-  it('shows the credited name, then the GitHub name', async () => {
+  it('uses a GitHub display name only with opt-in and prefers a custom name', async () => {
     const { creditName, translationCredits } = await import('~/utils/translations')
     const [alice, bob] = translationCredits()
     expect(creditName(alice!)).toBe('Alice')
-    expect(creditName(bob!)).toBe('Bob Builder')
-    expect(creditName({ github: 'carol', languages: [], files: 0, since: '' })).toBeUndefined()
+    expect(creditName(bob!)).toBeUndefined()
+
+    status.value['garden/es'] = {
+      checks: [
+        check('alice', { githubName: 'Alice GitHub', showGithubName: true }),
+        check('bob', { githubName: 'Bob Builder', showGithubName: true }),
+      ],
+      pending: 0,
+      total: 8,
+    }
+    const optedIn = translationCredits()
+    expect(creditName(optedIn[0]!)).toBe('Alice')
+    expect(creditName(optedIn[1]!)).toBe('Bob Builder')
   })
 })
 

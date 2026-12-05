@@ -19,9 +19,9 @@
     "mainNav": "Navigation principale"
   },
   "shortcuts": {
-    "title": "Raccourcis clavier",
+    "title": "Raccourcis au clavier",
     "description": "Naviguez dans Skytick sans souris. Appuyez sur ? n'importe où pour ouvrir cette liste, ou sur Ctrl + / (⌘ + / sur Mac).",
-    "open": "Afficher les raccourcis clavier",
+    "open": "Afficher les raccourcis au clavier",
     "then": "puis",
     "or": "ou",
     "space": "Espace",
@@ -244,7 +244,7 @@
     "guestBody": "Vous utilisez Skytick sans compte. Connectez-vous pour synchroniser entre vos appareils.",
     "keyboard": "Clavier",
     "data": "Vos données",
-    "export": "Exporter en JSON",
+    "export": "Exporter en format JSON",
     "deleteTitle": "Tout supprimer",
     "deleteAllBody": "Supprime toutes vos listes, tâches et tâches récurrentes de cet appareil et de votre compte.",
     "deleteLocalBody": "Supprime toutes vos listes, tâches et tâches récurrentes de cet appareil.",

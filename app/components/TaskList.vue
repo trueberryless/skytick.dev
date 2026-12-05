@@ -53,7 +53,7 @@ function shownDone(row: TodoRow): boolean {
 function isTopLevel(row: TodoRow): boolean {
   const parent = row.value.parent
   if (!parent || !known.value.has(parent)) return true
-  return isStarred.value && !starredRootKeys.value.has(parent)
+  return isStarred.value && !isNestedInStarred(row.value, starredRootKeys.value)
 }
 
 const scope = computed(() =>

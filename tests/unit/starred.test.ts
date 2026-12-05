@@ -16,9 +16,10 @@ describe('starredRoots', () => {
       row('g', { starred: true, parent: 'c' }),
       row('orphan', { starred: true, parent: 'gone' }),
       row('hidden', { starred: true, list: 'b' }),
+      row('stray', { starred: true, list: 'b', parent: 'p' }),
     ]
     const roots = starredRoots(todos, (list) => list === 'a')
-    expect([...roots]).toEqual(['p', 'orphan'])
-    expect(todos.map((t) => isNestedInStarred(t.value, roots))).toEqual([false, true, false, false, false])
+    expect([...roots.keys()]).toEqual(['p', 'orphan'])
+    expect(todos.map((t) => isNestedInStarred(t.value, roots))).toEqual([false, true, false, false, false, false])
   })
 })

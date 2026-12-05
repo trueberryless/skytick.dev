@@ -258,6 +258,7 @@ describe('useListNav', () => {
   })
 
   it('counts a starred task below a starred subtask on its own', async () => {
+    signIn()
     const todos = await inSetup(() => useTodos())
     await todos.load()
     const parent = (await todos.addTodo('Parent', { starred: true }))!

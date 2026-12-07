@@ -1,0 +1,9 @@
+TYPE,CONTENT,DESCRIPTION,PRIORITY,INDENT,AUTHOR,RESPONSIBLE,DATE,DATE_LANG,TIMEZONE,DURATION,DURATION_UNIT,DEADLINE,DEADLINE_LANG
+section,Errands,,,,,,,,,,,,
+task,Buy milk,Oat if they have it,1,1,Felix (12345),,2026-12-10,en,Europe/Vienna,,,,
+task,Get bread,,4,2,Felix (12345),,,en,Europe/Vienna,,,,
+task,[Read the post](https://example.com/post),,4,1,Felix (12345),,Jan 3 2027,en,Europe/Vienna,,,,
+task,Water the plants,,4,1,Felix (12345),,every 3 days,en,Europe/Vienna,,,,
+task,* Shopping ideas,,4,1,Felix (12345),,,en,Europe/Vienna,,,,
+
+note,A comment,,,,,,,,,,,,

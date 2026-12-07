@@ -5,6 +5,7 @@ import { getDb, getMeta, setMeta, tableFor, toPlain } from '~/utils/db'
 import type { Change, Snapshot } from '~/utils/history'
 import { snapshotKey } from '~/utils/history'
 import type { Home, Visibility } from '~/utils/home'
+import type { ImportPlan } from '~/utils/import/plan'
 import { isOwnHome, sharedHome, sharedRefOf, targetFor, visibilityOf } from '~/utils/home'
 import type { ListIcon } from '~/utils/listIcons'
 import { planReorder, repairOrders } from '~/utils/order'
@@ -450,6 +451,27 @@ export function useTodos() {
     await drop('recurrence', rkey, row.value)
   }
 
+  async function doImport(plan: ImportPlan) {
+    const db = getDb()
+    const toRows = <T>(rows: { rkey: string; value: T }[]) =>
+      rows.map(({ rkey, value }) => ({ rkey, value: toPlain(value), synced: false }))
+    await db.transaction('rw', db.lists, db.todos, db.rules, async () => {
+      await db.lists.bulkPut(
+        plan.lists.map(({ rkey, value }) => ({ rkey, value: toPlain(value), synced: false, home: 'private' as const })),
+      )
+      await db.todos.bulkPut(toRows(plan.todos))
+      await db.rules.bulkPut(toRows(plan.rules))
+    })
+    for (const { rkey, value } of plan.lists) setList(rkey, value, 'private')
+    const added = new Set(plan.todos.map((row) => row.rkey))
+    todos.value = [...todos.value.filter((x) => !added.has(x.rkey)), ...toRows(plan.todos)]
+    rules.value = [...rules.value, ...toRows(plan.rules)]
+    await sync.enqueueUnsynced()
+    void sync.flush()
+    await runRecurrence()
+    if (plan.lists[0]) setActiveList(plan.lists[0].rkey)
+  }
+
   async function setVisibility(rkey: string, visibility: Visibility) {
     const row = listById(rkey)
     const did = user.value?.did
@@ -601,6 +623,7 @@ export function useTodos() {
     updateRule: (rkey: string, patch: Partial<Omit<RecurrenceValue, 'createdAt'>>) =>
       track(() => doUpdateRule(rkey, patch)),
     removeRule: (rkey: string) => track(() => doRemoveRule(rkey)),
+    importPlan: (plan: ImportPlan) => track(() => doImport(plan)),
     setVisibility,
     joinShared,
     runRecurrence,

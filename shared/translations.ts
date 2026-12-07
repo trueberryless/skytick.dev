@@ -99,7 +99,7 @@ export const UI_PARTS = [
       'publicList',
     ],
   },
-  { id: 'settings', groups: ['settings', 'shortcuts'] },
+  { id: 'settings', groups: ['settings', 'shortcuts', 'import'] },
   { id: 'translations', groups: ['translations', 'languages'] },
   { id: 'about', groups: ['welcome', 'terms', 'privacy'] },
 ] as const

@@ -13,6 +13,7 @@ const toast = useToast()
 const shortcutsEnabled = useShortcutsEnabled()
 const shortcutHelp = useShortcutHelp()
 const { download } = useExport()
+const importOpen = useImportDialog()
 const { running: deletingAll, done: deletedCount, total: deleteTotal, deleteAll } = useDeleteAllData()
 const { available: installAvailable, installed } = useInstallApp()
 const { ready, todos, activeLists, clearDone } = useTodos()
@@ -176,13 +177,25 @@ async function deleteLocal() {
 
     <section class="space-y-4">
       <h2 class="text-lg font-semibold">{{ $t('settings.data') }}</h2>
-      <UButton
-        icon="i-lucide-download"
-        color="neutral"
-        variant="subtle"
-        :label="$t('settings.export')"
-        @click="download"
-      />
+      <div class="flex flex-wrap gap-2">
+        <UButton
+          icon="i-lucide-import"
+          color="neutral"
+          variant="subtle"
+          :label="$t('import.open')"
+          @click="importOpen = true"
+        />
+        <UButton
+          icon="i-lucide-download"
+          color="neutral"
+          variant="subtle"
+          :label="$t('settings.export')"
+          @click="download"
+        />
+      </div>
+      <ClientOnly>
+        <ImportDialog />
+      </ClientOnly>
       <ClientOnly>
         <div class="border-default space-y-3 rounded-lg border p-4">
           <p class="font-medium">{{ $t('settings.deleteTitle') }}</p>

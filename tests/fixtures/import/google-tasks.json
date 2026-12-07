@@ -1,0 +1,18 @@
+{
+  "kind": "tasks#taskLists",
+  "items": [
+    {
+      "kind": "tasks#taskList",
+      "id": "L1",
+      "title": "My Tasks",
+      "items": [
+        { "kind": "tasks#task", "id": "b", "title": "Second", "status": "needsAction", "position": "00000000000000000001" },
+        { "kind": "tasks#task", "id": "a", "title": "First", "notes": "With notes", "status": "needsAction", "due": "2026-12-20T00:00:00.000Z", "position": "00000000000000000000", "links": [{ "link": "https://mail.google.com/x", "type": "email" }] },
+        { "kind": "tasks#task", "id": "c", "title": "Child", "status": "completed", "completed": "2026-12-01T10:00:00.000Z", "parent": "a", "position": "00000000000000000000" },
+        { "kind": "tasks#task", "id": "d", "title": "Gone", "status": "needsAction", "deleted": true, "position": "00000000000000000002" },
+        { "kind": "tasks#task", "id": "e", "title": "", "status": "needsAction", "position": "00000000000000000003" }
+      ]
+    },
+    { "kind": "tasks#taskList", "id": "L2", "title": "Empty", "items": [] }
+  ]
+}

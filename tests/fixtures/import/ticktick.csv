@@ -1,0 +1,12 @@
+"Date: 2026-12-07+0000"
+"Version: 7.1"
+"Status: 
+0 Normal
+1 Completed
+2 Archived"
+"Folder Name","List Name","Title","Kind","Tags","Content","Is Check list","Start Date","Due Date","Reminder","Repeat","Priority","Status","Created Time","Completed Time","Order","Timezone","Is All Day","Is Floating","Column Name","Column Order","View Mode","taskId","parentId"
+"","Work","Send the report","TEXT","","Numbers from Q4","N","","2026-12-09T23:00:00+0000","","","5","0","2026-12-01T10:00:00+0000","","-2","Europe/Vienna","true","false","","","list","t1",""
+"","Work","Pack","CHECKLIST","","▫Laptop
+▪Charger","Y","","","","","0","0","2026-12-01T10:00:00+0000","","-1","Europe/Vienna","","false","","","list","t2",""
+"","Work","Proofread","TEXT","","","N","","","","","0","2","2026-12-01T10:00:00+0000","2026-12-02T10:00:00+0000","1","Europe/Vienna","","false","","","list","t3","t1"
+"","Home","Stretch","TEXT","","","N","","2026-12-08T23:00:00+0000","","RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,WE","0","0","2026-12-01T10:00:00+0000","","0","Europe/Vienna","true","false","","","list","t4",""

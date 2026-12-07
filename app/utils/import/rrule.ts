@@ -25,8 +25,10 @@ export function parseRrule(value: unknown): ImportedRepeat | undefined {
   const weekdays = [...new Set(byDay.map((day) => WEEKDAYS.indexOf(day)))].sort()
   if (weekdays.length) {
     if (freq === 'monthly' || freq === 'yearly') return undefined
-    if (freq === 'daily' && repeat.interval > 1) return undefined
-    if (weekdays.length < 7) {
+    const everyDay = weekdays.length === 7
+    if (freq === 'weekly') repeat.weekdays = weekdays
+    else if (!everyDay && repeat.interval > 1) return undefined
+    else if (!everyDay) {
       repeat.freq = 'weekly'
       repeat.weekdays = weekdays
     }

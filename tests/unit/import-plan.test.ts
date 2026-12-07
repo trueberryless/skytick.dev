@@ -336,4 +336,43 @@ describe('planImport', () => {
     expect(plan.todos).toEqual([])
     expect(plan.skipped).toBe(0)
   })
+
+  it('reopens a completed task when an open subtask is added to it', () => {
+    const plan = planImport(
+      [list('Home', [createTask('Move', { children: [createTask('Book van')] })])],
+      { includeDone: true, merge: true },
+      context({
+        lists: [{ rkey: 'h', value: { name: 'Home', createdAt: NOW } }],
+        todos: [{ rkey: 'move', value: { list: 'h', text: 'Move', done: true, doneAt: NOW, createdAt: NOW } }],
+      }),
+    )
+    expect(plan.reopen).toEqual(['move'])
+    expect(plan.todos.map((t) => [t.value.text, t.value.parent])).toEqual([['Book van', 'move']])
+  })
+
+  it('adds new subtasks under an occurrence that already exists', () => {
+    const imported = createList('Home', 'skytick', [
+      createTask('Feed the cat', {
+        occurrence: { rule: 0, on: '2026-12-07' },
+        children: [createTask('Wash the bowl')],
+      }),
+    ])
+    imported.rules = [{ text: 'Feed', freq: 'daily', interval: 1, startOn: '2026-01-01' }]
+    const existing = occurrenceRkey('rf', '2026-12-07')
+    const plan = planImport(
+      [imported],
+      { includeDone: true, merge: true },
+      context({
+        lists: [{ rkey: 'h', value: { name: 'Home', createdAt: NOW } }],
+        rules: [
+          {
+            rkey: 'rf',
+            value: { list: 'h', text: 'Feed', freq: 'daily', interval: 1, startOn: '2026-01-01', createdAt: NOW },
+          },
+        ],
+        todos: [{ rkey: existing, value: { list: 'h', text: 'Feed', done: false, createdAt: NOW } }],
+      }),
+    )
+    expect(plan.todos.map((t) => [t.value.text, t.value.parent])).toEqual([['Wash the bowl', existing]])
+  })
 })

@@ -34,7 +34,8 @@ export function useImport() {
 
   async function run(lists: ImportedList[], options: ImportOptions): Promise<ImportPlan> {
     const result = plan(lists, options)
-    if (result.lists.length || result.todos.length || result.rules.length) await importPlan(result)
+    if (result.lists.length || result.todos.length || result.rules.length || result.reopen.length)
+      await importPlan(result)
     return result
   }
 

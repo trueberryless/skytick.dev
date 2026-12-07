@@ -96,9 +96,10 @@ describe('useImport', () => {
 
   it('keeps a saved import when it cannot be queued for sync', async () => {
     signIn()
+    useHydrated().value = true
     const { todos, importer } = await setup()
     await todos.load()
-    vi.spyOn(getDb().outbox, 'bulkPut').mockRejectedValueOnce(new Error('quota'))
+    const bulkPut = vi.spyOn(getDb().outbox, 'bulkPut').mockRejectedValueOnce(new Error('quota'))
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     const result = await importer.read([], 'Kept', 'Imported')
 
@@ -106,6 +107,7 @@ describe('useImport', () => {
       todos: [{ value: { text: 'Kept' } }],
     })
     expect((await getDb().todos.toArray()).some((t) => t.value.text === 'Kept')).toBe(true)
+    expect(bulkPut).toHaveBeenCalled()
   })
 
   it('does nothing when the plan is empty', async () => {
@@ -113,7 +115,40 @@ describe('useImport', () => {
     await todos.load()
     const lists = todos.activeLists.value.length
     const plan = await importer.run([], { includeDone: true, merge: true })
-    expect(plan).toEqual({ lists: [], rules: [], skipped: 0, todos: [] })
+    expect(plan).toEqual({ lists: [], reopen: [], rules: [], skipped: 0, todos: [] })
     expect(todos.activeLists.value).toHaveLength(lists)
+  })
+
+  it('reopens a completed task in the store when an imported subtask lands under it', async () => {
+    const { todos, importer } = await setup()
+    await todos.load()
+    const rkey = (await todos.addTodo('Move'))!
+    await todos.toggleTodo(rkey)
+    const list = todos.activeLists.value[0]!.value.name
+    const result = await importer.read([], `# ${list}\n- Move\n  - Book van`, 'Imported')
+    await importer.run(result.lists, { includeDone: true, merge: true })
+    expect(todos.todos.value.find((t) => t.rkey === rkey)!.value).toMatchObject({ done: false })
+    expect(todos.todos.value.find((t) => t.value.text === 'Book van')!.value.parent).toBe(rkey)
+  })
+})
+
+describe('moving tasks between lists', () => {
+  it('moves subtasks at every depth', async () => {
+    const { todos } = await setup()
+    await todos.load()
+    const work = (await todos.addList('Work'))!
+    const home = todos.activeLists.value[0]!.rkey
+    const a = (await todos.addTodo('A', { listId: home }))!
+    const b = (await todos.addTodo('B', { listId: home, parent: a }))!
+    await todos.addTodo('C', { listId: home, parent: b })
+    await todos.moveTodo(a, work)
+    expect(todos.todos.value.map((t) => [t.value.text, t.value.list === work])).toEqual(
+      expect.arrayContaining([
+        ['A', true],
+        ['B', true],
+        ['C', true],
+      ]),
+    )
+    expect(todos.todos.value.find((t) => t.value.text === 'C')!.value.parent).toBe(b)
   })
 })

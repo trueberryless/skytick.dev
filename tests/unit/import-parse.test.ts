@@ -392,4 +392,18 @@ describe('parseImport', () => {
     expect(result.lists.map((l) => l.name)).toEqual(['ok'])
     expect(result.unreadable).toEqual(['broken.json', 'Google Keep'])
   })
+
+  it('keeps untitled checklists apart from the list of ordinary notes', async () => {
+    const checklist = JSON.stringify({
+      userEditedTimestampUsec: 1,
+      title: '',
+      listContent: [{ text: 'Socks', isChecked: false }],
+    })
+    const note = JSON.stringify({ userEditedTimestampUsec: 1, title: 'Call Sam', textContent: '' })
+    const { lists } = await parse({ name: 'a.json', data: checklist }, { name: 'b.json', data: note })
+    expect(lists.map((l) => [l.name, l.tasks.map((t) => t.text)])).toEqual([
+      ['Google Keep', ['Call Sam']],
+      ['Google Keep', ['Socks']],
+    ])
+  })
 })

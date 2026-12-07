@@ -76,6 +76,12 @@ describe('parseRrule', () => {
     })
     expect(parseRrule('FREQ=MONTHLY;BYMONTHDAY=31')).toEqual({ freq: 'monthly', interval: 1, monthDay: 31 })
     expect(parseRrule('FREQ=DAILY;BYDAY=SA,SU')).toEqual({ freq: 'weekly', interval: 1, weekdays: [0, 6] })
+    expect(parseRrule('FREQ=DAILY;INTERVAL=2;BYDAY=SU,MO,TU,WE,TH,FR,SA')).toEqual({ freq: 'daily', interval: 2 })
+    expect(parseRrule('FREQ=WEEKLY;INTERVAL=2;BYDAY=SU,MO,TU,WE,TH,FR,SA')).toEqual({
+      freq: 'weekly',
+      interval: 2,
+      weekdays: [0, 1, 2, 3, 4, 5, 6],
+    })
     expect(parseRrule('FREQ=YEARLY;INTERVAL=5000')).toEqual({ freq: 'yearly', interval: 999 })
     expect(parseRrule('FREQ=DAILY;INTERVAL=abc')).toEqual({ freq: 'daily', interval: 1 })
   })

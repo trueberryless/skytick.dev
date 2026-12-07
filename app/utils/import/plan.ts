@@ -25,15 +25,17 @@ export interface ImportContext {
 
 export interface ImportPlan {
   lists: { rkey: string; value: ListValue }[]
+  reopen: string[]
   rules: { rkey: string; value: RecurrenceValue }[]
   skipped: number
   todos: { rkey: string; value: TodoValue }[]
 }
 
 export function planImport(imported: ImportedList[], options: ImportOptions, context: ImportContext): ImportPlan {
-  const plan: ImportPlan = { lists: [], rules: [], skipped: 0, todos: [] }
+  const plan: ImportPlan = { lists: [], reopen: [], rules: [], skipped: 0, todos: [] }
   const targets = new Map<string, Target>()
   const taken = new Set(context.todos.map((t) => t.rkey))
+  const closed = new Set(context.todos.filter((t) => t.value.done).map((t) => t.rkey))
   let nextListOrder = Math.max(-1, ...context.lists.map((l) => l.value.order ?? 0)) + 1
 
   if (options.merge) {
@@ -55,7 +57,7 @@ export function planImport(imported: ImportedList[], options: ImportOptions, con
       if (options.merge) targets.set(nameKey(name), target)
     }
     const ruleRkeys = addRules(plan, list, target, context)
-    addTasks(plan, list.tasks, { context, options, ruleRkeys, taken, target })
+    addTasks(plan, list.tasks, { closed, context, options, ruleRkeys, taken, target })
   }
 
   return plan
@@ -132,12 +134,15 @@ function addTasks(plan: ImportPlan, tasks: ImportedTask[], state: PlanState, par
 
   const added: [string, string][] = []
   for (const [index, task] of fresh.entries()) {
-    const rkey = addTask(plan, task, { list: target.rkey, order: start + index, parent }, state)
-    if (!rkey) continue
-    added.push([nameKey(truncate(task.text, MAX_TEXT)), rkey])
+    const { created, rkey } = addTask(plan, task, { list: target.rkey, order: start + index, parent }, state)
+    if (created) added.push([nameKey(truncate(task.text, MAX_TEXT)), rkey])
     addTasks(plan, task.children, state, rkey)
   }
   for (const [key, rkey] of added) if (!group.has(key)) group.set(key, rkey)
+  if (parent && state.closed.has(parent) && fresh.some((task) => !task.done)) {
+    state.closed.delete(parent)
+    plan.reopen.push(parent)
+  }
 }
 
 function visibleTasks(tasks: ImportedTask[], includeDone: boolean): ImportedTask[] {
@@ -150,7 +155,7 @@ function addTask(
   task: ImportedTask,
   place: { list: string; order: number; parent: string },
   state: PlanState,
-): string | undefined {
+): { created: boolean; rkey: string } {
   const { context } = state
   const dueOn = dayFromText(task.dueOn)
   const value: TodoValue = {
@@ -175,7 +180,7 @@ function addTask(
   const rkey = occurrence ? occurrenceRkey(occurrence.rule, occurrence.on) : context.newRkey()
   if (state.taken.has(rkey)) {
     plan.skipped++
-    return undefined
+    return { created: false, rkey }
   }
   state.taken.add(rkey)
   if (occurrence) {
@@ -185,7 +190,7 @@ function addTask(
   }
   plan.todos.push({ rkey, value })
 
-  return rkey
+  return { created: true, rkey }
 }
 
 function occurrenceOf(
@@ -274,6 +279,7 @@ interface Target {
 }
 
 interface PlanState {
+  closed: Set<string>
   context: ImportContext
   options: ImportOptions
   ruleRkeys: (string | undefined)[]

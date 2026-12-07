@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import type { ImportedList, ImportedTask, ImportResult, ImportSource } from '~/utils/import/types'
+import { countTasks, includesDoneByDefault } from '~/utils/import/summary'
+import type { ImportedList, ImportResult, ImportSource } from '~/utils/import/types'
 
 const SOURCE_NAMES: Record<ImportSource, string> = {
   csv: 'CSV',
@@ -61,14 +62,6 @@ watch(open, (value) => {
   result.value = null
 })
 
-function countTasks(list: ImportedList, onlyDone = false): number {
-  return countIn(list.tasks, onlyDone)
-}
-
-function countIn(tasks: ImportedTask[], onlyDone: boolean): number {
-  return tasks.reduce((sum, task) => sum + (!onlyDone || task.done ? 1 : 0) + countIn(task.children, onlyDone), 0)
-}
-
 function sourceLabel(list: ImportedList): string {
   return SOURCE_NAMES[list.source] || t('import.plainText')
 }
@@ -103,9 +96,7 @@ async function readInput() {
     if (current !== session) return
     result.value = next
     selected.value = new Set(next.lists.map((_, i) => i))
-    includeDone.value = next.lists.every(
-      (list) => list.source === 'skytick' || countTasks(list) === countTasks(list, true),
-    )
+    includeDone.value = includesDoneByDefault(next.lists)
   } catch (error) {
     if (current === session) toast.add({ title: t('import.error'), description: String(error), color: 'error' })
   } finally {
@@ -114,6 +105,7 @@ async function readInput() {
 }
 
 async function runImport() {
+  const current = session
   busy.value = true
   try {
     const done = await run(chosenLists.value, { includeDone: includeDone.value, merge: merge.value })
@@ -123,11 +115,11 @@ async function runImport() {
       icon: 'i-lucide-check',
       color: 'success',
     })
-    open.value = false
+    if (current === session) open.value = false
   } catch (error) {
     toast.add({ title: t('import.error'), description: String(error), color: 'error' })
   } finally {
-    busy.value = false
+    if (current === session) busy.value = false
   }
 }
 </script>

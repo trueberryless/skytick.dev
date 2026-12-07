@@ -36,6 +36,7 @@ export function planImport(imported: ImportedList[], options: ImportOptions, con
   const targets = new Map<string, Target>()
   const taken = new Set(context.todos.map((t) => t.rkey))
   const closed = new Set(context.todos.filter((t) => t.value.done).map((t) => t.rkey))
+  const owners = new Map(context.todos.map((t) => [t.rkey, t.value.list]))
   let nextListOrder = Math.max(-1, ...context.lists.map((l) => l.value.order ?? 0)) + 1
 
   if (options.merge) {
@@ -57,7 +58,7 @@ export function planImport(imported: ImportedList[], options: ImportOptions, con
       if (options.merge) targets.set(nameKey(name), target)
     }
     const ruleRkeys = addRules(plan, list, target, context)
-    addTasks(plan, list.tasks, { closed, context, options, ruleRkeys, taken, target })
+    addTasks(plan, list.tasks, { closed, context, options, owners, ruleRkeys, taken, target })
   }
 
   return plan
@@ -133,13 +134,17 @@ function addTasks(plan: ImportPlan, tasks: ImportedTask[], state: PlanState, par
   else target.topOrder = start
 
   const added: [string, string][] = []
+  let addedOpen = false
   for (const [index, task] of fresh.entries()) {
     const { created, rkey } = addTask(plan, task, { list: target.rkey, order: start + index, parent }, state)
-    if (created) added.push([nameKey(truncate(task.text, MAX_TEXT)), rkey])
+    if (created) {
+      added.push([nameKey(truncate(task.text, MAX_TEXT)), rkey])
+      addedOpen ||= !task.done
+    }
     addTasks(plan, task.children, state, rkey)
   }
   for (const [key, rkey] of added) if (!group.has(key)) group.set(key, rkey)
-  if (parent && state.closed.has(parent) && fresh.some((task) => !task.done)) {
+  if (parent && addedOpen && state.closed.has(parent)) {
     state.closed.delete(parent)
     plan.reopen.push(parent)
   }
@@ -180,9 +185,10 @@ function addTask(
   const rkey = occurrence ? occurrenceRkey(occurrence.rule, occurrence.on) : context.newRkey()
   if (state.taken.has(rkey)) {
     plan.skipped++
-    return { created: false, rkey }
+    return { created: false, rkey: state.owners.get(rkey) === place.list ? rkey : place.parent }
   }
   state.taken.add(rkey)
+  state.owners.set(rkey, place.list)
   if (occurrence) {
     value.recurrence = occurrence.rule
     value.occurrenceOn = occurrence.on
@@ -282,6 +288,7 @@ interface PlanState {
   closed: Set<string>
   context: ImportContext
   options: ImportOptions
+  owners: Map<string, string>
   ruleRkeys: (string | undefined)[]
   taken: Set<string>
   target: Target

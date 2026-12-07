@@ -8,7 +8,7 @@ import '../support/reset'
 const { read, run } = vi.hoisted(() => ({ read: vi.fn(), run: vi.fn() }))
 
 mockNuxtImport('useImport', () => () => ({
-  plan: () => ({ lists: [], reopen: [], rules: [], skipped: 0, todos: [] }),
+  plan: () => ({ lists: [], reopen: [], rules: [], skipped: 0, todos: [{ rkey: 'a', value: {} }] }),
   read,
   run,
 }))
@@ -78,5 +78,32 @@ describe('ImportDialog', () => {
     await nextTick()
     expect(useImportDialog().value).toBe(true)
     expect(document.querySelector('textarea')!.value).toBe('Anything')
+  })
+
+  it('does not close a newer dialog when an earlier import finishes late', async () => {
+    await mountDialog()
+    const open = useImportDialog()
+    const slow = deferred<{ todos: unknown[] }>()
+    read.mockResolvedValue(result('Trip'))
+    run.mockReturnValueOnce(slow.promise)
+
+    await continueWith('Old')
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Trip'))
+    const importButton = [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find((b) =>
+      b.textContent?.includes('Import 1 task'),
+    )!
+    importButton.click()
+    await vi.waitFor(() => expect(run).toHaveBeenCalled())
+    open.value = false
+    await nextTick()
+    open.value = true
+    await nextTick()
+    await continueWith('New')
+    await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2))
+    slow.resolve({ todos: [] })
+    await slow.promise
+    await nextTick()
+
+    expect(open.value).toBe(true)
   })
 })

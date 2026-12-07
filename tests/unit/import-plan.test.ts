@@ -375,4 +375,48 @@ describe('planImport', () => {
     )
     expect(plan.todos.map((t) => [t.value.text, t.value.parent])).toEqual([['Wash the bowl', existing]])
   })
+
+  it('does not reopen a completed task when its imported subtasks already exist', () => {
+    const plan = planImport(
+      [list('Home', [createTask('Move', { children: [createTask('Book van')] })])],
+      { includeDone: true, merge: true },
+      context({
+        lists: [{ rkey: 'h', value: { name: 'Home', createdAt: NOW } }],
+        todos: [
+          { rkey: 'move', value: { list: 'h', text: 'Move', done: true, doneAt: NOW, createdAt: NOW } },
+          { rkey: 'van', value: { list: 'h', text: 'Book van', parent: 'move', done: false, createdAt: NOW } },
+        ],
+      }),
+    )
+    expect(plan.reopen).toEqual([])
+    expect(plan.todos).toEqual([])
+  })
+
+  it('keeps subtasks in the target list when the matching occurrence lives in another list', () => {
+    const imported = createList('Home', 'skytick', [
+      createTask('Feed', { occurrence: { rule: 0, on: '2026-12-07' }, children: [createTask('Wash the bowl')] }),
+    ])
+    imported.rules = [{ text: 'Feed', freq: 'daily', interval: 1, startOn: '2026-01-01' }]
+    const moved = occurrenceRkey('rf', '2026-12-07')
+    const plan = planImport(
+      [imported],
+      { includeDone: true, merge: true },
+      context({
+        lists: [
+          { rkey: 'h', value: { name: 'Home', createdAt: NOW } },
+          { rkey: 'w', value: { name: 'Work', createdAt: NOW } },
+        ],
+        rules: [
+          {
+            rkey: 'rf',
+            value: { list: 'h', text: 'Feed', freq: 'daily', interval: 1, startOn: '2026-01-01', createdAt: NOW },
+          },
+        ],
+        todos: [{ rkey: moved, value: { list: 'w', text: 'Feed', done: false, createdAt: NOW } }],
+      }),
+    )
+    expect(plan.todos.map((t) => [t.value.text, t.value.list, t.value.parent ?? null])).toEqual([
+      ['Wash the bowl', 'h', null],
+    ])
+  })
 })

@@ -23,6 +23,5 @@ const model = defineModel<string>({ required: true })
         <input v-model="model" type="color" class="sr-only" :aria-label="$t('settings.customColor')" />
       </label>
     </div>
-    <p class="text-muted text-xs">{{ $t('settings.accentLocal') }}</p>
   </div>
 </template>

@@ -12,9 +12,16 @@ const props = defineProps<{
   listIcon?: string
   listName?: string
   row: TodoRow
+  shiftable?: boolean
   subtask?: boolean
 }>()
-const emit = defineEmits<{ drag: [event: PointerEvent]; nudge: [delta: number]; open: []; toggle: [] }>()
+const emit = defineEmits<{
+  drag: [event: PointerEvent]
+  nudge: [delta: number]
+  open: []
+  shift: [delta: number]
+  toggle: []
+}>()
 
 const { t } = useI18n()
 const { current } = useLocale()
@@ -44,6 +51,14 @@ const reminder = computed(() => {
 const link = computed(() => (value.value.link ? linkLabel(value.value.link) : ''))
 const hasMeta = computed(() => Boolean(props.listName || repeating.value || due.value || reminder.value || link.value))
 
+const landed = useLandedTask()
+
+function shiftBy(event: KeyboardEvent, delta: number) {
+  if (!props.shiftable) return
+  event.preventDefault()
+  emit('shift', delta)
+}
+
 function openFromRow(event: MouseEvent) {
   if ((event.target as Element).closest('a, button, input')) return
   emit('open')
@@ -53,7 +68,12 @@ function openFromRow(event: MouseEvent) {
 <template>
   <div
     class="task-row group"
-    :class="{ 'task-done': checked, 'task-lifted': lifted, 'task-subtask': subtask }"
+    :class="{
+      'task-done': checked,
+      'task-lifted': lifted,
+      'task-subtask': subtask,
+      'task-landed': landed === row.rkey,
+    }"
     :data-todo="row.rkey"
     @click="openFromRow"
   >
@@ -66,6 +86,8 @@ function openFromRow(event: MouseEvent) {
       @pointerdown="emit('drag', $event)"
       @keydown.up.prevent="emit('nudge', -1)"
       @keydown.down.prevent="emit('nudge', 1)"
+      @keydown.left="shiftBy($event, -1)"
+      @keydown.right="shiftBy($event, 1)"
     >
       <UIcon name="i-lucide-grip-vertical" class="size-4" aria-hidden="true" />
     </button>

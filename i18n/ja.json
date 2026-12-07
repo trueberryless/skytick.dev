@@ -45,7 +45,8 @@
     "starTodo": "選択中のタスクにスターを付ける・外す",
     "openTodo": "選択中のタスクを開く",
     "renameList": "リストの名前を変更",
-    "shareList": "リストを共有"
+    "shareList": "リストを共有",
+    "cycleView": "表示を切り替え"
   },
   "history": {
     "undo": "元に戻す",
@@ -111,7 +112,6 @@
     "expired": "セッションの有効期限が切れました。同期を続けるには、もう一度サインインしてください。"
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "利用規約",
     "privacy": "プライバシー",
     "builtOn": "ATprotoを利用しています",
@@ -159,7 +159,9 @@
     "emptyBody": "上で最初のタスクを追加しましょう。",
     "allDoneBody": "お疲れさまです。完了したタスクは下にあります。",
     "emptyStarred": "スター付きのタスクはありません",
-    "emptyStarredBody": "タスクにスターを付けると、どのリストにあってもここに表示されます。"
+    "emptyStarredBody": "タスクにスターを付けると、どのリストにあってもここに表示されます。",
+    "announceMovedTo": "{text} を {list} に移動しました。",
+    "addTo": "{list} にタスクを追加"
   },
   "lists": {
     "defaultName": "タスク",
@@ -235,7 +237,12 @@
       "projects": "プロジェクト",
       "wins": "達成",
       "languages": "言語"
-    }
+    },
+    "switch": "リストを切り替え",
+    "reorder": "{name} を並べ替え",
+    "announceMoved": "{name} は {total} 件中 {position} 番目になりました。",
+    "newName": "新しいリスト",
+    "openCount": "未完了のタスク："
   },
   "recurrence": {
     "title": "繰り返し",
@@ -291,7 +298,6 @@
     "language": "言語",
     "languageHint": "翻訳の多くはAIによる下書きです。",
     "accentColor": "アクセントカラー",
-    "accentLocal": "このデバイスに保存されます。",
     "customColor": "カスタムカラー",
     "accents": {
       "Blue": "ブルー",
@@ -319,7 +325,18 @@
     "deleteLocal": "ローカルデータを削除",
     "deleteAllError": "すべてを削除できませんでした",
     "deleteAllDone": "すべてのデータを削除しました",
-    "deleteAllDoneBody": "タスクをこのデバイスとアカウントから削除しました。"
+    "deleteAllDoneBody": "タスクをこのデバイスとアカウントから削除しました。",
+    "syncedNote": "設定はアカウントに保存され、どのデバイスでも同じになります。",
+    "localNote": "設定はこのデバイスに保存されています。サインインすると、ほかのデバイスでも使えます。",
+    "view": "表示",
+    "views": {
+      "focus": "フォーカス",
+      "lists": "リスト",
+      "board": "ボード"
+    },
+    "viewEverywhere": "すべての画面",
+    "viewOnPhones": "スマートフォンでは{view}",
+    "viewPair": "大きな画面では{wide}、スマートフォンでは{compact}"
   },
   "welcome": {
     "title": "Skytickへようこそ",

@@ -45,7 +45,8 @@
     "starTodo": "Lagyan o alisin ang bituin ng napiling gawain",
     "openTodo": "Buksan ang napiling gawain",
     "renameList": "Palitan ang pangalan ng listahan",
-    "shareList": "Ibahagi ang listahan"
+    "shareList": "Ibahagi ang listahan",
+    "cycleView": "Palitan ang view"
   },
   "history": {
     "undo": "I-undo",
@@ -111,7 +112,6 @@
     "expired": "Nag-expire ang iyong session. Mag-sign in ulit para magpatuloy ang pag-sync."
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "Mga Tuntunin",
     "privacy": "Privacy",
     "builtOn": "Gumagana sa ATproto",
@@ -159,7 +159,9 @@
     "emptyBody": "Idagdag ang una mong gawain sa itaas.",
     "allDoneBody": "Magaling. Nasa ibaba ang mga natapos mong gawain.",
     "emptyStarred": "Walang gawaing may bituin",
-    "emptyStarredBody": "Lagyan ng bituin ang isang gawain para makita ito rito, kahit saang listahan ito naroon."
+    "emptyStarredBody": "Lagyan ng bituin ang isang gawain para makita ito rito, kahit saang listahan ito naroon.",
+    "announceMovedTo": "Inilipat ang {text} sa {list}.",
+    "addTo": "Magdagdag ng gawain sa {list}"
   },
   "lists": {
     "defaultName": "Mga gawain",
@@ -235,7 +237,12 @@
       "projects": "Mga proyekto",
       "wins": "Mga tagumpay",
       "languages": "Mga wika"
-    }
+    },
+    "switch": "Lumipat ng listahan",
+    "reorder": "Ayusin ang {name}",
+    "announceMoved": "Nasa posisyon {position} sa {total} na ang {name}.",
+    "newName": "Bagong listahan",
+    "openCount": "Mga bukas na gawain:"
   },
   "recurrence": {
     "title": "Ulitin",
@@ -291,7 +298,6 @@
     "language": "Wika",
     "languageHint": "Karamihan sa mga salin ay mga draft ng AI.",
     "accentColor": "Kulay ng accent",
-    "accentLocal": "Naka-save sa device na ito.",
     "customColor": "Custom na kulay",
     "accents": {
       "Blue": "Asul",
@@ -319,7 +325,18 @@
     "deleteLocal": "Burahin ang lokal na data",
     "deleteAllError": "Hindi nabura ang lahat",
     "deleteAllDone": "Nabura na ang lahat ng data mo",
-    "deleteAllDoneBody": "Natanggal na ang mga gawain mo sa device na ito at sa account mo."
+    "deleteAllDoneBody": "Natanggal na ang mga gawain mo sa device na ito at sa account mo.",
+    "syncedNote": "Naka-save sa account mo ang mga setting at sumusunod sa iyo sa bawat device.",
+    "localNote": "Naka-save sa device na ito ang mga setting mo. Mag-sign in para dalhin ang mga ito sa iba mong device.",
+    "view": "View",
+    "views": {
+      "focus": "Focus",
+      "lists": "Mga listahan",
+      "board": "Board"
+    },
+    "viewEverywhere": "Sa bawat screen",
+    "viewOnPhones": "{view} sa mga phone",
+    "viewPair": "{wide} sa malalaking screen, {compact} sa mga phone"
   },
   "welcome": {
     "title": "Maligayang pagdating sa Skytick",

@@ -379,6 +379,25 @@ export function useTodos() {
     }
   }
 
+  async function doTransferTodo(rkey: string, listId: string, targetIndex: number) {
+    const row = todos.value.find((x) => x.rkey === rkey)
+    if (!row) return
+    if (row.value.list !== listId) await doMoveTodo(rkey, listId)
+    await doReorderTodo(rkey, targetIndex)
+  }
+
+  async function doReorderList(rkey: string, targetIndex: number) {
+    const group = activeLists.value.map((l) => ({ rkey: l.rkey, order: l.value.order ?? 0 }))
+    const now = stamp()
+    for (const change of planReorder(group, rkey, targetIndex)) {
+      const row = listById(change.rkey)
+      if (!row) continue
+      const value: ListValue = { ...row.value, order: change.order, updatedAt: now }
+      setList(change.rkey, value)
+      await save('list', change.rkey, value)
+    }
+  }
+
   async function doClearDone(listId: string) {
     const done = todos.value.filter((x) => x.value.list === listId && x.value.done)
     for (const row of done) await doRemoveTodo(row.rkey)
@@ -642,6 +661,9 @@ export function useTodos() {
     removeTodo: (rkey: string) => track(() => doRemoveTodo(rkey)),
     moveTodo: (rkey: string, listId: string) => track(() => doMoveTodo(rkey, listId)),
     reorderTodo: (rkey: string, targetIndex: number) => track(() => doReorderTodo(rkey, targetIndex)),
+    transferTodo: (rkey: string, listId: string, targetIndex: number) =>
+      track(() => doTransferTodo(rkey, listId, targetIndex)),
+    reorderList: (rkey: string, targetIndex: number) => track(() => doReorderList(rkey, targetIndex)),
     clearDone: (listId: string) => track(() => doClearDone(listId)),
     addList: (name: string) => track(() => doAddList(name)),
     renameList: (rkey: string, name: string) => track(() => doRenameList(rkey, name)),

@@ -45,7 +45,8 @@
     "starTodo": "Aggiungi o togli la stella all'attività selezionata",
     "openTodo": "Apri l'attività selezionata",
     "renameList": "Rinomina la lista",
-    "shareList": "Condividi la lista"
+    "shareList": "Condividi la lista",
+    "cycleView": "Cambia vista"
   },
   "history": {
     "undo": "Annulla",
@@ -111,7 +112,6 @@
     "expired": "La sessione è scaduta. Accedi di nuovo per continuare a sincronizzare."
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "Termini",
     "privacy": "Privacy",
     "builtOn": "Basato su ATproto",
@@ -159,7 +159,9 @@
     "emptyBody": "Aggiungi la tua prima attività qui sopra.",
     "allDoneBody": "Ottimo lavoro. Le attività completate sono qui sotto.",
     "emptyStarred": "Nessuna attività con stella",
-    "emptyStarredBody": "Aggiungi una stella a un'attività per vederla qui, in qualunque lista si trovi."
+    "emptyStarredBody": "Aggiungi una stella a un'attività per vederla qui, in qualunque lista si trovi.",
+    "announceMovedTo": "{text} spostata in {list}.",
+    "addTo": "Aggiungi un’attività a {list}"
   },
   "lists": {
     "defaultName": "Attività",
@@ -235,7 +237,12 @@
       "projects": "Progetti",
       "wins": "Successi",
       "languages": "Lingue"
-    }
+    },
+    "switch": "Cambia lista",
+    "reorder": "Riordina {name}",
+    "announceMoved": "{name} è ora in posizione {position} di {total}.",
+    "newName": "Nuova lista",
+    "openCount": "Attività aperte:"
   },
   "recurrence": {
     "title": "Ripeti",
@@ -291,7 +298,6 @@
     "language": "Lingua",
     "languageHint": "La maggior parte delle traduzioni sono bozze generate dall'IA.",
     "accentColor": "Colore principale",
-    "accentLocal": "Salvato su questo dispositivo.",
     "customColor": "Colore personalizzato",
     "accents": {
       "Blue": "Blu",
@@ -319,7 +325,18 @@
     "deleteLocal": "Elimina i dati locali",
     "deleteAllError": "Impossibile eliminare tutto",
     "deleteAllDone": "Tutti i tuoi dati sono stati eliminati",
-    "deleteAllDoneBody": "Le tue attività sono state rimosse da questo dispositivo e dal tuo account."
+    "deleteAllDoneBody": "Le tue attività sono state rimosse da questo dispositivo e dal tuo account.",
+    "syncedNote": "Le tue impostazioni sono salvate nel tuo account e ti seguono su ogni dispositivo.",
+    "localNote": "Le tue impostazioni sono salvate su questo dispositivo. Accedi per portarle sugli altri tuoi dispositivi.",
+    "view": "Vista",
+    "views": {
+      "focus": "Focus",
+      "lists": "Liste",
+      "board": "Bacheca"
+    },
+    "viewEverywhere": "Su ogni schermo",
+    "viewOnPhones": "{view} sui telefoni",
+    "viewPair": "{wide} sugli schermi grandi, {compact} sui telefoni"
   },
   "welcome": {
     "title": "Benvenuto in Skytick",

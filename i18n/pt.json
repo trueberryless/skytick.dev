@@ -45,7 +45,8 @@
     "starTodo": "Marcar ou desmarcar com estrela a tarefa selecionada",
     "openTodo": "Abrir a tarefa selecionada",
     "renameList": "Mudar o nome da lista",
-    "shareList": "Partilhar a lista"
+    "shareList": "Partilhar a lista",
+    "cycleView": "Trocar a visualização"
   },
   "history": {
     "undo": "Desfazer",
@@ -111,7 +112,6 @@
     "expired": "Sua sessão expirou. Entre novamente para continuar sincronizando."
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "Termos",
     "privacy": "Privacidade",
     "builtOn": "Baseado no ATproto",
@@ -159,7 +159,9 @@
     "emptyBody": "Adiciona a tua primeira tarefa acima.",
     "allDoneBody": "Bom trabalho. As tuas tarefas concluídas estão abaixo.",
     "emptyStarred": "Nenhuma tarefa com estrela",
-    "emptyStarredBody": "Marca uma tarefa com estrela para a veres aqui, seja qual for a lista."
+    "emptyStarredBody": "Marca uma tarefa com estrela para a veres aqui, seja qual for a lista.",
+    "announceMovedTo": "{text} foi movida para {list}.",
+    "addTo": "Adicionar uma tarefa a {list}"
   },
   "lists": {
     "defaultName": "Tarefas",
@@ -235,7 +237,12 @@
       "projects": "Projetos",
       "wins": "Conquistas",
       "languages": "Línguas"
-    }
+    },
+    "switch": "Trocar de lista",
+    "reorder": "Reordenar {name}",
+    "announceMoved": "{name} agora está na posição {position} de {total}.",
+    "newName": "Nova lista",
+    "openCount": "Tarefas abertas:"
   },
   "recurrence": {
     "title": "Repetir",
@@ -291,7 +298,6 @@
     "language": "Idioma",
     "languageHint": "A maioria das traduções são rascunhos de IA.",
     "accentColor": "Cor de destaque",
-    "accentLocal": "Guardado neste dispositivo.",
     "customColor": "Cor personalizada",
     "accents": {
       "Blue": "Azul",
@@ -319,7 +325,18 @@
     "deleteLocal": "Eliminar dados locais",
     "deleteAllError": "Não foi possível eliminar tudo",
     "deleteAllDone": "Todos os teus dados foram eliminados",
-    "deleteAllDoneBody": "As tuas tarefas foram removidas deste dispositivo e da tua conta."
+    "deleteAllDoneBody": "As tuas tarefas foram removidas deste dispositivo e da tua conta.",
+    "syncedNote": "Suas configurações ficam salvas na sua conta e acompanham você em todos os dispositivos.",
+    "localNote": "Suas configurações ficam salvas neste dispositivo. Entre para levá-las aos seus outros dispositivos.",
+    "view": "Visualização",
+    "views": {
+      "focus": "Foco",
+      "lists": "Listas",
+      "board": "Quadro"
+    },
+    "viewEverywhere": "Em todas as telas",
+    "viewOnPhones": "{view} em celulares",
+    "viewPair": "{wide} em telas maiores, {compact} em celulares"
   },
   "welcome": {
     "title": "Bem-vindo ao Skytick",

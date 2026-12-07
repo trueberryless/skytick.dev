@@ -45,7 +45,8 @@
     "starTodo": "Gefocuste taak met ster markeren of ster weghalen",
     "openTodo": "Gefocuste taak openen",
     "renameList": "Lijst hernoemen",
-    "shareList": "Lijst delen"
+    "shareList": "Lijst delen",
+    "cycleView": "Weergave wisselen"
   },
   "history": {
     "undo": "Ongedaan maken",
@@ -111,7 +112,6 @@
     "expired": "Je sessie is verlopen. Log opnieuw in om te blijven synchroniseren."
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "Voorwaarden",
     "privacy": "Privacy",
     "builtOn": "Mogelijk gemaakt door ATproto",
@@ -159,7 +159,9 @@
     "emptyBody": "Voeg hierboven je eerste taak toe.",
     "allDoneBody": "Goed gedaan. Je voltooide taken staan hieronder.",
     "emptyStarred": "Geen taken met ster",
-    "emptyStarredBody": "Geef een taak een ster om hem hier te zien, op welke lijst hij ook staat."
+    "emptyStarredBody": "Geef een taak een ster om hem hier te zien, op welke lijst hij ook staat.",
+    "announceMovedTo": "{text} is verplaatst naar {list}.",
+    "addTo": "Taak toevoegen aan {list}"
   },
   "lists": {
     "defaultName": "Taken",
@@ -235,7 +237,12 @@
       "projects": "Projecten",
       "wins": "Successen",
       "languages": "Talen"
-    }
+    },
+    "switch": "Andere lijst",
+    "reorder": "{name} verplaatsen",
+    "announceMoved": "{name} staat nu op positie {position} van {total}.",
+    "newName": "Nieuwe lijst",
+    "openCount": "Open taken:"
   },
   "recurrence": {
     "title": "Herhalen",
@@ -291,7 +298,6 @@
     "language": "Taal",
     "languageHint": "De meeste vertalingen zijn AI-concepten.",
     "accentColor": "Accentkleur",
-    "accentLocal": "Opgeslagen op dit apparaat.",
     "customColor": "Eigen kleur",
     "accents": {
       "Blue": "Blauw",
@@ -319,7 +325,18 @@
     "deleteLocal": "Lokale gegevens verwijderen",
     "deleteAllError": "Alles verwijderen is niet gelukt",
     "deleteAllDone": "Al je gegevens zijn verwijderd",
-    "deleteAllDoneBody": "Je taken zijn van dit apparaat en uit je account verwijderd."
+    "deleteAllDoneBody": "Je taken zijn van dit apparaat en uit je account verwijderd.",
+    "syncedNote": "Je instellingen worden in je account bewaard en gaan mee naar al je apparaten.",
+    "localNote": "Je instellingen worden op dit apparaat bewaard. Log in om ze mee te nemen naar je andere apparaten.",
+    "view": "Weergave",
+    "views": {
+      "focus": "Focus",
+      "lists": "Lijsten",
+      "board": "Bord"
+    },
+    "viewEverywhere": "Op elk scherm",
+    "viewOnPhones": "{view} op telefoons",
+    "viewPair": "{wide} op grotere schermen, {compact} op telefoons"
   },
   "welcome": {
     "title": "Welkom bij Skytick",

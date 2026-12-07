@@ -1,7 +1,7 @@
 import type { CollectionName } from '~/utils/records'
 
 export type HistoryScope = 'home' | 'settings'
-export type PrefKey = 'accent' | 'hideDone' | 'locale' | 'singleKey' | 'theme'
+export type PrefKey = 'accent' | 'hideDone' | 'locale' | 'singleKey' | 'theme' | 'views'
 export type Snapshot = Map<string, unknown>
 export type HistoryDirection = 'undo' | 'redo'
 

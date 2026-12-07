@@ -62,6 +62,12 @@ Every list has a home, and its tasks and repeating tasks live in the same place:
 
 Sharing needs the `space:dev.skytick.shared` OAuth scopes. Accounts that signed in before they existed see an "Allow sharing" button, which signs them in again with the extra permission. A PDS only grants a `space:` scope for a space type whose lexicon is published, so publish the lexicons below before deploying a change to them. Until then, sign-in drops the sharing scopes and falls back to private and public lists.
 
+## Settings and views
+
+Settings follow the account. Theme, accent color, language, hiding completed tasks, single-key shortcuts, the lists sorted by date and the view live in one `dev.skytick.preferences` record (record key `self`) in the `dev.skytick.vault` space. A change is saved on the device right away and written to the account a second later. On every sync the copy with the newer `updatedAt` wins. Guests and accounts whose PDS has no spaces keep their settings on the device.
+
+The view is stored separately for phones (`viewCompact`) and larger screens (`viewWide`). The settings offer six combinations, listed in `VIEW_PRESETS` in [`app/utils/views.ts`](app/utils/views.ts), each drawn by [`ViewThumbnail.vue`](app/components/ViewThumbnail.vue). Lists on every screen is the default, and `v` cycles through the combinations.
+
 ## Publishing lexicons
 
 The `dev.skytick.*` record schemas are defined in [`shared/atproto/lexicons.ts`](shared/atproto/lexicons.ts) and published to the account that `_lexicon.skytick.dev` points to. After changing them:

@@ -51,6 +51,37 @@ test('links to the source code and the issue tracker from the settings on a phon
   )
 })
 
+test('shows the board as swipeable columns on a phone', async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('skytick-view', JSON.stringify({ compact: 'board', wide: 'lists' })),
+  )
+  await page.goto('/')
+  await page.getByRole('button', { name: 'New list' }).click()
+  const name = page.getByRole('textbox', { name: 'List name' })
+  await name.fill('Groceries')
+  await name.press('Enter')
+  await expect(page.locator('[data-board-column]')).toHaveCount(2)
+  const first = (await page.locator('[data-board-column]').first().boundingBox())!
+  const second = (await page.locator('[data-board-column]').nth(1).boundingBox())!
+  const viewport = page.viewportSize()!
+  expect(first.width).toBeGreaterThanOrEqual(280)
+  expect(first.x + first.width).toBeLessThan(viewport.width)
+  expect(second.x).toBeLessThan(viewport.width)
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  expect(overflow).toBeLessThanOrEqual(0)
+})
+
+test('hides the list chips in the focus view on a phone', async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('skytick-view', JSON.stringify({ compact: 'focus', wide: 'lists' })),
+  )
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Tasks', level: 1 })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Lists' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Switch list' }).click()
+  await expect(page.getByRole('menuitemcheckbox', { name: 'Starred' })).toBeVisible()
+})
+
 async function addTasks(page: Page, texts: string[]) {
   const field = page.getByRole('textbox', { name: 'Add a task…' })
   for (const text of texts) {

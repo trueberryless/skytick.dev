@@ -43,6 +43,23 @@ function fakeCollection(did: string, nsid: string) {
 
 type Collection = ReturnType<typeof fakeCollection>
 
+function fakeSingleton(did: string, nsid: string) {
+  let value: unknown = null
+  return {
+    get value() {
+      return value
+    },
+    set value(next: unknown) {
+      value = next
+    },
+    get: vi.fn(async () => (value === null ? null : { uri: `at://${did}/${nsid}/self`, rkey: 'self', value })),
+    put: vi.fn(async (next: unknown) => {
+      value = structuredClone(next)
+      return { uri: `at://${did}/${nsid}/self`, cid: 'cid-self', rkey: 'self' }
+    }),
+  }
+}
+
 type Builder = Record<
   Name,
   { create: (v: unknown) => void; put: (k: string, v: unknown) => void; delete: (k: string) => void }
@@ -79,6 +96,7 @@ export function createFakeAirspace(did = 'did:plc:me') {
     batch: fakeBatch(cols),
     vault: {
       ...vaultCols,
+      preferences: fakeSingleton(did, 'dev.skytick.preferences'),
       supported: vi.fn(async () => true),
       batch: fakeBatch({ ...cols, ...vaultCols }),
       manage: {

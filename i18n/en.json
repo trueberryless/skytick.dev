@@ -45,7 +45,8 @@
     "starTodo": "Star or unstar the focused task",
     "openTodo": "Open the focused task",
     "renameList": "Rename the list",
-    "shareList": "Share the list"
+    "shareList": "Share the list",
+    "cycleView": "Switch the view"
   },
   "history": {
     "undo": "Undo",
@@ -111,7 +112,6 @@
     "expired": "Your session expired. Sign in again to keep syncing."
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "Terms",
     "privacy": "Privacy",
     "builtOn": "Built on ATproto",
@@ -159,7 +159,9 @@
     "emptyBody": "Add your first task above.",
     "allDoneBody": "Nice work. Your completed tasks are below.",
     "emptyStarred": "No starred tasks",
-    "emptyStarredBody": "Star a task to see it here, whatever list it's on."
+    "emptyStarredBody": "Star a task to see it here, whatever list it's on.",
+    "announceMovedTo": "{text} moved to {list}.",
+    "addTo": "Add a task to {list}"
   },
   "lists": {
     "defaultName": "Tasks",
@@ -235,7 +237,12 @@
       "projects": "Projects",
       "wins": "Wins",
       "languages": "Languages"
-    }
+    },
+    "switch": "Switch list",
+    "reorder": "Reorder {name}",
+    "announceMoved": "{name} moved to position {position} of {total}.",
+    "newName": "New list",
+    "openCount": "Open tasks:"
   },
   "recurrence": {
     "title": "Repeat",
@@ -291,7 +298,6 @@
     "language": "Language",
     "languageHint": "Most translations are AI drafts.",
     "accentColor": "Accent color",
-    "accentLocal": "Saved on this device.",
     "customColor": "Custom color",
     "accents": {
       "Blue": "Blue",
@@ -319,7 +325,18 @@
     "deleteLocal": "Delete local data",
     "deleteAllError": "Could not delete everything",
     "deleteAllDone": "All your data was deleted",
-    "deleteAllDoneBody": "Your tasks were removed from this device and your account."
+    "deleteAllDoneBody": "Your tasks were removed from this device and your account.",
+    "syncedNote": "Your settings are saved to your account and follow you to every device.",
+    "localNote": "Your settings are saved on this device. Sign in to take them to your other devices.",
+    "view": "View",
+    "views": {
+      "focus": "Focus",
+      "lists": "Lists",
+      "board": "Board"
+    },
+    "viewEverywhere": "On every screen",
+    "viewOnPhones": "{view} on phones",
+    "viewPair": "{wide} on larger screens, {compact} on phones"
   },
   "welcome": {
     "title": "Welcome to Skytick",

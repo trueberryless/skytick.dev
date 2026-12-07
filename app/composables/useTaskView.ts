@@ -1,3 +1,4 @@
+import type { BoardEdge } from '~/utils/board-scroll'
 import type { SortMode } from '~/utils/due'
 
 export function useTaskDetails() {
@@ -19,9 +20,38 @@ export function useSortModes() {
     modes.value = { ...modes.value, [listId]: mode }
   }
 
-  return { sortOf, setSort }
+  function dateSorted(): string[] {
+    return Object.keys(modes.value)
+      .filter((id) => modes.value[id] === 'date')
+      .sort()
+  }
+
+  function setDateSorted(ids: string[]) {
+    modes.value = Object.fromEntries(ids.map((id) => [id, 'date' as const]))
+  }
+
+  return { dateSorted, setDateSorted, sortOf, setSort }
 }
 
 export function useCollapsed() {
   return useLocalStorage<Record<string, boolean>>('skytick-collapsed', {})
+}
+
+export interface BoardDrop {
+  index: number
+  listId: string | null
+  rkey: string
+  span: number
+}
+
+export function useBoardDrop() {
+  return useState<BoardDrop | null>('skytick-board-drop', () => null)
+}
+
+export function useLandedTask() {
+  return useState<string | null>('skytick-landed', () => null)
+}
+
+export function useBoardEdge() {
+  return useState<BoardEdge | null>('skytick-board-edge', () => null)
 }

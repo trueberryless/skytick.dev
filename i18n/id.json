@@ -45,7 +45,8 @@
     "starTodo": "Bintangi atau hapus bintang dari tugas yang dipilih",
     "openTodo": "Buka tugas yang dipilih",
     "renameList": "Ganti nama daftar",
-    "shareList": "Bagikan daftar"
+    "shareList": "Bagikan daftar",
+    "cycleView": "Ganti tampilan"
   },
   "history": {
     "undo": "Urungkan",
@@ -111,7 +112,6 @@
     "expired": "Sesi Anda telah berakhir. Masuk lagi untuk melanjutkan sinkronisasi."
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "Ketentuan",
     "privacy": "Privasi",
     "builtOn": "Didukung oleh ATproto",
@@ -159,7 +159,9 @@
     "emptyBody": "Tambahkan tugas pertamamu di atas.",
     "allDoneBody": "Kerja bagus. Tugas yang selesai ada di bawah.",
     "emptyStarred": "Tidak ada tugas berbintang",
-    "emptyStarredBody": "Bintangi tugas untuk melihatnya di sini, apa pun daftarnya."
+    "emptyStarredBody": "Bintangi tugas untuk melihatnya di sini, apa pun daftarnya.",
+    "announceMovedTo": "{text} dipindahkan ke {list}.",
+    "addTo": "Tambahkan tugas ke {list}"
   },
   "lists": {
     "defaultName": "Tugas",
@@ -235,7 +237,12 @@
       "projects": "Proyek",
       "wins": "Pencapaian",
       "languages": "Bahasa"
-    }
+    },
+    "switch": "Ganti daftar",
+    "reorder": "Urutkan ulang {name}",
+    "announceMoved": "{name} sekarang di posisi {position} dari {total}.",
+    "newName": "Daftar baru",
+    "openCount": "Tugas terbuka:"
   },
   "recurrence": {
     "title": "Ulangi",
@@ -291,7 +298,6 @@
     "language": "Bahasa",
     "languageHint": "Sebagian besar terjemahan adalah draf AI.",
     "accentColor": "Warna aksen",
-    "accentLocal": "Disimpan di perangkat ini.",
     "customColor": "Warna kustom",
     "accents": {
       "Blue": "Biru",
@@ -319,7 +325,18 @@
     "deleteLocal": "Hapus data lokal",
     "deleteAllError": "Tidak dapat menghapus semuanya",
     "deleteAllDone": "Semua datamu telah dihapus",
-    "deleteAllDoneBody": "Tugasmu telah dihapus dari perangkat ini dan akunmu."
+    "deleteAllDoneBody": "Tugasmu telah dihapus dari perangkat ini dan akunmu.",
+    "syncedNote": "Pengaturanmu disimpan di akun dan ikut ke semua perangkatmu.",
+    "localNote": "Pengaturanmu disimpan di perangkat ini. Masuk untuk membawanya ke perangkat lain.",
+    "view": "Tampilan",
+    "views": {
+      "focus": "Fokus",
+      "lists": "Daftar",
+      "board": "Papan"
+    },
+    "viewEverywhere": "Di semua layar",
+    "viewOnPhones": "{view} di ponsel",
+    "viewPair": "{wide} di layar besar, {compact} di ponsel"
   },
   "welcome": {
     "title": "Selamat datang di Skytick",

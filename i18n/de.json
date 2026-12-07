@@ -45,7 +45,8 @@
     "starTodo": "Fokussierte Aufgabe markieren oder Markierung entfernen",
     "openTodo": "Fokussierte Aufgabe öffnen",
     "renameList": "Liste umbenennen",
-    "shareList": "Liste teilen"
+    "shareList": "Liste teilen",
+    "cycleView": "Ansicht wechseln"
   },
   "history": {
     "undo": "Rückgängig",
@@ -111,7 +112,6 @@
     "expired": "Deine Sitzung ist abgelaufen. Melde dich erneut an, um weiter zu synchronisieren."
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "Nutzungsbedingungen",
     "privacy": "Datenschutz",
     "builtOn": "Basiert auf ATproto",
@@ -159,7 +159,9 @@
     "emptyBody": "Füg oben deine erste Aufgabe hinzu.",
     "allDoneBody": "Gut gemacht. Deine erledigten Aufgaben stehen unten.",
     "emptyStarred": "Keine markierten Aufgaben",
-    "emptyStarredBody": "Markier eine Aufgabe, um sie hier zu sehen, egal in welcher Liste sie steht."
+    "emptyStarredBody": "Markier eine Aufgabe, um sie hier zu sehen, egal in welcher Liste sie steht.",
+    "announceMovedTo": "{text} wurde nach {list} verschoben.",
+    "addTo": "Aufgabe zu {list} hinzufügen"
   },
   "lists": {
     "defaultName": "Aufgaben",
@@ -235,7 +237,12 @@
       "projects": "Projekte",
       "wins": "Erfolge",
       "languages": "Sprachen"
-    }
+    },
+    "switch": "Liste wechseln",
+    "reorder": "{name} verschieben",
+    "announceMoved": "{name} ist jetzt an Position {position} von {total}.",
+    "newName": "Neue Liste",
+    "openCount": "Offene Aufgaben:"
   },
   "recurrence": {
     "title": "Wiederholen",
@@ -291,7 +298,6 @@
     "language": "Sprache",
     "languageHint": "Die meisten Übersetzungen sind KI-Entwürfe.",
     "accentColor": "Akzentfarbe",
-    "accentLocal": "Auf diesem Gerät gespeichert.",
     "customColor": "Eigene Farbe",
     "accents": {
       "Blue": "Blau",
@@ -319,7 +325,18 @@
     "deleteLocal": "Lokale Daten löschen",
     "deleteAllError": "Es konnte nicht alles gelöscht werden",
     "deleteAllDone": "Alle deine Daten wurden gelöscht",
-    "deleteAllDoneBody": "Deine Aufgaben wurden von diesem Gerät und aus deinem Konto entfernt."
+    "deleteAllDoneBody": "Deine Aufgaben wurden von diesem Gerät und aus deinem Konto entfernt.",
+    "syncedNote": "Deine Einstellungen werden in deinem Konto gespeichert und folgen dir auf jedes Gerät.",
+    "localNote": "Deine Einstellungen werden auf diesem Gerät gespeichert. Melde dich an, um sie auf deine anderen Geräte mitzunehmen.",
+    "view": "Ansicht",
+    "views": {
+      "focus": "Fokus",
+      "lists": "Listen",
+      "board": "Board"
+    },
+    "viewEverywhere": "Auf jedem Bildschirm",
+    "viewOnPhones": "{view} auf Handys",
+    "viewPair": "{wide} auf größeren Bildschirmen, {compact} auf Handys"
   },
   "welcome": {
     "title": "Willkommen bei Skytick",

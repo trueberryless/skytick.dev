@@ -9,6 +9,7 @@ export default defineNuxtPlugin(() => {
   const { online, pull, flush, refreshPending, enqueueUnsynced, migrateHomes } = useSync()
   const { ensure } = useSpacesSupport()
   const { refresh, lists } = useTodos()
+  const preferences = usePreferences()
   let lastPull = 0
 
   async function syncNow() {
@@ -19,6 +20,7 @@ export default defineNuxtPlugin(() => {
     await enqueueUnsynced()
     await flush()
     if (await pull()) await refresh()
+    await preferences.sync()
   }
 
   function hasSharedLists(): boolean {

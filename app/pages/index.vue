@@ -1,23 +1,36 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { nextPreset, VIEWS } from '~/utils/views'
 
 const { t } = useI18n()
 useHead(() => ({ title: 'Skytick' }))
 const { visited } = useVisited()
 
-const { ready, activeListId, activeLists, setActiveList, todos, toggleStar } = useTodos()
+const { ready, activeListId, activeLists, addList, setActiveList, todos, toggleStar } = useTodos()
+const toast = useToast()
 const { flags, dismiss } = useAdaptive()
 const details = useTaskDetails()
 const shareDialog = useShareDialog()
 const shortcutHelp = useShortcutHelp()
-const isDesktop = useMediaQuery('(min-width: 48rem)')
+const { choice, device, view } = useViewMode()
+const { setPref } = useHistory()
+const layoutHint = useLayoutHint()
 const sidebar = ref<{ startAdd: () => void } | null>(null)
+const board = ref<{ startAdd: () => void } | null>(null)
 const chips = ref<{ startAdd: () => void } | null>(null)
 const composer = ref<{ focus: () => void } | null>(null)
 const list = ref<{ toggle: (rkey: string) => void } | null>(null)
 const header = ref<{ startRename: () => void } | null>(null)
 
 const navIds = computed(() => ['starred', ...activeLists.value.map((l) => l.rkey)])
+
+watch(
+  [device, view, ready],
+  () => {
+    if (ready.value) layoutHint.value = { ...layoutHint.value, [device.value]: view.value }
+  },
+  { immediate: true },
+)
 
 watch(shortcutHelp, (open) => {
   if (open) dismiss('shortcuts')
@@ -43,9 +56,27 @@ function cycleList(step: 1 | -1) {
   setActiveList(ids[(index + step + ids.length) % ids.length]!)
 }
 
-function startAddList() {
-  if (isDesktop.value) sidebar.value?.startAdd()
-  else chips.value?.startAdd()
+async function startAddList() {
+  if (view.value === 'board') return board.value?.startAdd()
+  if (view.value === 'lists') return device.value === 'wide' ? sidebar.value?.startAdd() : chips.value?.startAdd()
+  const rkey = await addList(t('lists.newName'))
+  if (!rkey) return
+  await nextTick()
+  header.value?.startRename()
+}
+
+function cycleView() {
+  const next = nextPreset(choice.value)
+  void setPref('views', { ...next })
+  toast.add({
+    title: t(`settings.views.${next[device.value]}`),
+    description: t('settings.viewPair', {
+      wide: t(`settings.views.${next.wide}`),
+      compact: t(`settings.views.${next.compact}`),
+    }),
+    icon: VIEWS.find((v) => v.id === next[device.value])?.icon,
+    duration: 2000,
+  })
 }
 
 function withFocused(run: (rkey: string) => void) {
@@ -81,65 +112,64 @@ useShortcuts(
     { keys: ['l'], label: t('shortcuts.newList'), run: startAddList },
     { keys: ['r'], label: t('shortcuts.renameList'), run: () => header.value?.startRename() },
     { keys: ['shift+s'], label: t('shortcuts.shareList'), run: () => (shareDialog.value = activeListId.value) },
-    { keys: [']'], label: t('shortcuts.nextList'), run: () => cycleList(1) },
-    { keys: ['['], label: t('shortcuts.previousList'), run: () => cycleList(-1) },
+    { keys: ['v'], label: t('shortcuts.cycleView'), run: cycleView },
+    { keys: [']'], label: t('shortcuts.nextList'), run: () => cycleList(1), when: () => view.value !== 'board' },
+    {
+      keys: ['['],
+      label: t('shortcuts.previousList'),
+      run: () => cycleList(-1),
+      when: () => view.value !== 'board',
+    },
   ],
 )
 </script>
 
 <template>
   <WelcomeLanding v-if="!visited" />
-  <div v-else class="app-grid">
-    <ClientOnly>
-      <aside class="app-sidebar" :aria-label="$t('lists.label')">
+  <ClientOnly v-else>
+    <HomeSkeleton v-if="!ready || !activeListId" :hint="layoutHint" />
+    <div v-else-if="view === 'board'" class="space-y-5">
+      <BoardView ref="board" />
+      <SignInPrompt />
+    </div>
+    <div v-else :class="view === 'lists' ? 'app-grid' : 'app-focus'">
+      <aside v-if="view === 'lists'" class="app-sidebar" :aria-label="$t('lists.label')">
         <ListSidebar ref="sidebar" />
       </aside>
-      <template #fallback>
-        <div class="app-sidebar space-y-1" aria-hidden="true">
-          <div v-for="n in 4" :key="n" class="bg-muted h-9 animate-pulse rounded-md" />
-        </div>
-      </template>
-    </ClientOnly>
 
-    <div class="min-w-0 space-y-5">
-      <ClientOnly>
-        <ListChips ref="chips" class="md:hidden" />
-        <template #fallback>
-          <div class="flex gap-2 py-1 md:hidden" aria-hidden="true">
-            <div v-for="n in 3" :key="n" class="bg-muted h-9 w-24 animate-pulse rounded-full" />
-          </div>
-        </template>
-      </ClientOnly>
+      <div class="min-w-0 space-y-5">
+        <ListChips v-if="view === 'lists'" ref="chips" class="md:hidden" />
+        <ListHeader
+          ref="header"
+          :key="`h-${activeListId}`"
+          :list-id="activeListId"
+          :switcher="view === 'focus'"
+          @add-list="startAddList"
+        />
+        <TaskComposer ref="composer" :list-id="activeListId" />
+        <TaskList ref="list" :key="activeListId" :list-id="activeListId" />
 
-      <ClientOnly>
-        <template v-if="ready && activeListId">
-          <ListHeader ref="header" :key="`h-${activeListId}`" :list-id="activeListId" />
-          <TaskComposer ref="composer" :list-id="activeListId" />
-          <TaskList ref="list" :key="activeListId" :list-id="activeListId" />
+        <p v-if="flags.shortcutHint" class="list-hint max-md:hidden">
+          <UIcon name="i-lucide-keyboard" class="size-3.5" aria-hidden="true" />
+          <button type="button" class="hover:text-default" @click="shortcutHelp = true">
+            {{ $t('hints.shortcuts') }}
+          </button>
+          <button
+            type="button"
+            class="hover:text-default shrink-0 underline underline-offset-2"
+            @click="dismiss('shortcuts')"
+          >
+            {{ $t('hints.dismiss') }}
+          </button>
+        </p>
 
-          <p v-if="flags.shortcutHint" class="list-hint max-md:hidden">
-            <UIcon name="i-lucide-keyboard" class="size-3.5" aria-hidden="true" />
-            <button type="button" class="hover:text-default" @click="shortcutHelp = true">
-              {{ $t('hints.shortcuts') }}
-            </button>
-            <button
-              type="button"
-              class="hover:text-default shrink-0 underline underline-offset-2"
-              @click="dismiss('shortcuts')"
-            >
-              {{ $t('hints.dismiss') }}
-            </button>
-          </p>
-
-          <SignInPrompt />
-          <TaskDetails />
-          <ShareDialog />
-        </template>
-        <TaskSkeleton v-else />
-        <template #fallback>
-          <TaskSkeleton />
-        </template>
-      </ClientOnly>
+        <SignInPrompt />
+      </div>
     </div>
-  </div>
+    <TaskDetails v-if="ready" />
+    <ShareDialog v-if="ready" />
+    <template #fallback>
+      <HomeSkeleton :hint="layoutHint" />
+    </template>
+  </ClientOnly>
 </template>

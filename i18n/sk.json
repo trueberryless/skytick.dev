@@ -45,7 +45,8 @@
     "starTodo": "Označiť hviezdičkou alebo zrušiť hviezdičku pri vybranej úlohe",
     "openTodo": "Otvoriť vybranú úlohu",
     "renameList": "Premenovať zoznam",
-    "shareList": "Zdieľať zoznam"
+    "shareList": "Zdieľať zoznam",
+    "cycleView": "Prepnúť zobrazenie"
   },
   "history": {
     "undo": "Späť",
@@ -111,7 +112,6 @@
     "expired": "Vaša relácia vypršala. Prihláste sa znova, aby synchronizácia pokračovala."
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "Podmienky",
     "privacy": "Súkromie",
     "builtOn": "Beží na ATproto",
@@ -159,7 +159,9 @@
     "emptyBody": "Pridajte svoju prvú úlohu hore.",
     "allDoneBody": "Skvelá práca. Dokončené úlohy nájdete nižšie.",
     "emptyStarred": "Žiadne úlohy s hviezdičkou",
-    "emptyStarredBody": "Označte úlohu hviezdičkou a uvidíte ju tu, nech je v akomkoľvek zozname."
+    "emptyStarredBody": "Označte úlohu hviezdičkou a uvidíte ju tu, nech je v akomkoľvek zozname.",
+    "announceMovedTo": "{text} presunuté do {list}.",
+    "addTo": "Pridať úlohu do {list}"
   },
   "lists": {
     "defaultName": "Úlohy",
@@ -235,7 +237,12 @@
       "projects": "Projekty",
       "wins": "Úspechy",
       "languages": "Jazyky"
-    }
+    },
+    "switch": "Prepnúť zoznam",
+    "reorder": "Presunúť {name}",
+    "announceMoved": "{name} je teraz na pozícii {position} z {total}.",
+    "newName": "Nový zoznam",
+    "openCount": "Otvorené úlohy:"
   },
   "recurrence": {
     "title": "Opakovanie",
@@ -291,7 +298,6 @@
     "language": "Jazyk",
     "languageHint": "Väčšina prekladov sú návrhy od AI.",
     "accentColor": "Farba zvýraznenia",
-    "accentLocal": "Uložené v tomto zariadení.",
     "customColor": "Vlastná farba",
     "accents": {
       "Blue": "Modrá",
@@ -319,7 +325,18 @@
     "deleteLocal": "Odstrániť lokálne údaje",
     "deleteAllError": "Nepodarilo sa odstrániť všetko",
     "deleteAllDone": "Všetky vaše údaje boli odstránené",
-    "deleteAllDoneBody": "Vaše úlohy boli odstránené z tohto zariadenia aj z vášho účtu."
+    "deleteAllDoneBody": "Vaše úlohy boli odstránené z tohto zariadenia aj z vášho účtu.",
+    "syncedNote": "Nastavenia sa ukladajú do tvojho účtu a sprevádzajú ťa na každom zariadení.",
+    "localNote": "Nastavenia sa ukladajú na tomto zariadení. Prihlás sa a maj ich aj na ďalších zariadeniach.",
+    "view": "Zobrazenie",
+    "views": {
+      "focus": "Sústredenie",
+      "lists": "Zoznamy",
+      "board": "Nástenka"
+    },
+    "viewEverywhere": "Na každej obrazovke",
+    "viewOnPhones": "{view} na telefónoch",
+    "viewPair": "{wide} na väčších obrazovkách, {compact} na telefónoch"
   },
   "welcome": {
     "title": "Vitajte v Skytick",

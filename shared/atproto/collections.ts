@@ -8,8 +8,11 @@ const vault = defineSpace(lexicons.vault, {
     list: collections.list,
     todo: collections.todo,
     recurrence: collections.recurrence,
+    preferences: collections.preferences,
   },
 })
+
+const { preferences: _preferences, ...repoCollections } = collections
 
 export const spaces = { vault }
 
@@ -22,14 +25,14 @@ export const sharedScopes = [
 
 export const scopes = [
   ...scopesFor({
-    collections,
+    collections: repoCollections,
     spaces,
     manage: ['create', 'update', 'delete'],
   }),
   ...sharedScopes,
 ]
 
-export const baseScopes = scopesFor({ collections })
+export const baseScopes = scopesFor({ collections: repoCollections })
 
 export function hasSharedScopes(granted: string | undefined | null): boolean {
   if (!granted) return false

@@ -1,13 +1,19 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import type { BoardDrop } from '~/composables/useTaskView'
 import type { TodoRow } from '~/composables/useTodos'
 import { STARRED_VIEW } from '~/composables/useTodos'
+import { createBoardScroller } from '~/utils/board-scroll'
 import { compareTasks } from '~/utils/due'
 
-const props = defineProps<{ listId: string }>()
+const props = defineProps<{ board?: boolean; listId: string }>()
 
 const { t } = useI18n()
-const { todos, activeLists, toggleTodo, reorderTodo } = useTodos()
+const { todos, activeLists, toggleTodo, reorderTodo, transferTodo } = useTodos()
+const boardDrop = useBoardDrop()
+const boardEdge = useBoardEdge()
+const landed = useLandedTask()
+const { dir } = useLocale()
 const { sortOf } = useSortModes()
 const details = useTaskDetails()
 const collapsed = useCollapsed()
@@ -21,6 +27,8 @@ const PRESS_SLOP_PX = 8
 const SCROLL_EDGE_PX = 56
 const SCROLL_MAX_STEP_PX = 14
 const SWALLOW_CLICK_MS = 400
+const SWAP_AT = 0.25
+const LANDED_MS = 1400
 
 const lingering = ref(new Map<string, boolean>())
 const timers = new Map<string, ReturnType<typeof setTimeout>>()
@@ -28,9 +36,15 @@ const announcement = ref('')
 const dragging = ref(false)
 const pending = ref<string[] | null>(null)
 const listRef = ref<{ $el: HTMLElement } | null>(null)
-const drag = ref<{ rkey: string; from: number; to: number; offset: number; span: number; settling: boolean } | null>(
-  null,
-)
+const drag = ref<{
+  rkey: string
+  from: number
+  to: number
+  offset: number
+  offsetX: number
+  span: number
+  settling: boolean
+} | null>(null)
 let pendingTimer: ReturnType<typeof setTimeout> | undefined
 let press: { release: () => void } | null = null
 let swallowClicksUntil = 0
@@ -145,10 +159,10 @@ function openDetails(rkey: string) {
 
 function itemStyle(rkey: string, index: number) {
   const current = drag.value
-  if (!current) return undefined
+  if (!current) return incomingStyle(index)
   if (rkey === current.rkey) {
     return {
-      translate: `0 ${current.offset}px`,
+      translate: `${current.offsetX}px ${current.offset}px`,
       transition: current.settling ? `translate ${SETTLE_DRAG_MS}ms cubic-bezier(0.2, 0.8, 0.2, 1)` : 'none',
     }
   }
@@ -161,23 +175,40 @@ function itemStyle(rkey: string, index: number) {
   return { translate: `0 ${shift}px`, transition: 'translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1)' }
 }
 
+function incomingStyle(index: number) {
+  const incoming = boardDrop.value
+  if (incoming?.listId !== props.listId || openRows.value.some((row) => row.rkey === incoming.rkey)) return undefined
+  return {
+    translate: `0 ${index >= incoming.index ? incoming.span : 0}px`,
+    transition: 'translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+  }
+}
+
+const incomingRoom = computed(() => {
+  const incoming = boardDrop.value
+  const waiting = incoming?.listId === props.listId && !openRows.value.some((row) => row.rkey === incoming.rkey)
+  return waiting ? { paddingBottom: `${incoming.span}px` } : undefined
+})
+
 function startDrag(event: PointerEvent, rkey: string) {
   if (event.pointerType === 'mouse' && event.button !== 0) return
-  if (beginDrag(rkey, event.clientY)) event.preventDefault()
+  if (beginDrag(rkey, event.clientX, event.clientY)) event.preventDefault()
 }
 
 function pressRow(event: PointerEvent, rkey: string) {
   if (!canDrag.value || event.pointerType === 'mouse' || drag.value || press) return
   if ((event.target as Element).closest('input, textarea, a, [data-drag-handle], [role="checkbox"]')) return
   const { clientX: startX, clientY: startY, pointerId } = event
+  let lastX = startX
   let lastY = startY
   const timer = setTimeout(() => {
     release()
-    if (beginDrag(rkey, lastY)) navigator.vibrate?.(10)
+    if (beginDrag(rkey, lastX, lastY)) navigator.vibrate?.(10)
   }, LONG_PRESS_MS)
 
   function track(e: PointerEvent) {
     if (e.pointerId !== pointerId) return
+    lastX = e.clientX
     lastY = e.clientY
     if (Math.hypot(e.clientX - startX, e.clientY - startY) > PRESS_SLOP_PX) release()
   }
@@ -217,24 +248,53 @@ function scrollEdges() {
   return { top: header, bottom: nav?.height ? Math.min(window.innerHeight, nav.top) : window.innerHeight }
 }
 
-function beginDrag(rkey: string, startY: number): boolean {
+function columnAt(x: number): HTMLElement | null {
+  if (!props.board) return null
+  for (const column of document.querySelectorAll<HTMLElement>('[data-board-column]')) {
+    const rect = column.getBoundingClientRect()
+    if (x >= rect.left && x <= rect.right) return column
+  }
+  return null
+}
+
+function centersOf(column: HTMLElement): number[] {
+  return Array.from(column.querySelectorAll<HTMLElement>('[data-open-tasks] > .task-item')).map((item) => {
+    const rect = item.getBoundingClientRect()
+    return rect.top + rect.height / 2
+  })
+}
+
+function setDrop(next: BoardDrop | null) {
+  const current = boardDrop.value
+  if (current?.listId === next?.listId && current?.index === next?.index && !current === !next) return
+  boardDrop.value = next
+}
+
+function beginDrag(rkey: string, startX: number, startY: number): boolean {
   if (drag.value || !canDrag.value) return false
   const from = openRows.value.findIndex((row) => row.rkey === rkey)
   const items = Array.from(listRef.value?.$el.children ?? []).slice(0, openRows.value.length)
   if (from < 0 || items.length !== openRows.value.length || lingering.value.size) return false
 
   const rects = items.map((item) => item.getBoundingClientRect())
-  const centers = rects.map((rect) => rect.top + rect.height / 2)
   const origin = rects[from]!
   const gap = rects.length > 1 ? Math.abs(rects[1]!.top - rects[0]!.bottom) : 0
   const span = origin.height + gap
   const min = rects[0]!.top - origin.top
   const max = rects.at(-1)!.bottom - origin.bottom
   const startScroll = window.scrollY
+  const scroller = props.board ? listRef.value?.$el.closest<HTMLElement>('[data-board-scroller]') : null
+  const startScrollX = scroller?.scrollLeft ?? 0
+  let pointerX = startX
   let pointerY = startY
+  let target: HTMLElement | null = null
+  let targetCenters: number[] = []
+  let targetScroll = 0
+  let dropAt = 0
+  const pager = scroller ? createBoardScroller(scroller, (edge) => (boardEdge.value = edge)) : null
   let frame = requestAnimationFrame(autoScroll)
   dragging.value = true
-  drag.value = { rkey, from, to: from, offset: 0, span, settling: false }
+  drag.value = { rkey, from, to: from, offset: 0, offsetX: 0, span, settling: false }
 
   function slotOffset(to: number) {
     if (to === from) return 0
@@ -242,11 +302,31 @@ function beginDrag(rkey: string, startY: number): boolean {
   }
   function update() {
     const delta = pointerY - startY + window.scrollY - startScroll
+    const offsetX = props.board ? pointerX - startX + (scroller?.scrollLeft ?? 0) - startScrollX : 0
+    const column = columnAt(pointerX)
+    const next = column && column.dataset.boardColumn !== props.listId ? column : null
+    if (next !== target) {
+      target = next
+      if (next) {
+        targetCenters = centersOf(next)
+        targetScroll = window.scrollY
+        navigator.vibrate?.(8)
+      }
+    }
+    if (target) {
+      const scrolled = window.scrollY - targetScroll
+      dropAt = targetCenters.filter((center) => center - scrolled < pointerY).length
+      setDrop({ index: dropAt, listId: target.dataset.boardColumn ?? null, rkey, span })
+      drag.value = { rkey, from, to: rects.length - 1, offset: delta, offsetX, span, settling: false }
+      return
+    }
+    setDrop(props.board ? { index: 0, listId: null, rkey, span } : null)
     const offset = Math.min(Math.max(delta, min), max)
-    const center = centers[from]! + delta
-    const before = centers.filter((c, i) => i < from && c >= center).length
-    const after = centers.filter((c, i) => i > from && c <= center).length
-    drag.value = { rkey, from, to: from - before + after, offset, span, settling: false }
+    const top = origin.top + delta
+    const bottom = origin.bottom + delta
+    const before = rects.filter((r, i) => i < from && top <= r.bottom - r.height * SWAP_AT).length
+    const after = rects.filter((r, i) => i > from && bottom >= r.top + r.height * SWAP_AT).length
+    drag.value = { rkey, from, to: from - before + after, offset, offsetX, span, settling: false }
   }
   function autoScroll() {
     const { top, bottom } = scrollEdges()
@@ -261,14 +341,20 @@ function beginDrag(rkey: string, startY: number): boolean {
       window.scrollBy({ top: step, behavior: 'instant' })
       update()
     }
+    if (pager) {
+      pager.step(pointerX, performance.now())
+      update()
+    }
     frame = requestAnimationFrame(autoScroll)
   }
   function move(e: PointerEvent) {
+    pointerX = e.clientX
     pointerY = e.clientY
     update()
   }
   function stop() {
     cancelAnimationFrame(frame)
+    pager?.stop()
     window.removeEventListener('touchmove', preventScroll)
     window.removeEventListener('pointermove', move)
     window.removeEventListener('pointerup', up)
@@ -278,8 +364,16 @@ function beginDrag(rkey: string, startY: number): boolean {
   function finish(commit: boolean) {
     stop()
     swallowClicksUntil = Date.now() + SWALLOW_CLICK_MS
+    const destination = commit ? target?.dataset.boardColumn : undefined
+    if (target && destination) {
+      drag.value = null
+      dragging.value = false
+      void transfer(rkey, destination, dropAt).finally(() => (boardDrop.value = null))
+      return
+    }
+    boardDrop.value = null
     const to = commit ? (drag.value?.to ?? from) : from
-    drag.value = { rkey, from, to, offset: slotOffset(to), span, settling: true }
+    drag.value = { rkey, from, to, offset: slotOffset(to), offsetX: 0, span, settling: true }
     setTimeout(async () => {
       if (to !== from) setPendingOrder(rkey, to)
       drag.value = null
@@ -323,6 +417,26 @@ function setPendingOrder(rkey: string, index: number) {
   }
 }
 
+async function transfer(rkey: string, listId: string, index: number) {
+  const row = todos.value.find((x) => x.rkey === rkey)
+  const list = activeLists.value.find((l) => l.rkey === listId)
+  await transferTodo(rkey, listId, index)
+  landed.value = rkey
+  setTimeout(() => {
+    if (landed.value === rkey) landed.value = null
+  }, LANDED_MS)
+  if (row && list) announcement.value = t('todo.announceMovedTo', { text: row.value.text, list: list.value.name })
+}
+
+async function moveToNeighbour(rkey: string, delta: number) {
+  const ids = activeLists.value.map((l) => l.rkey)
+  const target = ids[ids.indexOf(props.listId) + (dir.value === 'rtl' ? -delta : delta)]
+  if (!target) return
+  await transfer(rkey, target, 0)
+  await nextTick()
+  document.querySelector<HTMLElement>(`[data-todo="${rkey}"] [data-drag-handle]`)?.focus()
+}
+
 async function nudge(rkey: string, delta: number) {
   const from = openRows.value.findIndex((row) => row.rkey === rkey)
   const to = from + delta
@@ -344,7 +458,7 @@ defineExpose({ toggle })
 
 <template>
   <section :aria-label="$t('todo.listLabel')" class="space-y-4">
-    <div>
+    <div class="task-list-room" :style="incomingRoom">
       <TransitionGroup
         ref="listRef"
         tag="ul"
@@ -353,6 +467,7 @@ defineExpose({ toggle })
         class="task-list"
         :class="{ 'is-dragging': drag }"
         role="list"
+        data-open-tasks
         @contextmenu="blockContextMenu"
         @click.capture="swallowClick"
       >
@@ -373,7 +488,9 @@ defineExpose({ toggle })
               :list-name="isStarred ? listNames.get(row.value.list) : undefined"
               :list-icon="isStarred ? listIcons.get(row.value.list) : undefined"
               @drag="startDrag($event, row.rkey)"
+              :shiftable="board"
               @nudge="nudge(row.rkey, $event)"
+              @shift="moveToNeighbour(row.rkey, $event)"
               @toggle="toggle(row.rkey)"
               @open="openDetails(row.rkey)"
             />

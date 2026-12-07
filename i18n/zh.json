@@ -45,7 +45,8 @@
     "starTodo": "为当前任务加星或取消加星",
     "openTodo": "打开当前任务",
     "renameList": "重命名列表",
-    "shareList": "共享列表"
+    "shareList": "共享列表",
+    "cycleView": "切换视图"
   },
   "history": {
     "undo": "撤销",
@@ -111,7 +112,6 @@
     "expired": "你的会话已过期。请重新登录以继续同步。"
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "服务条款",
     "privacy": "隐私",
     "builtOn": "基于 ATproto 构建",
@@ -159,7 +159,9 @@
     "emptyBody": "在上方添加你的第一个任务。",
     "allDoneBody": "干得好。已完成的任务在下方。",
     "emptyStarred": "没有加星的任务",
-    "emptyStarredBody": "为任务加星后，无论它在哪个列表，都会显示在这里。"
+    "emptyStarredBody": "为任务加星后，无论它在哪个列表，都会显示在这里。",
+    "announceMovedTo": "已将 {text} 移到 {list}。",
+    "addTo": "向 {list} 添加任务"
   },
   "lists": {
     "defaultName": "任务",
@@ -235,7 +237,12 @@
       "projects": "项目",
       "wins": "成就",
       "languages": "语言"
-    }
+    },
+    "switch": "切换清单",
+    "reorder": "调整 {name} 的顺序",
+    "announceMoved": "{name} 现在位于第 {position} 位，共 {total} 个。",
+    "newName": "新清单",
+    "openCount": "未完成任务："
   },
   "recurrence": {
     "title": "重复",
@@ -291,7 +298,6 @@
     "language": "语言",
     "languageHint": "大多数翻译是 AI 草稿。",
     "accentColor": "强调色",
-    "accentLocal": "保存在此设备上。",
     "customColor": "自定义颜色",
     "accents": {
       "Blue": "蓝色",
@@ -319,7 +325,18 @@
     "deleteLocal": "删除本地数据",
     "deleteAllError": "无法删除全部内容",
     "deleteAllDone": "你的所有数据已删除",
-    "deleteAllDoneBody": "你的任务已从此设备和你的账号中移除。"
+    "deleteAllDoneBody": "你的任务已从此设备和你的账号中移除。",
+    "syncedNote": "你的设置保存在账户中，会跟随你到每台设备。",
+    "localNote": "你的设置保存在这台设备上。登录后即可在其他设备上使用。",
+    "view": "视图",
+    "views": {
+      "focus": "专注",
+      "lists": "清单",
+      "board": "看板"
+    },
+    "viewEverywhere": "所有屏幕",
+    "viewOnPhones": "手机上用{view}",
+    "viewPair": "大屏幕上用{wide}，手机上用{compact}"
   },
   "welcome": {
     "title": "欢迎使用 Skytick",

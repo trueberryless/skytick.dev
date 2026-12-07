@@ -6,10 +6,10 @@ import { dayKey } from '~/utils/day'
 import { dueKind, formatDue } from '~/utils/due'
 import { describeRule } from '~/utils/recurrenceLabel'
 
-const props = defineProps<{ listId: string }>()
+const props = defineProps<{ compact?: boolean; listId: string }>()
 
 const { t } = useI18n()
-const { addTodo } = useTodos()
+const { activeLists, addTodo } = useTodos()
 const { current } = useLocale()
 const { flags, dismiss } = useAdaptive()
 
@@ -20,6 +20,10 @@ const starred = ref(false)
 const input = ref<HTMLInputElement | null>(null)
 
 const inStarred = computed(() => props.listId === STARRED_VIEW)
+const label = computed(() => {
+  const list = props.compact ? activeLists.value.find((l) => l.rkey === props.listId) : undefined
+  return list ? t('todo.addTo', { list: list.value.name }) : t('todo.add')
+})
 const summary = computed(() => (rule.value ? describeRule(rule.value, t, current.value) : ''))
 const dueText = computed(() => {
   if (!dueOn.value) return ''
@@ -33,6 +37,7 @@ async function submit() {
   const value = text.value
   if (!value.trim()) return
   const options = {
+    listId: props.listId,
     ...(rule.value ? { rule: rule.value } : {}),
     ...(dueOn.value ? { dueOn: dueOn.value } : {}),
     ...(starred.value ? { starred: true } : {}),
@@ -60,7 +65,7 @@ defineExpose({ focus })
         <UIcon name="i-lucide-plus" class="size-4" />
       </span>
       <input
-        id="add-todo"
+        :id="compact ? undefined : 'add-todo'"
         ref="input"
         v-model="text"
         type="text"
@@ -69,7 +74,7 @@ defineExpose({ focus })
         maxlength="500"
         class="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-(--ui-text-muted)"
         :placeholder="$t('todo.add')"
-        :aria-label="$t('todo.add')"
+        :aria-label="label"
         @keydown.esc="input?.blur()"
       />
       <div class="flex shrink-0 items-center gap-0.5">
@@ -94,7 +99,7 @@ defineExpose({ focus })
       <UIcon :name="rule ? 'i-lucide-repeat' : 'i-lucide-calendar'" class="size-3.5" aria-hidden="true" />
       {{ rule ? summary : dueText }}
     </p>
-    <p v-else-if="flags.repeatHint" class="list-hint">
+    <p v-else-if="flags.repeatHint && !compact" class="list-hint">
       <UIcon name="i-lucide-repeat" class="size-3.5" aria-hidden="true" />
       <span>{{ $t('hints.repeat') }}</span>
       <button type="button" class="hover:text-default shrink-0 underline underline-offset-2" @click="dismiss('repeat')">

@@ -589,7 +589,7 @@
       "googleKeep": "Baixa Keep amb Google Takeout i deixa anar el ZIP aquí. Cada llista de control es converteix en una llista.",
       "rememberTheMilk": "Obre Configuració, Compte, Exporta les dades i deixa anar el JSON aquí.",
       "omnifocus": "Tria Fitxer, Exporta, selecciona CSV i deixa anar el fitxer aquí.",
-      "skytick": "Deixa anar un fitxer d’Exporta les dades per restaurar-lo. Les tasques que ja tens s’ometen.",
+      "skytick": "Deixa anar un fitxer d’Exporta les dades per restaurar-lo.",
       "other": "També funcionen qualsevol CSV amb una columna de títol, fitxers iCalendar amb tasques i llistes de Markdown."
     },
     "unreadable": "No s’ha pogut llegir {files}.",

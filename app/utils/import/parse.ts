@@ -14,17 +14,21 @@ import type { ImportedList, ImportFile, ImportResult } from './types'
 
 const SKIPPED_IN_ZIP_RE = /(?:^|\/)(?:__MACOSX|\.)|\.(?:html?|png|jpe?g|gif|webp|heic|mp4|m4a|3gp|pdf|awb)$/i
 const EXTENSION_RE = /\.[^./]+$/
+const LEADING_DOT_SLASH_RE = /^(?:\.\/)+/
+const KEEP_NAME = 'Google Keep'
 
 export async function parseImport(files: ImportFile[], now = new Date()): Promise<ImportResult> {
   const result: ImportResult = { lists: [], unreadable: [] }
   const keepNotes: unknown[] = []
+  const keepLists: ImportedList[] = []
 
   async function visit(file: ImportFile, fromZip: boolean) {
     if (typeof file.data !== 'string' && isZip(file.data)) {
       try {
         for (const entry of readZip(file.data)) {
-          if (SKIPPED_IN_ZIP_RE.test(entry.name)) continue
-          await visit({ name: entry.name, data: await entry.bytes() }, true)
+          const name = entry.name.replace(LEADING_DOT_SLASH_RE, '')
+          if (SKIPPED_IN_ZIP_RE.test(name)) continue
+          await visit({ name, data: await entry.bytes() }, true)
         }
       } catch {
         result.unreadable.push(file.name)
@@ -32,16 +36,36 @@ export async function parseImport(files: ImportFile[], now = new Date()): Promis
       return
     }
     const text = typeof file.data === 'string' ? file.data : new TextDecoder().decode(file.data)
-    const lists = readText(text, file.name, now, keepNotes)
+    let lists: ImportedList[] | undefined
+    try {
+      lists = readText(text, file.name, now, keepNotes)
+    } catch {
+      result.unreadable.push(file.name)
+      return
+    }
     if (lists) result.lists.push(...lists)
     else if (!fromZip) result.unreadable.push(file.name)
   }
 
   for (const file of files) await visit(file, false)
-  if (keepNotes.length) result.lists.push(...parseGoogleKeep(keepNotes))
+  for (const note of keepNotes) {
+    try {
+      keepLists.push(...parseGoogleKeep([note]))
+    } catch {
+      result.unreadable.push(KEEP_NAME)
+    }
+  }
+  result.lists.push(...mergeKeepLists(keepLists))
   result.lists = result.lists.filter((list) => list.tasks.length || list.rules.length)
 
   return result
+}
+
+function mergeKeepLists(lists: ImportedList[]): ImportedList[] {
+  const loose = lists.filter((list) => list.name === KEEP_NAME)
+  const rest = lists.filter((list) => list.name !== KEEP_NAME)
+  if (!loose.length) return rest
+  return [{ ...loose[0]!, tasks: loose.flatMap((list) => list.tasks) }, ...rest]
 }
 
 function baseName(path: string): string {

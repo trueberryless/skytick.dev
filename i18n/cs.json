@@ -589,7 +589,7 @@
       "googleKeep": "Stáhněte Keep přes Google Takeout a přetáhněte sem ZIP. Z každého kontrolního seznamu bude seznam.",
       "rememberTheMilk": "Otevřete Nastavení, Účet, Exportovat data a přetáhněte sem JSON.",
       "omnifocus": "Zvolte Soubor, Exportovat, vyberte CSV a přetáhněte soubor sem.",
-      "skytick": "Přetáhněte soubor z Exportovat data a obnovte ho. Úkoly, které už máte, se přeskočí.",
+      "skytick": "Přetáhněte soubor z Exportovat data a obnovte ho.",
       "other": "Funguje i jakékoli CSV se sloupcem názvu, soubory iCalendar s úkoly a kontrolní seznamy v Markdownu."
     },
     "unreadable": "Nepodařilo se přečíst {files}.",

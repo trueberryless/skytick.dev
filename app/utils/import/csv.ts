@@ -56,15 +56,20 @@ export function normalizeHeader(value: string): string {
 }
 
 function detectDelimiter(text: string): string {
-  const firstLine = text.slice(0, text.search(/\r?\n|$/))
-  let best: string = DELIMITERS[0]
-  let bestCount = 0
-  for (const delimiter of DELIMITERS) {
-    const count = firstLine.split(delimiter).length
-    if (count > bestCount) {
-      best = delimiter
-      bestCount = count
+  const counts = new Map<string, number>(DELIMITERS.map((delimiter) => [delimiter, 0]))
+  let quoted = false
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i]!
+    if (char === '"') {
+      if (quoted && text[i + 1] === '"') i++
+      else quoted = !quoted
+      continue
     }
+    if (quoted) continue
+    if (char === '\n' || char === '\r') break
+    if (counts.has(char)) counts.set(char, counts.get(char)! + 1)
   }
+  let best: string = DELIMITERS[0]
+  for (const delimiter of DELIMITERS) if (counts.get(delimiter)! > counts.get(best)!) best = delimiter
   return best
 }

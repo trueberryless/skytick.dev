@@ -24,13 +24,79 @@ const COLUMNS = {
     'completion date',
     'checked',
   ],
-  due: ['due', 'due date', 'duedate', 'due on', 'deadline', 'date', 'due at', 'start date'],
+  due: [
+    'due',
+    'due date',
+    'duedate',
+    'due on',
+    'deadline',
+    'date',
+    'due at',
+    'start date',
+    'fällig',
+    'fälligkeitsdatum',
+    'échéance',
+    'vencimiento',
+    'scadenza',
+  ],
   link: ['link', 'url', 'website'],
   list: ['list', 'list name', 'project', 'folder', 'category', 'categories', 'group', 'section', 'tag', 'tags'],
-  notes: ['notes', 'note', 'description', 'details', 'body', 'comment', 'comments'],
+  notes: [
+    'notes',
+    'note',
+    'description',
+    'details',
+    'body',
+    'comment',
+    'comments',
+    'notizen',
+    'beschreibung',
+    'notas',
+    'descripción',
+    'descrizione',
+    'notities',
+  ],
   starred: ['starred', 'flagged', 'important', 'priority', 'pinned', 'star'],
-  text: ['title', 'task', 'name', 'subject', 'content', 'task name', 'todo', 'to do', 'item', 'summary', 'text'],
+  text: [
+    'title',
+    'task',
+    'name',
+    'subject',
+    'content',
+    'task name',
+    'todo',
+    'to do',
+    'item',
+    'summary',
+    'text',
+    'titel',
+    'titre',
+    'titolo',
+    'título',
+    'titulo',
+    'tytuł',
+    'název',
+    'название',
+    'aufgabe',
+    'tâche',
+    'tarea',
+    'attività',
+    'taak',
+    'uppgift',
+    'opgave',
+    'oppgave',
+    'zadanie',
+    'úkol',
+    'задача',
+    'tehtävä',
+    'betreff',
+    'sujet',
+    'asunto',
+    'oggetto',
+    'onderwerp',
+  ],
 } as const
+const MULTI_VALUE_COLUMNS = new Set(['categories', 'tag', 'tags'])
 const HIGH_PRIORITY = new Set(['high', 'urgent', 'important', 'p1', '1', '!!!', 'yes', 'true', 'x', '✓'])
 const LOCAL_DATE_RE = /^(\d{1,2})([./])(\d{1,2})[./](\d{4})/
 const DONE_DATE_RE = /\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{2,4}/
@@ -45,10 +111,9 @@ export function parseGenericCsv(records: Map<string, string>[], header: string[]
   for (const record of records) {
     const { link, text } = splitMarkdownLink(cleanText(record.get(textColumn)))
     if (!text) continue
-    const listName =
-      cleanText(record.get(column('list') ?? ''))
-        .split(/[;,]/)[0]
-        ?.trim() || name
+    const listColumn = column('list') ?? ''
+    const listValue = cleanText(record.get(listColumn))
+    const listName = (MULTI_VALUE_COLUMNS.has(listColumn) ? listValue.split(/[;,]/)[0]?.trim() : listValue) || name
     const list = lists.get(listName) ?? createList(listName, 'csv')
     lists.set(listName, list)
     const doneValue = record.get(doneColumn ?? '') ?? ''

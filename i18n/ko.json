@@ -589,7 +589,7 @@
       "googleKeep": "Google Takeout에서 Keep을 내려받고 ZIP을 여기에 놓으세요. 체크리스트마다 목록이 됩니다.",
       "rememberTheMilk": "설정, 계정, 데이터 내보내기를 열고 JSON을 여기에 놓으세요.",
       "omnifocus": "파일, 내보내기에서 CSV를 고른 뒤 파일을 여기에 놓으세요.",
-      "skytick": "데이터 내보내기 파일을 놓으면 복원됩니다. 이미 있는 할 일은 건너뜁니다.",
+      "skytick": "데이터 내보내기 파일을 놓으면 복원됩니다.",
       "other": "제목 열이 있는 CSV, 할 일이 담긴 iCalendar 파일, Markdown 체크리스트도 됩니다."
     },
     "unreadable": "{files}을(를) 읽을 수 없습니다.",

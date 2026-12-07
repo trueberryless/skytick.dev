@@ -18,7 +18,7 @@ test('imports a pasted checklist from the settings', async ({ page }) => {
   await includeDone.click()
   await dialog.getByRole('button', { name: 'Import 2 tasks' }).click()
 
-  await expect(page.getByText('Import finished')).toBeVisible()
+  await expect(page.getByText('Import finished', { exact: true })).toBeVisible()
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Trip', level: 1 })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: /“Passport”/ })).toBeVisible()

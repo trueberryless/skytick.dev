@@ -589,7 +589,7 @@
       "googleKeep": "Scarica Keep con Google Takeout e trascina qui lo ZIP. Ogni elenco di controllo diventa una lista.",
       "rememberTheMilk": "Apri Impostazioni, Account, Esporta i tuoi dati e trascina qui il JSON.",
       "omnifocus": "Scegli File, Esporta, seleziona CSV e trascina qui il file.",
-      "skytick": "Trascina un file da Esporta dati per ripristinarlo. Le attività che hai già vengono saltate.",
+      "skytick": "Trascina un file da Esporta dati per ripristinarlo.",
       "other": "Funzionano anche qualsiasi CSV con una colonna titolo, file iCalendar con attività e checklist Markdown."
     },
     "unreadable": "Impossibile leggere {files}.",

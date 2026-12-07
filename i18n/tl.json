@@ -589,7 +589,7 @@
       "googleKeep": "I-download ang Keep mula sa Google Takeout at i-drop dito ang ZIP. Bawat checklist ay nagiging listahan.",
       "rememberTheMilk": "Buksan ang Settings, Account, Export your data at i-drop dito ang JSON.",
       "omnifocus": "Piliin ang File, Export, piliin ang CSV at i-drop dito ang file.",
-      "skytick": "Mag-drop ng file mula sa Export data para ibalik ito. Nilalaktawan ang mga gawaing mayroon ka na.",
+      "skytick": "Mag-drop ng file mula sa Export data para ibalik ito.",
       "other": "Gumagana rin ang anumang CSV na may title column, mga iCalendar file na may gawain at mga Markdown checklist."
     },
     "unreadable": "Hindi mabasa ang {files}.",

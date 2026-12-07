@@ -589,7 +589,7 @@
       "googleKeep": "Download Keep via Google Takeout en sleep de ZIP hierheen. Elke checklist wordt een lijst.",
       "rememberTheMilk": "Open Instellingen, Account, Je gegevens exporteren en sleep de JSON hierheen.",
       "omnifocus": "Kies Archief, Exporteer, kies CSV en sleep het bestand hierheen.",
-      "skytick": "Sleep een bestand van Gegevens exporteren hierheen om het terug te zetten. Taken die je al hebt worden overgeslagen.",
+      "skytick": "Sleep een bestand van Gegevens exporteren hierheen om het terug te zetten.",
       "other": "Elke CSV met een titelkolom, iCalendar-bestanden met taken en Markdown-checklists werken ook."
     },
     "unreadable": "Kon {files} niet lezen.",

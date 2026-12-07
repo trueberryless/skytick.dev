@@ -589,7 +589,7 @@
       "googleKeep": "Descarga Keep con Google Takeout y suelta el ZIP aquí. Cada lista de verificación se convierte en una lista.",
       "rememberTheMilk": "Abre Ajustes, Cuenta, Exportar tus datos y suelta el JSON aquí.",
       "omnifocus": "Elige Archivo, Exportar, selecciona CSV y suelta el archivo aquí.",
-      "skytick": "Suelta un archivo de Exportar datos para restaurarlo. Las tareas que ya tienes se omiten.",
+      "skytick": "Suelta un archivo de Exportar datos para restaurarlo.",
       "other": "También sirven cualquier CSV con una columna de título, archivos iCalendar con tareas y listas de Markdown."
     },
     "unreadable": "No se pudo leer {files}.",

@@ -93,7 +93,7 @@ describe('planImport', () => {
       { includeDone: true, merge: true },
       context({
         lists: [{ rkey: 'g', value: { name: 'Groceries', createdAt: NOW } }],
-        todos: [{ value: { list: 'g', text: 'milk', done: true, order: -3, createdAt: NOW } }],
+        todos: [{ rkey: 'm', value: { list: 'g', text: 'milk', done: true, order: -3, createdAt: NOW } }],
       }),
     )
     expect(plan.lists).toEqual([])
@@ -146,8 +146,8 @@ describe('planImport', () => {
           freq: 'monthly',
           interval: 2,
           monthDay: 15,
-          startOn: '2026-12-07',
-          lastGeneratedOn: '2026-12-07',
+          startOn: '2026-12-15',
+          lastGeneratedOn: '2026-12-15',
           createdAt: NOW,
         },
       },
@@ -157,8 +157,8 @@ describe('planImport', () => {
       value: { recurrence: 'k2', occurrenceOn: '2026-12-10', dueOn: '2026-12-10' },
     })
     expect(plan.todos[1]).toMatchObject({
-      rkey: occurrenceRkey('k3', '2026-12-07'),
-      value: { recurrence: 'k3', occurrenceOn: '2026-12-07', dueOn: '2026-12-07' },
+      rkey: occurrenceRkey('k3', '2026-12-15'),
+      value: { recurrence: 'k3', occurrenceOn: '2026-12-15', dueOn: '2026-12-15' },
     })
     expect(plan.todos[2]!.value.recurrence).toBeUndefined()
   })
@@ -211,13 +211,121 @@ describe('planImport', () => {
       context({
         lists: [{ rkey: 'h', value: { name: 'Home', createdAt: NOW } }],
         rules: [
-          { value: { list: 'h', text: 'water', freq: 'daily', interval: 1, startOn: '2026-01-01', createdAt: NOW } },
+          {
+            rkey: 'rw',
+            value: { list: 'h', text: 'water', freq: 'daily', interval: 1, startOn: '2026-01-01', createdAt: NOW },
+          },
         ],
       }),
     )
     expect(merged.rules.map((r) => r.value.text)).toEqual(['Feed'])
     expect(merged.skipped).toBe(1)
-    expect(merged.todos[0]!.value.recurrence).toBeUndefined()
+    expect(merged.todos[0]).toMatchObject({
+      rkey: occurrenceRkey('rw', '2026-12-07'),
+      value: { recurrence: 'rw', occurrenceOn: '2026-12-07' },
+    })
+  })
+
+  it('keeps rules with the same title but a different schedule', () => {
+    const imported = createList('Plants', 'skytick')
+    imported.rules = [
+      { text: 'Water', freq: 'daily', interval: 1, startOn: '2026-01-01' },
+      { text: 'Water', freq: 'weekly', interval: 1, weekdays: [1], startOn: '2026-01-01' },
+      { text: 'Water', freq: 'daily', interval: 1, startOn: '2026-01-01' },
+    ]
+    const plan = planImport([imported], { includeDone: true, merge: false }, context())
+    expect(plan.rules.map((r) => r.value.freq)).toEqual(['daily', 'weekly'])
+    expect(plan.skipped).toBe(1)
+  })
+
+  it('adds new subtasks under a task that already exists', () => {
+    const plan = planImport(
+      [list('Home', [createTask('Pay rent', { children: [createTask('Sign lease'), createTask('Old child')] })])],
+      { includeDone: true, merge: true },
+      context({
+        lists: [{ rkey: 'h', value: { name: 'Home', createdAt: NOW } }],
+        todos: [
+          { rkey: 'rent', value: { list: 'h', text: 'Pay rent', done: false, order: 0, createdAt: NOW } },
+          {
+            rkey: 'old',
+            value: { list: 'h', text: 'old child', parent: 'rent', done: false, order: 4, createdAt: NOW },
+          },
+        ],
+      }),
+    )
+    expect(plan.todos.map((t) => [t.value.text, t.value.parent, t.value.order])).toEqual([['Sign lease', 'rent', 5]])
+    expect(plan.skipped).toBe(2)
+  })
+
+  it('keeps subtasks at every depth and filters completed ones at each level', () => {
+    const c = createTask('C', { children: [createTask('D', { done: true })] })
+    const b = createTask('B', { done: true, children: [c] })
+    const plan = planImport(
+      [list('L', [createTask('A', { children: [b] })])],
+      { includeDone: false, merge: false },
+      context(),
+    )
+    const byText = new Map(plan.todos.map((t) => [t.value.text, t]))
+    expect([...byText.keys()]).toEqual(['A', 'C'])
+    expect(byText.get('C')!.value.parent).toBe(byText.get('A')!.rkey)
+
+    const all = planImport(
+      [list('L', [createTask('A', { children: [b] })])],
+      { includeDone: true, merge: false },
+      context(),
+    )
+    const parents = new Map(all.todos.map((t) => [t.rkey, t.value.text]))
+    expect(all.todos.map((t) => [t.value.text, t.value.parent ? parents.get(t.value.parent) : null])).toEqual([
+      ['A', null],
+      ['B', 'A'],
+      ['C', 'B'],
+      ['D', 'C'],
+    ])
+  })
+
+  it('starts a repeating task without a date on its next matching day', () => {
+    const plan = planImport(
+      [list('L', [createTask('Gym', { repeat: { freq: 'weekly', interval: 1, weekdays: [3] } })])],
+      { includeDone: true, merge: false },
+      context(),
+    )
+    expect(plan.rules[0]!.value.startOn).toBe('2026-12-09')
+    expect(plan.todos[0]!.value).toMatchObject({ dueOn: '2026-12-09', occurrenceOn: '2026-12-09' })
+  })
+
+  it('never overwrites a task that already exists', () => {
+    const imported = createList('Home', 'skytick', [createTask('Feed', { occurrence: { rule: 0, on: '2026-12-07' } })])
+    imported.rules = [{ text: 'Feed', freq: 'daily', interval: 1, startOn: '2026-01-01' }]
+    const existing = occurrenceRkey('rf', '2026-12-07')
+    const plan = planImport(
+      [imported],
+      { includeDone: true, merge: true },
+      context({
+        lists: [{ rkey: 'h', value: { name: 'Home', createdAt: NOW } }],
+        rules: [
+          {
+            rkey: 'rf',
+            value: { list: 'h', text: 'Feed', freq: 'daily', interval: 1, startOn: '2026-01-01', createdAt: NOW },
+          },
+        ],
+        todos: [{ rkey: existing, value: { list: 'h', text: 'Feed later', done: false, createdAt: NOW } }],
+      }),
+    )
+    expect(plan.todos).toEqual([])
+    expect(plan.skipped).toBe(2)
+  })
+
+  it('matches duplicates on the stored length of long titles', () => {
+    const long = 'x'.repeat(600)
+    const plan = planImport(
+      [list('Home', [createTask(long)])],
+      { includeDone: true, merge: true },
+      context({
+        lists: [{ rkey: 'h', value: { name: 'Home', createdAt: NOW } }],
+        todos: [{ rkey: 't', value: { list: 'h', text: 'x'.repeat(500), done: false, createdAt: NOW } }],
+      }),
+    )
+    expect(plan.todos).toEqual([])
   })
 
   it('ignores unknown icons and tasks without text', () => {

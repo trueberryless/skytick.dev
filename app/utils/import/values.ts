@@ -45,7 +45,8 @@ export function dayFromText(value: unknown): string | undefined {
   const match = DAY_PREFIX_RE.exec(value.trim())
   if (!match) return undefined
   const [, year, month, day] = match
-  if (Number(month) < 1 || Number(month) > 12 || Number(day) < 1 || Number(day) > 31) return undefined
+  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)))
+  if (date.getUTCMonth() !== Number(month) - 1 || date.getUTCDate() !== Number(day)) return undefined
   return `${year}-${month}-${day}`
 }
 

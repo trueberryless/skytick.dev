@@ -589,7 +589,7 @@
       "googleKeep": "Keep'i Google Takeout ile indir ve ZIP'i buraya bırak. Her kontrol listesi bir liste olur.",
       "rememberTheMilk": "Ayarlar, Hesap, Verilerini dışa aktar'ı aç ve JSON'u buraya bırak.",
       "omnifocus": "Dosya, Dışa Aktar'ı seç, CSV'yi seç ve dosyayı buraya bırak.",
-      "skytick": "Geri yüklemek için Verileri dışa aktar'dan bir dosya bırak. Zaten olan görevler atlanır.",
+      "skytick": "Geri yüklemek için Verileri dışa aktar'dan bir dosya bırak.",
       "other": "Başlık sütunu olan her CSV, görev içeren iCalendar dosyaları ve Markdown listeleri de çalışır."
     },
     "unreadable": "{files} okunamadı.",

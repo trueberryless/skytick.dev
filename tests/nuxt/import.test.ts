@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { inSetup } from '../support/nuxt'
 import { signIn } from '../support/session'
 import '../support/reset'
@@ -92,6 +92,20 @@ describe('useImport', () => {
     )
     expect([...airspace.vault.todo.rows.values()]).toMatchObject([{ text: 'Synced task' }])
     expect(await getDb().outbox.count()).toBe(0)
+  })
+
+  it('keeps a saved import when it cannot be queued for sync', async () => {
+    signIn()
+    const { todos, importer } = await setup()
+    await todos.load()
+    vi.spyOn(getDb().outbox, 'bulkPut').mockRejectedValueOnce(new Error('quota'))
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const result = await importer.read([], 'Kept', 'Imported')
+
+    await expect(importer.run(result.lists, { includeDone: true, merge: false })).resolves.toMatchObject({
+      todos: [{ value: { text: 'Kept' } }],
+    })
+    expect((await getDb().todos.toArray()).some((t) => t.value.text === 'Kept')).toBe(true)
   })
 
   it('does nothing when the plan is empty', async () => {

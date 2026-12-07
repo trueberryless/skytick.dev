@@ -1,6 +1,6 @@
 import { isListIcon } from '~/utils/listIcons'
 import type { ListValue, RecurrenceValue, TodoValue } from '~/utils/records'
-import { occurrenceRkey } from '~/utils/recurrence'
+import { nextOccurrence, occurrenceRkey, occursOn } from '~/utils/recurrence'
 import { dayFromText, toLink } from './values'
 import type { ImportedList, ImportedRepeat, ImportedTask } from './types'
 
@@ -18,9 +18,9 @@ export interface ImportContext {
   lists: { rkey: string; value: ListValue }[]
   newRkey: () => string
   now: string
-  rules: { value: RecurrenceValue }[]
+  rules: { rkey: string; value: RecurrenceValue }[]
   today: string
-  todos: { value: TodoValue }[]
+  todos: { rkey: string; value: TodoValue }[]
 }
 
 export interface ImportPlan {
@@ -33,21 +33,13 @@ export interface ImportPlan {
 export function planImport(imported: ImportedList[], options: ImportOptions, context: ImportContext): ImportPlan {
   const plan: ImportPlan = { lists: [], rules: [], skipped: 0, todos: [] }
   const targets = new Map<string, Target>()
+  const taken = new Set(context.todos.map((t) => t.rkey))
   let nextListOrder = Math.max(-1, ...context.lists.map((l) => l.value.order ?? 0)) + 1
 
   if (options.merge) {
     for (const list of context.lists) {
       const key = nameKey(list.value.name)
-      if (targets.has(key)) continue
-      targets.set(key, {
-        rkey: list.rkey,
-        texts: new Set(context.todos.filter((t) => t.value.list === list.rkey).map((t) => nameKey(t.value.text))),
-        ruleTexts: new Set(context.rules.filter((r) => r.value.list === list.rkey).map((r) => nameKey(r.value.text))),
-        topOrder: Math.min(
-          0,
-          ...context.todos.filter((t) => t.value.list === list.rkey).map((t) => t.value.order ?? 0),
-        ),
-      })
+      if (!targets.has(key)) targets.set(key, existingTarget(list.rkey, context))
     }
   }
 
@@ -59,64 +51,107 @@ export function planImport(imported: ImportedList[], options: ImportOptions, con
       const value: ListValue = { name, order: nextListOrder++, createdAt: context.now }
       if (isListIcon(list.icon)) value.icon = list.icon
       plan.lists.push({ rkey, value })
-      target = { rkey, texts: new Set(), ruleTexts: new Set(), topOrder: 0 }
+      target = emptyTarget(rkey)
       if (options.merge) targets.set(nameKey(name), target)
     }
-    addList(plan, list, target, options, context)
+    const ruleRkeys = addRules(plan, list, target, context)
+    addTasks(plan, list.tasks, { context, options, ruleRkeys, taken, target })
   }
 
   return plan
 }
 
-function addList(plan: ImportPlan, list: ImportedList, target: Target, options: ImportOptions, context: ImportContext) {
-  const ruleRkeys = list.rules.map((rule) => {
+function existingTarget(rkey: string, context: ImportContext): Target {
+  const target = emptyTarget(rkey)
+  const own = context.todos.filter((t) => t.value.list === rkey)
+  for (const todo of own) {
+    const parent = todo.value.parent ?? ''
+    groupOf(target, parent).set(nameKey(todo.value.text), todo.rkey)
+    if (!parent) {
+      target.topOrder = Math.min(target.topOrder, todo.value.order ?? 0)
+      continue
+    }
+    target.childOrders.set(parent, Math.max(target.childOrders.get(parent) ?? 0, (todo.value.order ?? 0) + 1))
+  }
+  for (const rule of context.rules.filter((r) => r.value.list === rkey)) {
+    target.rules.set(scheduleKey(rule.value.text, rule.value), rule.rkey)
+  }
+  return target
+}
+
+function emptyTarget(rkey: string): Target {
+  return { childOrders: new Map(), groups: new Map(), rkey, rules: new Map(), topOrder: 0 }
+}
+
+function groupOf(target: Target, parent: string): Map<string, string> {
+  let group = target.groups.get(parent)
+  if (!group) {
+    group = new Map()
+    target.groups.set(parent, group)
+  }
+  return group
+}
+
+function addRules(plan: ImportPlan, list: ImportedList, target: Target, context: ImportContext) {
+  return list.rules.map((rule) => {
     const text = truncate(rule.text, MAX_TEXT)
     if (!text || !DAY_RE.test(rule.startOn)) return undefined
-    if (target.ruleTexts.has(nameKey(text))) {
+    const key = scheduleKey(text, rule)
+    const existing = target.rules.get(key)
+    if (existing) {
       plan.skipped++
-      return undefined
+      return existing
     }
-    target.ruleTexts.add(nameKey(text))
     const rkey = context.newRkey()
+    target.rules.set(key, rkey)
     plan.rules.push({ rkey, value: toRule(rule, text, target.rkey, context.now, rule) })
     return rkey
   })
+}
 
-  const tops: { task: ImportedTask; children: ImportedTask[] }[] = []
-  for (const task of list.tasks) {
-    if (!options.includeDone && task.done) {
-      for (const child of task.children) if (!child.done) tops.push({ task: child, children: [] })
+function addTasks(plan: ImportPlan, tasks: ImportedTask[], state: PlanState, parent = '') {
+  const { options, target } = state
+  const group = groupOf(target, parent)
+  const fresh: ImportedTask[] = []
+
+  for (const task of visibleTasks(tasks, options.includeDone)) {
+    const key = nameKey(truncate(task.text, MAX_TEXT))
+    if (!key) continue
+    const existing = group.get(key)
+    if (existing === undefined) {
+      fresh.push(task)
       continue
     }
-    tops.push({ task, children: task.children.filter((child) => options.includeDone || !child.done) })
+    plan.skipped++
+    addTasks(plan, task.children, state, existing)
   }
 
-  const kept = tops.filter(({ task }) => {
-    const key = nameKey(task.text)
-    if (!key || target.texts.has(key)) {
-      if (key) plan.skipped++
-      return false
-    }
-    return true
-  })
-  const base = target.topOrder - kept.length
-  target.topOrder = base
-  for (const [index, { task, children }] of kept.entries()) {
-    target.texts.add(nameKey(task.text))
-    const rkey = addTask(plan, task, { list: target.rkey, order: base + index }, ruleRkeys, context)
-    for (const [childIndex, child] of children.entries()) {
-      addTask(plan, child, { list: target.rkey, order: childIndex, parent: rkey }, ruleRkeys, context)
-    }
+  const start = parent ? (target.childOrders.get(parent) ?? 0) : target.topOrder - fresh.length
+  if (parent) target.childOrders.set(parent, start + fresh.length)
+  else target.topOrder = start
+
+  const added: [string, string][] = []
+  for (const [index, task] of fresh.entries()) {
+    const rkey = addTask(plan, task, { list: target.rkey, order: start + index, parent }, state)
+    if (!rkey) continue
+    added.push([nameKey(truncate(task.text, MAX_TEXT)), rkey])
+    addTasks(plan, task.children, state, rkey)
   }
+  for (const [key, rkey] of added) if (!group.has(key)) group.set(key, rkey)
+}
+
+function visibleTasks(tasks: ImportedTask[], includeDone: boolean): ImportedTask[] {
+  if (includeDone) return tasks
+  return tasks.flatMap((task) => (task.done ? visibleTasks(task.children, false) : [task]))
 }
 
 function addTask(
   plan: ImportPlan,
   task: ImportedTask,
-  place: { list: string; order: number; parent?: string },
-  ruleRkeys: (string | undefined)[],
-  context: ImportContext,
-): string {
+  place: { list: string; order: number; parent: string },
+  state: PlanState,
+): string | undefined {
+  const { context } = state
   const dueOn = dayFromText(task.dueOn)
   const value: TodoValue = {
     list: place.list,
@@ -136,8 +171,13 @@ function addTask(
   const remindAt = validTime(task.remindAt)
   if (remindAt && !task.done) value.remindAt = remindAt
 
-  const occurrence = occurrenceOf(plan, task, value, place, ruleRkeys, context)
+  const occurrence = occurrenceOf(plan, task, value, place, state)
   const rkey = occurrence ? occurrenceRkey(occurrence.rule, occurrence.on) : context.newRkey()
+  if (state.taken.has(rkey)) {
+    plan.skipped++
+    return undefined
+  }
+  state.taken.add(rkey)
   if (occurrence) {
     value.recurrence = occurrence.rule
     value.occurrenceOn = occurrence.on
@@ -152,22 +192,32 @@ function occurrenceOf(
   plan: ImportPlan,
   task: ImportedTask,
   value: TodoValue,
-  place: { list: string; parent?: string },
-  ruleRkeys: (string | undefined)[],
-  context: ImportContext,
+  place: { list: string; parent: string },
+  state: PlanState,
 ): { on: string; rule: string } | undefined {
+  const { context, ruleRkeys, target } = state
   if (task.occurrence) {
     const rule = ruleRkeys[task.occurrence.rule]
     return rule && DAY_RE.test(task.occurrence.on) ? { rule, on: task.occurrence.on } : undefined
   }
   if (!task.repeat || task.done || place.parent) return undefined
-  const on = value.dueOn ?? context.today
+  const on = value.dueOn ?? firstOccurrence(task.repeat, context.today)
+  const key = scheduleKey(value.text, task.repeat)
+  const existing = target.rules.get(key)
+  if (existing) return { rule: existing, on }
   const rule = context.newRkey()
+  target.rules.set(key, rule)
   plan.rules.push({
     rkey: rule,
     value: toRule(task.repeat, value.text, place.list, context.now, { startOn: on, lastGeneratedOn: on }),
   })
   return { rule, on }
+}
+
+function firstOccurrence(repeat: ImportedRepeat, today: string): string {
+  const rule = { ...repeat, startOn: today }
+  if (occursOn(rule, today)) return today
+  return nextOccurrence(rule, today) ?? today
 }
 
 function toRule(
@@ -194,6 +244,11 @@ function toRule(
   return value
 }
 
+function scheduleKey(text: string, repeat: ImportedRepeat): string {
+  const { endOn = '', freq, interval, monthDay = '', weekdays = [] } = repeat
+  return [nameKey(text), freq, interval, [...weekdays].sort().join(','), monthDay, endOn].join('|')
+}
+
 function truncate(value: string, max: number, singleLine = true): string {
   const clean = singleLine ? value.replace(/\s+/g, ' ').trim() : value.trim()
   const chars = [...clean]
@@ -201,7 +256,7 @@ function truncate(value: string, max: number, singleLine = true): string {
 }
 
 function nameKey(value: string): string {
-  return value.replace(/\s+/g, ' ').trim().toLocaleLowerCase()
+  return truncate(value, MAX_TEXT).toLocaleLowerCase()
 }
 
 function validTime(value: string | undefined): string | undefined {
@@ -211,8 +266,17 @@ function validTime(value: string | undefined): string | undefined {
 }
 
 interface Target {
+  childOrders: Map<string, number>
+  groups: Map<string, Map<string, string>>
   rkey: string
-  ruleTexts: Set<string>
-  texts: Set<string>
+  rules: Map<string, string>
   topOrder: number
+}
+
+interface PlanState {
+  context: ImportContext
+  options: ImportOptions
+  ruleRkeys: (string | undefined)[]
+  taken: Set<string>
+  target: Target
 }

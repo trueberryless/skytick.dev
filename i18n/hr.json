@@ -589,7 +589,7 @@
       "googleKeep": "Preuzmite Keep putem Google Takeouta i ispustite ZIP ovdje. Svaki kontrolni popis postaje popis.",
       "rememberTheMilk": "Otvorite Postavke, Račun, Izvezi podatke i ispustite JSON ovdje.",
       "omnifocus": "Odaberite Datoteka, Izvezi, zatim CSV i ispustite datoteku ovdje.",
-      "skytick": "Ispustite datoteku iz Izvezi podatke da je vratite. Zadaci koje već imate se preskaču.",
+      "skytick": "Ispustite datoteku iz Izvezi podatke da je vratite.",
       "other": "Radi i svaki CSV sa stupcem naslova, iCalendar datoteke sa zadacima i Markdown popisi."
     },
     "unreadable": "Nije moguće pročitati {files}.",

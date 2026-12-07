@@ -589,7 +589,7 @@
       "googleKeep": "通过 Google Takeout 下载 Keep，然后把 ZIP 拖到这里。每个清单笔记都会变成一个清单。",
       "rememberTheMilk": "打开设置、账户、导出你的数据，然后把 JSON 拖到这里。",
       "omnifocus": "选择“文件”、“导出”，选 CSV，然后把文件拖到这里。",
-      "skytick": "拖入“导出数据”生成的文件即可恢复。已有的任务会被跳过。",
+      "skytick": "拖入“导出数据”生成的文件即可恢复。",
       "other": "任何带标题列的 CSV、包含任务的 iCalendar 文件和 Markdown 清单也都可以。"
     },
     "unreadable": "无法读取 {files}。",

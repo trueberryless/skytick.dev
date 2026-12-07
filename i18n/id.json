@@ -589,7 +589,7 @@
       "googleKeep": "Unduh Keep dari Google Takeout lalu letakkan ZIP-nya di sini. Setiap daftar periksa menjadi daftar.",
       "rememberTheMilk": "Buka Pengaturan, Akun, Ekspor data, lalu letakkan JSON-nya di sini.",
       "omnifocus": "Pilih File, Ekspor, pilih CSV, lalu letakkan file-nya di sini.",
-      "skytick": "Letakkan file dari Ekspor data untuk memulihkannya. Tugas yang sudah ada dilewati.",
+      "skytick": "Letakkan file dari Ekspor data untuk memulihkannya.",
       "other": "CSV apa pun dengan kolom judul, file iCalendar berisi tugas, dan daftar periksa Markdown juga bisa."
     },
     "unreadable": "Tidak bisa membaca {files}.",

@@ -3,7 +3,7 @@ import type { ImportedList, ImportedTask } from './types'
 
 const HEADING_RE = /^#{1,6}\s+(.+)$/
 const LABEL_RE = /^([^:•\-*]{1,100}):$/
-const ITEM_RE = /^(\s*)(?:[-*+•◦▪▫○●☐☑✓✔✅⬜]\s*|\d+[.)]\s+)?(?:\[([ xX])\]\s*)?(.*)$/
+const ITEM_RE = /^(\s*)(?:[-*+]\s+|[•◦▪▫○●☐☑✓✔✅⬜]\s*|\d+[.)]\s+)?(?:\[([ xX])\]\s*)?(.*)$/
 const DONE_BULLET_RE = /^\s*[☑✓✔✅]/
 
 export function parseText(text: string, fallbackName: string): ImportedList[] {

@@ -589,7 +589,7 @@
       "googleKeep": "Töltsd le a Keep adatait a Google Takeouttal, és húzd ide a ZIP-et. Minden ellenőrzőlistából lista lesz.",
       "rememberTheMilk": "Nyisd meg a Beállítások, Fiók, Adatok exportálása menüt, és húzd ide a JSON-t.",
       "omnifocus": "Válaszd a Fájl, Exportálás menüt, majd a CSV-t, és húzd ide a fájlt.",
-      "skytick": "Húzz ide egy fájlt az Adatok exportálása funkcióból a visszaállításhoz. A meglévő feladatokat kihagyjuk.",
+      "skytick": "Húzz ide egy fájlt az Adatok exportálása funkcióból a visszaállításhoz.",
       "other": "Bármilyen CSV címoszloppal, feladatokat tartalmazó iCalendar-fájlok és Markdown-listák is működnek."
     },
     "unreadable": "Nem sikerült beolvasni: {files}.",

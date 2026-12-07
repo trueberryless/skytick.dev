@@ -589,7 +589,7 @@
       "googleKeep": "Lade Notizen über Google Takeout herunter und lege das ZIP hier ab. Jede Checkliste wird zu einer Liste.",
       "rememberTheMilk": "Öffne Einstellungen, Konto, Daten exportieren und lege die JSON hier ab.",
       "omnifocus": "Wähle Ablage, Exportieren, dann CSV, und lege die Datei hier ab.",
-      "skytick": "Lege eine Datei aus Daten exportieren ab, um sie wiederherzustellen. Aufgaben, die du schon hast, werden übersprungen.",
+      "skytick": "Lege eine Datei aus Daten exportieren ab, um sie wiederherzustellen.",
       "other": "Jede CSV mit einer Titelspalte, iCalendar-Dateien mit Aufgaben und Markdown-Checklisten funktionieren auch."
     },
     "unreadable": "{files} konnte nicht gelesen werden.",

@@ -589,7 +589,7 @@
       "googleKeep": "Descarcă Keep din Google Takeout și trage arhiva ZIP aici. Fiecare listă de verificare devine o listă.",
       "rememberTheMilk": "Deschide Setări, Cont, Exportă datele și trage fișierul JSON aici.",
       "omnifocus": "Alege Fișier, Exportă, selectează CSV și trage fișierul aici.",
-      "skytick": "Trage un fișier din Exportă datele ca să-l restaurezi. Sarcinile pe care le ai deja sunt sărite.",
+      "skytick": "Trage un fișier din Exportă datele ca să-l restaurezi.",
       "other": "Merg și orice CSV cu o coloană de titlu, fișierele iCalendar cu sarcini și listele Markdown."
     },
     "unreadable": "Nu am putut citi {files}.",

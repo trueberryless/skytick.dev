@@ -589,7 +589,7 @@
       "googleKeep": "Lataa Keep Google Takeoutista ja pudota ZIP tähän. Jokaisesta tarkistuslistasta tulee lista.",
       "rememberTheMilk": "Avaa Asetukset, Tili, Vie tietosi ja pudota JSON tähän.",
       "omnifocus": "Valitse Arkisto, Vie, valitse CSV ja pudota tiedosto tähän.",
-      "skytick": "Pudota Vie tiedot -tiedosto palauttaaksesi sen. Tehtävät, jotka sinulla jo on, ohitetaan.",
+      "skytick": "Pudota Vie tiedot -tiedosto palauttaaksesi sen.",
       "other": "Myös mikä tahansa CSV, jossa on otsikkosarake, tehtäviä sisältävät iCalendar-tiedostot ja Markdown-tarkistuslistat toimivat."
     },
     "unreadable": "Tiedostoa {files} ei voitu lukea.",

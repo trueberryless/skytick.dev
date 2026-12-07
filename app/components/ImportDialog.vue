@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import type { ImportedList, ImportResult, ImportSource } from '~/utils/import/types'
+import type { ImportedList, ImportedTask, ImportResult, ImportSource } from '~/utils/import/types'
 
 const SOURCE_NAMES: Record<ImportSource, string> = {
   csv: 'CSV',
@@ -50,7 +50,11 @@ const preview = computed(() =>
 )
 const doneCount = computed(() => chosenLists.value.reduce((sum, list) => sum + countTasks(list, true), 0))
 
+let session = 0
+
 watch(open, (value) => {
+  session++
+  busy.value = false
   if (value) return
   files.value = []
   pasted.value = ''
@@ -58,12 +62,11 @@ watch(open, (value) => {
 })
 
 function countTasks(list: ImportedList, onlyDone = false): number {
-  let count = 0
-  for (const task of list.tasks) {
-    if (!onlyDone || task.done) count++
-    for (const child of task.children) if (!onlyDone || child.done) count++
-  }
-  return count
+  return countIn(list.tasks, onlyDone)
+}
+
+function countIn(tasks: ImportedTask[], onlyDone: boolean): number {
+  return tasks.reduce((sum, task) => sum + (!onlyDone || task.done ? 1 : 0) + countIn(task.children, onlyDone), 0)
 }
 
 function sourceLabel(list: ImportedList): string {
@@ -93,14 +96,20 @@ function toggleList(index: number) {
 }
 
 async function readInput() {
+  const current = session
   busy.value = true
   try {
     const next = await read(files.value, pasted.value, t('import.pastedName'))
+    if (current !== session) return
     result.value = next
     selected.value = new Set(next.lists.map((_, i) => i))
-    includeDone.value = next.lists.every((list) => countTasks(list) === countTasks(list, true))
+    includeDone.value = next.lists.every(
+      (list) => list.source === 'skytick' || countTasks(list) === countTasks(list, true),
+    )
+  } catch (error) {
+    if (current === session) toast.add({ title: t('import.error'), description: String(error), color: 'error' })
   } finally {
-    busy.value = false
+    if (current === session) busy.value = false
   }
 }
 

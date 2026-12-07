@@ -589,7 +589,7 @@
       "googleKeep": "Muat turun Keep dari Google Takeout dan lepaskan ZIP di sini. Setiap senarai semak menjadi senarai.",
       "rememberTheMilk": "Buka Tetapan, Akaun, Eksport data anda dan lepaskan JSON di sini.",
       "omnifocus": "Pilih Fail, Eksport, pilih CSV dan lepaskan fail di sini.",
-      "skytick": "Lepaskan fail daripada Eksport data untuk memulihkannya. Tugasan yang sudah ada dilangkau.",
+      "skytick": "Lepaskan fail daripada Eksport data untuk memulihkannya.",
       "other": "Mana-mana CSV dengan lajur tajuk, fail iCalendar dengan tugasan dan senarai semak Markdown juga boleh."
     },
     "unreadable": "Tidak dapat membaca {files}.",

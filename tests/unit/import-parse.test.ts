@@ -316,4 +316,80 @@ describe('parseImport', () => {
       { text: 'Water', occurrence: { rule: 0, on: '2026-12-07' } },
     ])
   })
+
+  it('finds the delimiter outside of quoted values', async () => {
+    const { lists } = await parse({
+      name: 'trip.csv',
+      data: 'Title;Notes;"Tags, labels, extra, more"\nPack;Bag, shoes and hat;x',
+    })
+    expect(lists).toMatchObject([{ tasks: [{ text: 'Pack', notes: 'Bag, shoes and hat' }] }])
+  })
+
+  it('keeps commas in list names and splits only tag columns', async () => {
+    const projects = await parse({ name: 'a.csv', data: 'Title,Project\nPaint,"House, garden"' })
+    expect(projects.lists.map((l) => l.name)).toEqual(['House, garden'])
+    const tags = await parse({ name: 'b.csv', data: 'Title,Tags\nPaint,"house;garden"' })
+    expect(tags.lists.map((l) => l.name)).toEqual(['house'])
+  })
+
+  it('reads CSV headers in other languages', async () => {
+    const { lists } = await parse({
+      name: 'Liste.csv',
+      data: 'Titel;Notizen;Fällig\nPflanzen gießen;Balkon;2027-01-02',
+    })
+    expect(lists).toMatchObject([{ tasks: [{ text: 'Pflanzen gießen', notes: 'Balkon', dueOn: '2027-01-02' }] }])
+  })
+
+  it('only treats a dash, star or plus followed by a space as a bullet', async () => {
+    const { lists } = await parse({ name: 'Weather', data: '-5°C jacket\n+1 more chair\n- Scarf' })
+    expect(lists[0]!.tasks.map((t) => t.text)).toEqual(['-5°C jacket', '+1 more chair', 'Scarf'])
+  })
+
+  it('ignores the properties of alarms inside a task', async () => {
+    const data = [
+      'BEGIN:VCALENDAR',
+      'BEGIN:VTODO',
+      'SUMMARY:Dentist',
+      'BEGIN:VALARM',
+      'DESCRIPTION:Reminder',
+      'END:VALARM',
+      'DESCRIPTION:Bring the card',
+      'END:VTODO',
+      'END:VCALENDAR',
+    ].join('\r\n')
+    const { lists } = await parse({ name: 'cal.ics', data })
+    expect(lists[0]!.tasks).toMatchObject([{ text: 'Dentist', notes: 'Bring the card' }])
+  })
+
+  it('reads ZIP entries that start with ./', async () => {
+    const zip = await createZip([
+      ['./Tasks/Tasks.json', readFileSync('tests/fixtures/import/google-tasks.json', 'utf8'), false],
+    ])
+    const { lists } = await parse({ name: 'takeout.zip', data: zip })
+    expect(lists.map((l) => l.name)).toEqual(['My Tasks'])
+  })
+
+  it('reports a ZIP with a damaged directory instead of importing part of it', async () => {
+    const zip = await createZip([
+      ['a.txt', 'One', false],
+      ['b.txt', 'Two', false],
+    ])
+    const view = new DataView(zip.buffer)
+    const end = zip.length - 22
+    const second = view.getUint32(end + 16, true) + 46 + 'a.txt'.length
+    view.setUint32(second, 0, true)
+    const { lists, unreadable } = await parse({ name: 'half.zip', data: zip })
+    expect(lists).toEqual([])
+    expect(unreadable).toEqual(['half.zip'])
+  })
+
+  it('reports malformed files of a known format and keeps the others', async () => {
+    const result = await parse(
+      { name: 'broken.json', data: '{"app":"skytick","lists":{"oops":true}}' },
+      { name: 'keep.json', data: '{"userEditedTimestampUsec":1,"textContent":"Hi","listContent":"nope"}' },
+      { name: 'ok.txt', data: 'Fine' },
+    )
+    expect(result.lists.map((l) => l.name)).toEqual(['ok'])
+    expect(result.unreadable).toEqual(['broken.json', 'Google Keep'])
+  })
 })

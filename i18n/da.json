@@ -589,7 +589,7 @@
       "googleKeep": "Hent Keep med Google Takeout, og slip ZIP-filen her. Hver tjekliste bliver til en liste.",
       "rememberTheMilk": "Åbn Indstillinger, Konto, Eksportér dine data, og slip JSON-filen her.",
       "omnifocus": "Vælg Arkiv, Eksportér, vælg CSV, og slip filen her.",
-      "skytick": "Slip en fil fra Eksportér data for at gendanne den. Opgaver, du allerede har, springes over.",
+      "skytick": "Slip en fil fra Eksportér data for at gendanne den.",
       "other": "Enhver CSV med en titelkolonne, iCalendar-filer med opgaver og Markdown-tjeklister virker også."
     },
     "unreadable": "Kunne ikke læse {files}.",

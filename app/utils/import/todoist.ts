@@ -16,7 +16,7 @@ export function parseTodoist(records: Map<string, string>[], name: string, now: 
     const { link, text } = splitMarkdownLink(cleanText(record.get('content')).replace(UNCOMPLETABLE_RE, ''))
     if (!text) continue
     const date = record.get('date') ?? ''
-    const repeat = parseEnglishRepeat(date)
+    const repeat = parseEnglishRepeat(date, now)
     const task = createTask(text, {
       dueOn: repeat ? undefined : (dayFromText(date) ?? parseEnglishDay(date, now)),
       link,

@@ -4,6 +4,7 @@ import type { ImportedRepeat } from './types'
 
 const FREQS: Record<string, Freq> = { DAILY: 'daily', WEEKLY: 'weekly', MONTHLY: 'monthly', YEARLY: 'yearly' }
 const WEEKDAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA']
+const UNSUPPORTED_PARTS = ['BYSETPOS', 'BYWEEKNO', 'BYYEARDAY']
 
 export function parseRrule(value: unknown): ImportedRepeat | undefined {
   if (typeof value !== 'string') return undefined
@@ -15,21 +16,30 @@ export function parseRrule(value: unknown): ImportedRepeat | undefined {
   const freq = FREQS[parts.get('FREQ') ?? '']
   if (!freq) return undefined
 
+  if (parts.has('COUNT') || UNSUPPORTED_PARTS.some((part) => parts.has(part))) return undefined
+  if (parts.has('BYMONTH') && freq !== 'yearly') return undefined
+
   const repeat: ImportedRepeat = { freq, interval: clampInterval(Number(parts.get('INTERVAL') ?? 1)) }
-  const weekdays = (parts.get('BYDAY') ?? '')
-    .split(',')
-    .filter((day) => /^[A-Z]{2}$/.test(day))
-    .map((day) => WEEKDAYS.indexOf(day))
-    .filter((day) => day >= 0)
-  if (freq === 'weekly' && weekdays.length) repeat.weekdays = [...new Set(weekdays)].sort()
-  if (freq === 'daily' && weekdays.length && weekdays.length < 7) {
-    repeat.freq = 'weekly'
-    repeat.weekdays = [...new Set(weekdays)].sort()
+  const byDay = parts.get('BYDAY')?.split(',') ?? []
+  if (byDay.some((day) => !WEEKDAYS.includes(day))) return undefined
+  const weekdays = [...new Set(byDay.map((day) => WEEKDAYS.indexOf(day)))].sort()
+  if (weekdays.length) {
+    if (freq === 'monthly' || freq === 'yearly') return undefined
+    if (freq === 'daily' && repeat.interval > 1) return undefined
+    if (weekdays.length < 7) {
+      repeat.freq = 'weekly'
+      repeat.weekdays = weekdays
+    }
   }
-  const monthDay = Number(parts.get('BYMONTHDAY'))
-  if (freq === 'monthly' && monthDay >= 1 && monthDay <= 31) repeat.monthDay = monthDay
+  const byMonthDay = parts.get('BYMONTHDAY')
+  if (byMonthDay !== undefined) {
+    const monthDay = Number(byMonthDay)
+    if (freq !== 'monthly' || !Number.isInteger(monthDay) || monthDay < 1 || monthDay > 31) return undefined
+    repeat.monthDay = monthDay
+  }
   const endOn = dayFromText(parts.get('UNTIL'))
   if (endOn) repeat.endOn = endOn
+  else if (parts.has('UNTIL')) return undefined
 
   return repeat
 }

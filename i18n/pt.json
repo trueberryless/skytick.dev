@@ -589,7 +589,7 @@
       "googleKeep": "Baixe o Keep pelo Google Takeout e solte o ZIP aqui. Cada checklist vira uma lista.",
       "rememberTheMilk": "Abra Configurações, Conta, Exportar seus dados e solte o JSON aqui.",
       "omnifocus": "Escolha Arquivo, Exportar, selecione CSV e solte o arquivo aqui.",
-      "skytick": "Solte um arquivo de Exportar dados para restaurá-lo. Tarefas que você já tem são ignoradas.",
+      "skytick": "Solte um arquivo de Exportar dados para restaurá-lo.",
       "other": "Qualquer CSV com uma coluna de título, arquivos iCalendar com tarefas e checklists em Markdown também funcionam."
     },
     "unreadable": "Não foi possível ler {files}.",

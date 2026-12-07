@@ -589,7 +589,7 @@
       "googleKeep": "Télécharge Keep avec Google Takeout et dépose le ZIP ici. Chaque liste de cases devient une liste.",
       "rememberTheMilk": "Ouvre Paramètres, Compte, Exporter tes données et dépose le JSON ici.",
       "omnifocus": "Choisis Fichier, Exporter, sélectionne CSV et dépose le fichier ici.",
-      "skytick": "Dépose un fichier d’Exporter les données pour le restaurer. Les tâches que tu as déjà sont ignorées.",
+      "skytick": "Dépose un fichier d’Exporter les données pour le restaurer.",
       "other": "Tout CSV avec une colonne de titre, les fichiers iCalendar avec des tâches et les listes Markdown fonctionnent aussi."
     },
     "unreadable": "Impossible de lire {files}.",

@@ -589,7 +589,7 @@
       "googleKeep": "Ladda ner Keep med Google Takeout och släpp ZIP-filen här. Varje checklista blir en lista.",
       "rememberTheMilk": "Öppna Inställningar, Konto, Exportera dina data och släpp JSON-filen här.",
       "omnifocus": "Välj Arkiv, Exportera, välj CSV och släpp filen här.",
-      "skytick": "Släpp en fil från Exportera data för att återställa den. Uppgifter du redan har hoppas över.",
+      "skytick": "Släpp en fil från Exportera data för att återställa den.",
       "other": "Alla CSV-filer med en titelkolumn, iCalendar-filer med uppgifter och Markdown-checklistor fungerar också."
     },
     "unreadable": "Kunde inte läsa {files}.",

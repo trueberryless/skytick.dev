@@ -23,7 +23,7 @@ export function readZip(data: Uint8Array): ZipEntry[] {
   const decoder = new TextDecoder()
 
   for (let i = 0; i < count; i++) {
-    if (bytes.getUint32(offset, true) !== CENTRAL_SIGNATURE) break
+    if (bytes.getUint32(offset, true) !== CENTRAL_SIGNATURE) throw new Error('The ZIP file is damaged.')
     const flags = bytes.getUint16(offset + 8, true)
     const method = bytes.getUint16(offset + 10, true)
     const size = bytes.getUint32(offset + 20, true)

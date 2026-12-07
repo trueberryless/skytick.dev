@@ -589,7 +589,7 @@
       "googleKeep": "Pobierz Keep przez Google Takeout i upuść tutaj plik ZIP. Każda lista kontrolna stanie się listą.",
       "rememberTheMilk": "Otwórz Ustawienia, Konto, Eksportuj dane i upuść tutaj plik JSON.",
       "omnifocus": "Wybierz Plik, Eksportuj, wybierz CSV i upuść tutaj plik.",
-      "skytick": "Upuść plik z Eksportuj dane, aby go przywrócić. Zadania, które już masz, zostaną pominięte.",
+      "skytick": "Upuść plik z Eksportuj dane, aby go przywrócić.",
       "other": "Działa też każdy plik CSV z kolumną tytułu, pliki iCalendar z zadaniami i listy kontrolne Markdown."
     },
     "unreadable": "Nie udało się odczytać {files}.",

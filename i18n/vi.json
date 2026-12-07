@@ -589,7 +589,7 @@
       "googleKeep": "Tải Keep từ Google Takeout và thả tệp ZIP vào đây. Mỗi danh sách kiểm tra sẽ thành một danh sách.",
       "rememberTheMilk": "Mở Cài đặt, Tài khoản, Xuất dữ liệu và thả tệp JSON vào đây.",
       "omnifocus": "Chọn Tệp, Xuất, chọn CSV rồi thả tệp vào đây.",
-      "skytick": "Thả tệp từ Xuất dữ liệu để khôi phục. Công việc bạn đã có sẽ được bỏ qua.",
+      "skytick": "Thả tệp từ Xuất dữ liệu để khôi phục.",
       "other": "Mọi tệp CSV có cột tiêu đề, tệp iCalendar có công việc và danh sách Markdown cũng dùng được."
     },
     "unreadable": "Không đọc được {files}.",

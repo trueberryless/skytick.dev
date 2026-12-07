@@ -26,6 +26,7 @@ export function parseICalendar(text: string, fallbackName: string): ImportedList
   let calendarName = ''
   let todos: Map<string, Property>[] = []
   let current: Map<string, Property> | null = null
+  let nested = 0
 
   for (const line of lines) {
     const upper = line.trim().toUpperCase()
@@ -36,10 +37,15 @@ export function parseICalendar(text: string, fallbackName: string): ImportedList
       if (todos.length) lists.push(toList(todos, calendarName || fallbackName))
     } else if (upper === 'BEGIN:VTODO') {
       current = new Map()
+      nested = 0
     } else if (upper === 'END:VTODO') {
       if (current) todos.push(current)
       current = null
-    } else {
+    } else if (current && upper.startsWith('BEGIN:')) {
+      nested++
+    } else if (current && upper.startsWith('END:')) {
+      nested = Math.max(0, nested - 1)
+    } else if (nested === 0) {
       const match = LINE_RE.exec(line)
       if (!match) continue
       const property: Property = { params: match[2]!.toUpperCase(), value: unescape(match[3]!) }

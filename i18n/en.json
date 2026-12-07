@@ -589,7 +589,7 @@
       "googleKeep": "Download Keep from Google Takeout and drop the ZIP here. Each checklist becomes a list.",
       "rememberTheMilk": "Open Settings, Account, Export your data and drop the JSON here.",
       "omnifocus": "Choose File, Export, pick CSV and drop the file here.",
-      "skytick": "Drop a file from Export data to restore it. Tasks you already have are skipped.",
+      "skytick": "Drop a file from Export data to restore it.",
       "other": "Any CSV with a title column, iCalendar files with tasks and Markdown checklists work too."
     },
     "unreadable": "Could not read {files}.",

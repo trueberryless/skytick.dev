@@ -466,10 +466,14 @@ export function useTodos() {
     const added = new Set(plan.todos.map((row) => row.rkey))
     todos.value = [...todos.value.filter((x) => !added.has(x.rkey)), ...toRows(plan.todos)]
     rules.value = [...rules.value, ...toRows(plan.rules)]
-    await sync.enqueueUnsynced()
-    void sync.flush()
     await runRecurrence()
     if (plan.lists[0]) setActiveList(plan.lists[0].rkey)
+    try {
+      await sync.enqueueUnsynced()
+      void sync.flush()
+    } catch (error) {
+      console.error('[skytick] failed to queue the import for sync', error)
+    }
   }
 
   async function setVisibility(rkey: string, visibility: Visibility) {

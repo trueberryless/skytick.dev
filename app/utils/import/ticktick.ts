@@ -18,7 +18,9 @@ export function parseTickTick(records: Map<string, string>[]): ImportedList[] {
   for (const record of sorted) {
     if (!cleanText(record.get('title'))) continue
     const name = cleanText(record.get('list name')) || 'TickTick'
-    byList.set(name, [...(byList.get(name) ?? []), record])
+    const rows = byList.get(name)
+    if (rows) rows.push(record)
+    else byList.set(name, [record])
   }
 
   return [...byList].map(([name, rows]) =>

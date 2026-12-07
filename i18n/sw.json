@@ -589,7 +589,7 @@
       "googleKeep": "Pakua Keep kupitia Google Takeout na uangushe ZIP hapa. Kila orodha ya ukaguzi inakuwa orodha.",
       "rememberTheMilk": "Fungua Mipangilio, Akaunti, Hamisha data yako na uangushe JSON hapa.",
       "omnifocus": "Chagua Faili, Hamisha, chagua CSV na uangushe faili hapa.",
-      "skytick": "Angusha faili kutoka Hamisha data ili kuirejesha. Kazi ulizo nazo tayari zinarukwa.",
+      "skytick": "Angusha faili kutoka Hamisha data ili kuirejesha.",
       "other": "CSV yoyote yenye safu ya kichwa, faili za iCalendar zenye kazi na orodha za Markdown pia zinafanya kazi."
     },
     "unreadable": "Imeshindwa kusoma {files}.",

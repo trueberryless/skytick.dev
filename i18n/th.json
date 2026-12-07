@@ -117,7 +117,9 @@
     "builtOn": "ขับเคลื่อนโดย ATproto",
     "hostedOn": "ปรับใช้ด้วย Netlify",
     "legal": "ข้อมูลทางกฎหมาย",
-    "translations": "การแปลและ AI"
+    "translations": "การแปลและ AI",
+    "source": "ซอร์สโค้ด",
+    "issue": "รายงานปัญหา"
   },
   "install": {
     "section": "แอป",

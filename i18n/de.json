@@ -117,7 +117,9 @@
     "builtOn": "Basiert auf ATproto",
     "hostedOn": "Bereitgestellt mit Netlify",
     "legal": "Rechtliches",
-    "translations": "Übersetzungen & KI"
+    "translations": "Übersetzungen & KI",
+    "source": "Quellcode",
+    "issue": "Problem melden"
   },
   "install": {
     "section": "App",

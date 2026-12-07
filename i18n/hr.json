@@ -117,7 +117,9 @@
     "builtOn": "Pokreće ATproto",
     "hostedOn": "Objavljeno putem Netlifyja",
     "legal": "Pravne informacije",
-    "translations": "Prijevodi i AI"
+    "translations": "Prijevodi i AI",
+    "source": "Izvorni kod",
+    "issue": "Prijavi problem"
   },
   "install": {
     "section": "Aplikacija",

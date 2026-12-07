@@ -117,7 +117,9 @@
     "builtOn": "Beží na ATproto",
     "hostedOn": "Nasadené cez Netlify",
     "legal": "Právne informácie",
-    "translations": "Preklady a AI"
+    "translations": "Preklady a AI",
+    "source": "Zdrojový kód",
+    "issue": "Nahlásiť problém"
   },
   "install": {
     "section": "Aplikácia",

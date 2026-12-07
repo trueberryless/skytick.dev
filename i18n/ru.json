@@ -117,7 +117,9 @@
     "builtOn": "Работает на ATproto",
     "hostedOn": "Размещено на Netlify",
     "legal": "Правовая информация",
-    "translations": "Переводы и ИИ"
+    "translations": "Переводы и ИИ",
+    "source": "Исходный код",
+    "issue": "Сообщить о проблеме"
   },
   "install": {
     "section": "Приложение",

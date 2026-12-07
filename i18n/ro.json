@@ -117,7 +117,9 @@
     "builtOn": "Bazat pe ATproto",
     "hostedOn": "Publicat cu Netlify",
     "legal": "Informații legale",
-    "translations": "Traduceri și AI"
+    "translations": "Traduceri și AI",
+    "source": "Cod sursă",
+    "issue": "Raportează o problemă"
   },
   "install": {
     "section": "Aplicație",

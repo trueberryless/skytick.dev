@@ -117,7 +117,9 @@
     "builtOn": "ATproto alapon működik",
     "hostedOn": "Netlifyon üzemel",
     "legal": "Jogi információk",
-    "translations": "Fordítások és AI"
+    "translations": "Fordítások és AI",
+    "source": "Forráskód",
+    "issue": "Hiba bejelentése"
   },
   "install": {
     "section": "Alkalmazás",

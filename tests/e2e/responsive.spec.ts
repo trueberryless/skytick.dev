@@ -38,6 +38,19 @@ test('the welcome page links to terms and privacy on a phone', async ({ browser 
   await context.close()
 })
 
+test('links to the source code and the issue tracker from the settings on a phone', async ({ page }) => {
+  await page.goto('/settings')
+  const links = page.getByRole('navigation', { name: 'Legal' })
+  await expect(links.getByRole('link', { name: 'Source code' })).toHaveAttribute(
+    'href',
+    'https://github.com/trueberryless/skytick',
+  )
+  await expect(links.getByRole('link', { name: 'Report an issue' })).toHaveAttribute(
+    'href',
+    'https://github.com/trueberryless/skytick/issues/new/choose',
+  )
+})
+
 async function addTasks(page: Page, texts: string[]) {
   const field = page.getByRole('textbox', { name: 'Add a task…' })
   for (const text of texts) {

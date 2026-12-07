@@ -117,7 +117,9 @@
     "builtOn": "ATprotoを利用しています",
     "hostedOn": "Netlifyでデプロイ",
     "legal": "法的情報",
-    "translations": "翻訳とAI"
+    "translations": "翻訳とAI",
+    "source": "ソースコード",
+    "issue": "問題を報告"
   },
   "install": {
     "section": "アプリ",

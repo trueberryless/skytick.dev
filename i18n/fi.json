@@ -117,7 +117,9 @@
     "builtOn": "Toimii ATprotolla",
     "hostedOn": "Julkaistu Netlifyllä",
     "legal": "Lakitiedot",
-    "translations": "Käännökset ja tekoäly"
+    "translations": "Käännökset ja tekoäly",
+    "source": "Lähdekoodi",
+    "issue": "Ilmoita ongelmasta"
   },
   "install": {
     "section": "Sovellus",

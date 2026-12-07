@@ -117,7 +117,9 @@
     "builtOn": "Gumagana sa ATproto",
     "hostedOn": "Naka-deploy gamit ang Netlify",
     "legal": "Legal",
-    "translations": "Mga Salin at AI"
+    "translations": "Mga Salin at AI",
+    "source": "Source code",
+    "issue": "Mag-ulat ng problema"
   },
   "install": {
     "section": "App",

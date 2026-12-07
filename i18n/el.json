@@ -117,7 +117,9 @@
     "builtOn": "Με βάση το ATproto",
     "hostedOn": "Φιλοξενείται στο Netlify",
     "legal": "Νομικά",
-    "translations": "Μεταφράσεις & AI"
+    "translations": "Μεταφράσεις & AI",
+    "source": "Πηγαίος κώδικας",
+    "issue": "Αναφορά προβλήματος"
   },
   "install": {
     "section": "Εφαρμογή",

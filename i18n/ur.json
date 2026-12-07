@@ -117,7 +117,9 @@
     "builtOn": "ATproto پر مبنی",
     "hostedOn": "Netlify کے ساتھ تعینات",
     "legal": "قانونی",
-    "translations": "ترجمے اور AI"
+    "translations": "ترجمے اور AI",
+    "source": "سورس کوڈ",
+    "issue": "مسئلہ رپورٹ کریں"
   },
   "install": {
     "section": "ایپ",

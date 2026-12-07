@@ -117,7 +117,9 @@
     "builtOn": "Mogelijk gemaakt door ATproto",
     "hostedOn": "Uitgerold met Netlify",
     "legal": "Juridisch",
-    "translations": "Vertalingen en AI"
+    "translations": "Vertalingen en AI",
+    "source": "Broncode",
+    "issue": "Probleem melden"
   },
   "install": {
     "section": "App",

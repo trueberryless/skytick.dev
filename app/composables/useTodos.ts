@@ -5,6 +5,7 @@ import { getDb, getMeta, setMeta, tableFor, toPlain } from '~/utils/db'
 import type { Change, Snapshot } from '~/utils/history'
 import { snapshotKey } from '~/utils/history'
 import type { Home, Visibility } from '~/utils/home'
+import type { ImportPlan } from '~/utils/import/plan'
 import { isOwnHome, sharedHome, sharedRefOf, targetFor, visibilityOf } from '~/utils/home'
 import type { ListIcon } from '~/utils/listIcons'
 import { planReorder, repairOrders } from '~/utils/order'
@@ -331,7 +332,7 @@ export function useTodos() {
     const toHome = homeOfList(listId)
     const { parent: _parent, ...rest } = source
     const value: TodoValue = { ...rest, list: listId, order: nextTopOrder(listId), updatedAt: stamp() }
-    const children = todos.value.filter((x) => x.value.parent === rkey)
+    const children = descendantsOf(rkey)
     setTodo(rkey, value)
     if (targetFor(fromHome) !== targetFor(toHome)) await drop('todo', rkey, row.value, fromHome)
     await save('todo', rkey, value, toHome)
@@ -341,6 +342,22 @@ export function useTodos() {
       if (targetFor(fromHome) !== targetFor(toHome)) await drop('todo', child.rkey, child.value, fromHome)
       await save('todo', child.rkey, moved, toHome)
     }
+  }
+
+  function descendantsOf(rkey: string): TodoRow[] {
+    const found: TodoRow[] = []
+    const seen = new Set([rkey])
+    const queue = [rkey]
+    while (queue.length) {
+      const parent = queue.shift()!
+      for (const row of todos.value) {
+        if (row.value.parent !== parent || seen.has(row.rkey)) continue
+        seen.add(row.rkey)
+        found.push(row)
+        queue.push(row.rkey)
+      }
+    }
+    return found
   }
 
   async function doReorderTodo(rkey: string, targetIndex: number) {
@@ -448,6 +465,39 @@ export function useTodos() {
     if (!row) return
     rules.value = rules.value.filter((r) => r.rkey !== rkey)
     await drop('recurrence', rkey, row.value)
+  }
+
+  async function doImport(plan: ImportPlan) {
+    const db = getDb()
+    const toRows = <T>(rows: { rkey: string; value: T }[]) =>
+      rows.map(({ rkey, value }) => ({ rkey, value: toPlain(value), synced: false }))
+    const now = stamp()
+    const reopened = plan.reopen.flatMap((rkey) => {
+      const row = todos.value.find((x) => x.rkey === rkey)
+      if (!row) return []
+      const { doneAt: _doneAt, ...rest } = row.value
+      return [{ rkey, value: { ...rest, done: false, updatedAt: now } }]
+    })
+    await db.transaction('rw', db.lists, db.todos, db.rules, async () => {
+      await db.lists.bulkPut(
+        plan.lists.map(({ rkey, value }) => ({ rkey, value: toPlain(value), synced: false, home: 'private' as const })),
+      )
+      await db.todos.bulkPut([...toRows(plan.todos), ...toRows(reopened)])
+      await db.rules.bulkPut(toRows(plan.rules))
+    })
+    for (const { rkey, value } of plan.lists) setList(rkey, value, 'private')
+    const added = new Set(plan.todos.map((row) => row.rkey))
+    todos.value = [...todos.value.filter((x) => !added.has(x.rkey)), ...toRows(plan.todos)]
+    rules.value = [...rules.value, ...toRows(plan.rules)]
+    for (const { rkey, value } of reopened) setTodo(rkey, value)
+    await runRecurrence()
+    if (plan.lists[0]) setActiveList(plan.lists[0].rkey)
+    try {
+      await sync.enqueueUnsynced()
+      void sync.flush()
+    } catch (error) {
+      console.error('[skytick] failed to queue the import for sync', error)
+    }
   }
 
   async function setVisibility(rkey: string, visibility: Visibility) {
@@ -601,6 +651,7 @@ export function useTodos() {
     updateRule: (rkey: string, patch: Partial<Omit<RecurrenceValue, 'createdAt'>>) =>
       track(() => doUpdateRule(rkey, patch)),
     removeRule: (rkey: string) => track(() => doRemoveRule(rkey)),
+    importPlan: (plan: ImportPlan) => track(() => doImport(plan)),
     setVisibility,
     joinShared,
     runRecurrence,

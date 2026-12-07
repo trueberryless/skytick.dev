@@ -1,0 +1,10 @@
+{
+  "config": { "timezone": "Europe/Vienna" },
+  "lists": [{ "id": "1", "name": "Inbox" }, { "id": "2", "name": "Empty" }],
+  "tasks": [
+    { "id": "10", "series_id": "s10", "list_id": "1", "name": "Pay rent", "date_created": 1764583200000, "date_due": 1767225600000, "priority": "P1", "repeat": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1", "url": "https://bank.example" },
+    { "id": "11", "series_id": "s11", "list_id": "1", "name": "Sign lease", "parent_id": "s10", "date_completed": 1764669600000, "priority": "PN" },
+    { "id": "12", "series_id": "s12", "list_id": "1", "name": "Trashed", "date_trashed": 1764669600000 }
+  ],
+  "notes": [{ "series_id": "s10", "title": "Account", "content": "AT12 3456" }]
+}

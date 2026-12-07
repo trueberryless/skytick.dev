@@ -117,7 +117,9 @@
     "builtOn": "基于 ATproto 构建",
     "hostedOn": "通过 Netlify 部署",
     "legal": "法律信息",
-    "translations": "翻译与 AI"
+    "translations": "翻译与 AI",
+    "source": "源代码",
+    "issue": "报告问题"
   },
   "install": {
     "section": "应用",

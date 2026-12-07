@@ -117,7 +117,9 @@
     "builtOn": "Funciona amb ATproto",
     "hostedOn": "Desplegat amb Netlify",
     "legal": "Legal",
-    "translations": "Traduccions i IA"
+    "translations": "Traduccions i IA",
+    "source": "Codi font",
+    "issue": "Informa d'un problema"
   },
   "install": {
     "section": "Aplicació",

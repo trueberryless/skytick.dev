@@ -117,7 +117,9 @@
     "builtOn": "Drivs av ATproto",
     "hostedOn": "Driftsatt med Netlify",
     "legal": "Juridik",
-    "translations": "Översättningar och AI"
+    "translations": "Översättningar och AI",
+    "source": "Källkod",
+    "issue": "Rapportera ett problem"
   },
   "install": {
     "section": "App",

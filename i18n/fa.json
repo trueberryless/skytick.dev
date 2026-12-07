@@ -117,7 +117,9 @@
     "builtOn": "مبتنی بر ATproto",
     "hostedOn": "مستقر با Netlify",
     "legal": "حقوقی",
-    "translations": "ترجمه‌ها و هوش مصنوعی"
+    "translations": "ترجمه‌ها و هوش مصنوعی",
+    "source": "کد منبع",
+    "issue": "گزارش مشکل"
   },
   "install": {
     "section": "اپلیکیشن",

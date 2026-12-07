@@ -117,7 +117,9 @@
     "builtOn": "Didukung oleh ATproto",
     "hostedOn": "Di-deploy dengan Netlify",
     "legal": "Legal",
-    "translations": "Terjemahan & AI"
+    "translations": "Terjemahan & AI",
+    "source": "Kode sumber",
+    "issue": "Laporkan masalah"
   },
   "install": {
     "section": "Aplikasi",

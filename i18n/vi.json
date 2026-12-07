@@ -117,7 +117,9 @@
     "builtOn": "Được xây dựng trên nền ATproto",
     "hostedOn": "Triển khai bằng Netlify",
     "legal": "Pháp lý",
-    "translations": "Bản dịch & AI"
+    "translations": "Bản dịch & AI",
+    "source": "Mã nguồn",
+    "issue": "Báo cáo sự cố"
   },
   "install": {
     "section": "Ứng dụng",

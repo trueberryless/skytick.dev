@@ -117,7 +117,9 @@
     "builtOn": "Baseret på ATproto",
     "hostedOn": "Udrullet med Netlify",
     "legal": "Juridisk",
-    "translations": "Oversættelser og AI"
+    "translations": "Oversættelser og AI",
+    "source": "Kildekode",
+    "issue": "Rapportér et problem"
   },
   "install": {
     "section": "App",

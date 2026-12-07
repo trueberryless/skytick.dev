@@ -117,7 +117,9 @@
     "builtOn": "يعمل على ATproto",
     "hostedOn": "منشور عبر Netlify",
     "legal": "قانوني",
-    "translations": "الترجمات والذكاء الاصطناعي"
+    "translations": "الترجمات والذكاء الاصطناعي",
+    "source": "الشيفرة المصدرية",
+    "issue": "الإبلاغ عن مشكلة"
   },
   "install": {
     "section": "التطبيق",

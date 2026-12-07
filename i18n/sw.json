@@ -117,7 +117,9 @@
     "builtOn": "Inatumia ATproto",
     "hostedOn": "Imesambazwa kwa Netlify",
     "legal": "Kisheria",
-    "translations": "Tafsiri na AI"
+    "translations": "Tafsiri na AI",
+    "source": "Msimbo chanzo",
+    "issue": "Ripoti tatizo"
   },
   "install": {
     "section": "Programu",

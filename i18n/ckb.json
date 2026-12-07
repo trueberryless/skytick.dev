@@ -117,7 +117,9 @@
     "builtOn": "لەسەر بنەمای ATproto",
     "hostedOn": "بە Netlify بڵاوکراوەتەوە",
     "legal": "یاسایی",
-    "translations": "وەرگێڕان و AI"
+    "translations": "وەرگێڕان و AI",
+    "source": "کۆدی سەرچاوە",
+    "issue": "ڕاپۆرتی کێشەیەک بدە"
   },
   "install": {
     "section": "ئەپ",

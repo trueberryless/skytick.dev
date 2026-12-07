@@ -117,7 +117,9 @@
     "builtOn": "מבוסס על ATproto",
     "hostedOn": "פורס עם Netlify",
     "legal": "משפטי",
-    "translations": "תרגומים ו-AI"
+    "translations": "תרגומים ו-AI",
+    "source": "קוד מקור",
+    "issue": "דיווח על בעיה"
   },
   "install": {
     "section": "אפליקציה",

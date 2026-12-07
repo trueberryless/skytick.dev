@@ -117,7 +117,9 @@
     "builtOn": "ATproto altyapısıyla çalışır",
     "hostedOn": "Netlify ile yayında",
     "legal": "Yasal",
-    "translations": "Çeviriler ve AI"
+    "translations": "Çeviriler ve AI",
+    "source": "Kaynak kodu",
+    "issue": "Sorun bildir"
   },
   "install": {
     "section": "Uygulama",

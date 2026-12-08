@@ -64,9 +64,11 @@ Sharing needs the `space:dev.skytick.shared` OAuth scopes. Accounts that signed 
 
 ## Settings and views
 
-Settings follow the account. Theme, accent color, language, hiding completed tasks, single-key shortcuts, the lists sorted by date and the view live in one `dev.skytick.preferences` record (record key `self`) in the `dev.skytick.vault` space. A change is saved on the device right away and written to the account a second later. On every sync the copy with the newer `updatedAt` wins. Guests and accounts whose PDS has no spaces keep their settings on the device.
+Settings follow the account. Accent color, language, hiding completed tasks and the lists sorted by date live in one `dev.skytick.preferences` record (record key `self`) in the `dev.skytick.vault` space. A change is saved on the device right away and written to the account a second later. On every sync the copy with the newer `updatedAt` wins. Guests and accounts whose PDS has no spaces keep their settings on the device.
 
-The view is stored separately for phones (`viewCompact`) and larger screens (`viewWide`). The settings offer six combinations, listed in `VIEW_PRESETS` in [`app/utils/views.ts`](app/utils/views.ts), each drawn by [`ViewThumbnail.vue`](app/components/ViewThumbnail.vue). Lists on every screen is the default, and `v` cycles through the combinations.
+Theme, view and single-key shortcuts depend on the device, so they are never synced and stay in `localStorage`. A phone and a laptop usually want a different view, light or dark mode follows the room and the screen, and single-key shortcuts only make sense with a keyboard. The settings page marks them with "This device".
+
+There are three views, listed in `VIEWS` in [`app/utils/views.ts`](app/utils/views.ts): Focus, Lists and Board. Each option in the settings shows a small preview drawn by [`ViewPreview.vue`](app/components/ViewPreview.vue), shaped like a phone or a window depending on the screen. Lists is the default, and `v` switches to the next view.
 
 ## Publishing lexicons
 

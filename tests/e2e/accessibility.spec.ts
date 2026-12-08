@@ -33,7 +33,7 @@ test('the task list has no serious violations in dark mode', async ({ page }) =>
 for (const view of ['focus', 'board'] as const) {
   test(`the ${view} view has no serious violations`, async ({ page }) => {
     await page.addInitScript((value) => {
-      localStorage.setItem('skytick-view', JSON.stringify({ compact: value, wide: value }))
+      localStorage.setItem('skytick-view', value)
     }, view)
     await page.goto('/')
     const ready =

@@ -326,7 +326,7 @@
     "deleteAllError": "Alles verwijderen is niet gelukt",
     "deleteAllDone": "Al je gegevens zijn verwijderd",
     "deleteAllDoneBody": "Je taken zijn van dit apparaat en uit je account verwijderd.",
-    "syncedNote": "Je instellingen worden in je account bewaard en gaan mee naar al je apparaten.",
+    "syncedNote": "Je instellingen worden in je account bewaard en gaan mee naar al je apparaten, behalve die met ‘Dit apparaat’.",
     "localNote": "Je instellingen worden op dit apparaat bewaard. Log in om ze mee te nemen naar je andere apparaten.",
     "view": "Weergave",
     "views": {
@@ -334,9 +334,12 @@
       "lists": "Lijsten",
       "board": "Bord"
     },
-    "viewEverywhere": "Op elk scherm",
-    "viewOnPhones": "{view} op telefoons",
-    "viewPair": "{wide} op grotere schermen, {compact} op telefoons"
+    "viewHints": {
+      "focus": "Eén lijst tegelijk",
+      "lists": "Je lijsten naast je taken",
+      "board": "Alle lijsten naast elkaar"
+    },
+    "thisDevice": "Dit apparaat"
   },
   "welcome": {
     "title": "Welkom bij Skytick",

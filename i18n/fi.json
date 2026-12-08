@@ -326,7 +326,7 @@
     "deleteAllError": "Kaikkea ei voitu poistaa",
     "deleteAllDone": "Kaikki tietosi on poistettu",
     "deleteAllDoneBody": "Tehtäväsi poistettiin tältä laitteelta ja tililtäsi.",
-    "syncedNote": "Asetuksesi tallennetaan tilillesi ja seuraavat sinua kaikille laitteillesi.",
+    "syncedNote": "Asetuksesi tallennetaan tilillesi ja seuraavat sinua kaikille laitteillesi, paitsi ne, joissa on merkintä ”Tämä laite”.",
     "localNote": "Asetuksesi tallennetaan tälle laitteelle. Kirjaudu sisään, niin saat ne muillekin laitteillesi.",
     "view": "Näkymä",
     "views": {
@@ -334,9 +334,12 @@
       "lists": "Listat",
       "board": "Taulu"
     },
-    "viewEverywhere": "Kaikilla näytöillä",
-    "viewOnPhones": "{view} puhelimilla",
-    "viewPair": "{wide} isoilla näytöillä, {compact} puhelimilla"
+    "viewHints": {
+      "focus": "Yksi lista kerrallaan",
+      "lists": "Listat tehtävien vieressä",
+      "board": "Kaikki listat rinnakkain"
+    },
+    "thisDevice": "Tämä laite"
   },
   "welcome": {
     "title": "Tervetuloa Skytickiin",

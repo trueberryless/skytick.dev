@@ -88,18 +88,14 @@ export const lexicons = defineLexicons('dev.skytick', {
 
   preferences: {
     key: 'self',
-    description: 'Settings of the account, the same on every device.',
-    theme: field.enum(['system', 'light', 'dark']).optional(),
+    description: 'Settings of the account that follow it to every device.',
     accent: field.text({ max: 9 }).optional().describe('Hex accent color, e.g. #3b82f6.'),
     locale: field.text({ max: 16 }).optional().describe('Language of the interface, e.g. de.'),
     hideDone: field.boolean().optional().describe('Whether completed tasks are hidden.'),
-    singleKey: field.boolean().optional().describe('Whether single-key keyboard shortcuts are on.'),
     dateSortedLists: field
       .list(field.text({ max: 64 }), { max: 500 })
       .optional()
       .describe('Record keys (rkeys) of the lists sorted by due date instead of by hand.'),
-    viewWide: field.text({ max: 32 }).optional().describe('How lists are shown on wide screens, e.g. lists or board.'),
-    viewCompact: field.text({ max: 32 }).optional().describe('How lists are shown on phones, e.g. focus or lists.'),
     updatedAt: field.datetime(),
   },
 

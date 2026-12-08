@@ -81,17 +81,18 @@ describe('useViewMode', () => {
   })
 
   it('falls back to lists for unknown stored views', async () => {
-    localStorage.setItem('skytick-view', JSON.stringify({ compact: 'auto', wide: 'grid' }))
+    localStorage.setItem('skytick-view', 'grid')
     const { view } = await inSetup(() => useViewMode())
     expect(view.value).toBe('lists')
   })
 
-  it('records a change of both views as one undo step', async () => {
-    const { history, views } = await inSetup(() => ({ history: useHistory(), views: useViewChoice() }))
-    await history.setPref('views', { compact: 'board', wide: 'board' })
-    expect(views.value).toEqual({ compact: 'board', wide: 'board' })
-    await history.setPref('views', { compact: 'board', wide: 'board' })
+  it('switches the view in one undo step', async () => {
+    const { history, view } = await inSetup(() => ({ history: useHistory(), view: useView() }))
+    await history.setPref('view', 'board')
+    expect(view.value).toBe('board')
+    expect(localStorage.getItem('skytick-view')).toBe('board')
+    await history.setPref('view', 'board')
     await history.undo()
-    expect(views.value).toEqual({ compact: 'lists', wide: 'lists' })
+    expect(view.value).toBe('lists')
   })
 })

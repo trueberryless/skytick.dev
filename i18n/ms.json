@@ -326,7 +326,7 @@
     "deleteAllError": "Tidak dapat memadam semuanya",
     "deleteAllDone": "Semua data anda telah dipadam",
     "deleteAllDoneBody": "Tugasan anda telah dialih keluar daripada peranti ini dan akaun anda.",
-    "syncedNote": "Tetapan anda disimpan dalam akaun dan mengikut anda ke setiap peranti.",
+    "syncedNote": "Tetapan anda disimpan dalam akaun dan mengikut anda ke setiap peranti, kecuali yang bertanda “Peranti ini”.",
     "localNote": "Tetapan anda disimpan pada peranti ini. Log masuk untuk membawanya ke peranti lain.",
     "view": "Paparan",
     "views": {
@@ -334,9 +334,12 @@
       "lists": "Senarai",
       "board": "Papan"
     },
-    "viewEverywhere": "Pada semua skrin",
-    "viewOnPhones": "{view} pada telefon",
-    "viewPair": "{wide} pada skrin besar, {compact} pada telefon"
+    "viewHints": {
+      "focus": "Satu senarai pada satu masa",
+      "lists": "Senarai anda di sebelah tugasan",
+      "board": "Semua senarai bersebelahan"
+    },
+    "thisDevice": "Peranti ini"
   },
   "welcome": {
     "title": "Selamat datang ke Skytick",

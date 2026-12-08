@@ -161,6 +161,9 @@
     "emptyStarred": "Keine markierten Aufgaben",
     "emptyStarredBody": "Markier eine Aufgabe, um sie hier zu sehen, egal in welcher Liste sie steht.",
     "announceMovedTo": "{text} wurde nach {list} verschoben.",
+    "nestInto": "Unteraufgabe von „{parent}“",
+    "announceNested": "{text} ist jetzt eine Unteraufgabe von {parent}.",
+    "announceUnnested": "{text} ist jetzt eine Hauptaufgabe.",
     "addTo": "Aufgabe zu {list} hinzufügen"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "Unteraufgaben",
     "addSubtask": "Unteraufgabe hinzufügen",
     "parent": "Zurück zur Hauptaufgabe",
+    "mainTask": "Hauptaufgabe",
+    "notSubtask": "Keine Unteraufgabe",
     "created": "Hinzugefügt am {date}"
   },
   "share": {

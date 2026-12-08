@@ -161,6 +161,9 @@
     "emptyStarred": "Нема задатака са звездицом",
     "emptyStarredBody": "Означите задатак звездицом да бисте га видели овде, на којој год листи да је.",
     "announceMovedTo": "{text} је премештен у {list}.",
+    "nestInto": "Подзадатак задатка „{parent}“",
+    "announceNested": "{text} је сада подзадатак задатка {parent}.",
+    "announceUnnested": "{text} је сада главни задатак.",
     "addTo": "Додај задатак у {list}"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "Подзадаци",
     "addSubtask": "Додај подзадатак",
     "parent": "Назад на главни задатак",
+    "mainTask": "Главни задатак",
+    "notSubtask": "Није подзадатак",
     "created": "Додато {date}"
   },
   "share": {

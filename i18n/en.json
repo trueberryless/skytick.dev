@@ -161,6 +161,9 @@
     "emptyStarred": "No starred tasks",
     "emptyStarredBody": "Star a task to see it here, whatever list it's on.",
     "announceMovedTo": "{text} moved to {list}.",
+    "nestInto": "Subtask of “{parent}”",
+    "announceNested": "{text} is now a subtask of {parent}.",
+    "announceUnnested": "{text} is now a main task.",
     "addTo": "Add a task to {list}"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "Subtasks",
     "addSubtask": "Add a subtask",
     "parent": "Back to main task",
+    "mainTask": "Main task",
+    "notSubtask": "Not a subtask",
     "created": "Added {date}"
   },
   "share": {

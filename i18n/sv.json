@@ -161,6 +161,9 @@
     "emptyStarred": "Inga stjärnmärkta uppgifter",
     "emptyStarredBody": "Stjärnmärk en uppgift för att se den här, oavsett vilken lista den står på.",
     "announceMovedTo": "{text} flyttades till {list}.",
+    "nestInto": "Deluppgift till ”{parent}”",
+    "announceNested": "{text} är nu en deluppgift till {parent}.",
+    "announceUnnested": "{text} är nu en huvuduppgift.",
     "addTo": "Lägg till en uppgift i {list}"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "Deluppgifter",
     "addSubtask": "Lägg till en deluppgift",
     "parent": "Tillbaka till huvuduppgiften",
+    "mainTask": "Huvuduppgift",
+    "notSubtask": "Inte en deluppgift",
     "created": "Tillagd {date}"
   },
   "share": {

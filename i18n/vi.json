@@ -161,6 +161,9 @@
     "emptyStarred": "Không có công việc được gắn sao",
     "emptyStarredBody": "Gắn sao một công việc để thấy nó ở đây, dù nó nằm trong danh sách nào.",
     "announceMovedTo": "Đã chuyển {text} sang {list}.",
+    "nestInto": "Công việc con của “{parent}”",
+    "announceNested": "{text} giờ là công việc con của {parent}.",
+    "announceUnnested": "{text} giờ là công việc chính.",
     "addTo": "Thêm công việc vào {list}"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "Công việc con",
     "addSubtask": "Thêm công việc con",
     "parent": "Quay lại công việc chính",
+    "mainTask": "Công việc chính",
+    "notSubtask": "Không phải công việc con",
     "created": "Đã thêm {date}"
   },
   "share": {

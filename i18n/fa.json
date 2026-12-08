@@ -161,6 +161,9 @@
     "emptyStarred": "کار ستاره‌داری نیست",
     "emptyStarredBody": "کاری را ستاره‌دار کنید تا اینجا ببینید، در هر فهرستی که باشد.",
     "announceMovedTo": "{text} به {list} منتقل شد.",
+    "nestInto": "زیرکارِ «{parent}»",
+    "announceNested": "{text} اکنون زیرکارِ {parent} است.",
+    "announceUnnested": "{text} اکنون یک کار اصلی است.",
     "addTo": "افزودن کار به {list}"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "زیرکارها",
     "addSubtask": "افزودن زیرکار",
     "parent": "بازگشت به کار اصلی",
+    "mainTask": "کار اصلی",
+    "notSubtask": "زیرکار نیست",
     "created": "افزوده‌شده در {date}"
   },
   "share": {

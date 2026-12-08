@@ -161,6 +161,9 @@
     "emptyStarred": "Nessuna attività con stella",
     "emptyStarredBody": "Aggiungi una stella a un'attività per vederla qui, in qualunque lista si trovi.",
     "announceMovedTo": "{text} spostata in {list}.",
+    "nestInto": "Sottoattività di “{parent}”",
+    "announceNested": "{text} ora è una sottoattività di {parent}.",
+    "announceUnnested": "{text} ora è un’attività principale.",
     "addTo": "Aggiungi un’attività a {list}"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "Sottoattività",
     "addSubtask": "Aggiungi una sottoattività",
     "parent": "Torna all'attività principale",
+    "mainTask": "Attività principale",
+    "notSubtask": "Non è una sottoattività",
     "created": "Aggiunta il {date}"
   },
   "share": {

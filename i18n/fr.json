@@ -161,6 +161,9 @@
     "emptyStarred": "Aucune tâche avec étoile",
     "emptyStarredBody": "Ajoutez une étoile à une tâche pour la retrouver ici, quelle que soit sa liste.",
     "announceMovedTo": "{text} a été déplacée vers {list}.",
+    "nestInto": "Sous-tâche de « {parent} »",
+    "announceNested": "{text} est maintenant une sous-tâche de {parent}.",
+    "announceUnnested": "{text} est maintenant une tâche principale.",
     "addTo": "Ajouter une tâche à {list}"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "Sous-tâches",
     "addSubtask": "Ajouter une sous-tâche",
     "parent": "Retour à la tâche principale",
+    "mainTask": "Tâche principale",
+    "notSubtask": "Pas une sous-tâche",
     "created": "Ajoutée le {date}"
   },
   "share": {

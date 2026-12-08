@@ -418,3 +418,91 @@ describe('stars, subtasks and the starred view', () => {
     await expect(s.removeList('sk')).rejects.toThrow('Shared lists are not available.')
   })
 })
+
+describe('moving tasks in and out of main tasks', () => {
+  function textsUnder(s: Awaited<ReturnType<typeof store>>, parent: string | undefined) {
+    return s.todos.value
+      .filter((t) => t.value.parent === parent && !t.value.done)
+      .toSorted((a, b) => a.value.order! - b.value.order!)
+      .map((t) => t.value.text)
+  }
+
+  it('makes a task the last subtask of another one', async () => {
+    const s = await store()
+    const trip = (await s.addTodo('Trip'))!
+    await s.addTodo('Passport', { parent: trip })
+    const tickets = (await s.addTodo('Tickets'))!
+    await s.setParent(tickets, trip)
+    expect(textsUnder(s, trip)).toEqual(['Passport', 'Tickets'])
+    expect(textsUnder(s, undefined)).toEqual(['Trip'])
+  })
+
+  it('reopens a finished main task when an open task joins it', async () => {
+    const s = await store()
+    const trip = (await s.addTodo('Trip'))!
+    const tickets = (await s.addTodo('Tickets'))!
+    await s.toggleTodo(trip)
+    await s.setParent(tickets, trip)
+    expect(s.todos.value.find((t) => t.rkey === trip)?.value.done).toBe(false)
+  })
+
+  it('refuses nesting deeper than one level, across lists or into itself', async () => {
+    const s = await store()
+    const trip = (await s.addTodo('Trip'))!
+    const passport = (await s.addTodo('Passport', { parent: trip }))!
+    const milk = (await s.addTodo('Milk'))!
+    const other = (await s.addList('Errands'))!
+    const bread = (await s.addTodo('Bread', { listId: other }))!
+    await s.setParent(milk, passport)
+    await s.setParent(trip, milk)
+    await s.setParent(bread, trip)
+    await s.setParent(milk, milk)
+    expect(s.todos.value.filter((t) => t.value.parent).map((t) => t.value.text)).toEqual(['Passport'])
+  })
+
+  it('puts a task that leaves its main task right after it', async () => {
+    const s = await store()
+    await s.addTodo('Later')
+    const trip = (await s.addTodo('Trip'))!
+    await s.addTodo('First')
+    const passport = (await s.addTodo('Passport', { parent: trip }))!
+    await s.setParent(passport, null)
+    expect(textsUnder(s, undefined)).toEqual(['First', 'Trip', 'Passport', 'Later'])
+    expect(s.todos.value.find((t) => t.rkey === passport)?.value).not.toHaveProperty('parent')
+  })
+
+  it('places a subtask among the subtasks of another main task', async () => {
+    const s = await store()
+    const home = (await s.addTodo('Home'))!
+    const trip = (await s.addTodo('Trip'))!
+    await s.addTodo('Passport', { parent: trip })
+    await s.addTodo('Tickets', { parent: trip })
+    const plants = (await s.addTodo('Plants', { parent: home }))!
+    await s.placeTodo(plants, trip, 1)
+    expect(textsUnder(s, trip)).toEqual(['Passport', 'Plants', 'Tickets'])
+    expect(textsUnder(s, home)).toEqual([])
+  })
+
+  it('reorders subtasks and turns one into a main task at a position', async () => {
+    const s = await store()
+    await s.addTodo('Milk')
+    const trip = (await s.addTodo('Trip'))!
+    await s.addTodo('Passport', { parent: trip })
+    const tickets = (await s.addTodo('Tickets', { parent: trip }))!
+    await s.placeTodo(tickets, trip, 0)
+    expect(textsUnder(s, trip)).toEqual(['Tickets', 'Passport'])
+    await s.placeTodo(tickets, null, 2)
+    expect(textsUnder(s, undefined)).toEqual(['Trip', 'Milk', 'Tickets'])
+    expect(textsUnder(s, trip)).toEqual(['Passport'])
+  })
+
+  it('undoes a move into a main task in one step', async () => {
+    const s = await store()
+    const { undo } = await inSetup(() => useHistory())
+    const trip = (await s.addTodo('Trip'))!
+    const tickets = (await s.addTodo('Tickets'))!
+    await s.setParent(tickets, trip)
+    await undo()
+    expect(s.todos.value.find((t) => t.rkey === tickets)?.value).not.toHaveProperty('parent')
+  })
+})

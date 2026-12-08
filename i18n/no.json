@@ -161,6 +161,9 @@
     "emptyStarred": "Ingen stjernemerkede oppgaver",
     "emptyStarredBody": "Stjernemerk en oppgave for å se den her, uansett hvilken liste den står på.",
     "announceMovedTo": "{text} ble flyttet til {list}.",
+    "nestInto": "Deloppgave av «{parent}»",
+    "announceNested": "{text} er nå en deloppgave av {parent}.",
+    "announceUnnested": "{text} er nå en hovedoppgave.",
     "addTo": "Legg til en oppgave i {list}"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "Deloppgaver",
     "addSubtask": "Legg til en deloppgave",
     "parent": "Tilbake til hovedoppgaven",
+    "mainTask": "Hovedoppgave",
+    "notSubtask": "Ikke en deloppgave",
     "created": "Lagt til {date}"
   },
   "share": {

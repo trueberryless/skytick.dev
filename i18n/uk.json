@@ -161,6 +161,9 @@
     "emptyStarred": "Немає завдань із зірочкою",
     "emptyStarredBody": "Позначте завдання зірочкою, щоб бачити його тут, хоч у якому списку воно є.",
     "announceMovedTo": "{text} переміщено до {list}.",
+    "nestInto": "Підзавдання «{parent}»",
+    "announceNested": "{text} тепер підзавдання {parent}.",
+    "announceUnnested": "{text} тепер основне завдання.",
     "addTo": "Додати завдання до {list}"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "Підзавдання",
     "addSubtask": "Додати підзавдання",
     "parent": "Назад до основного завдання",
+    "mainTask": "Основне завдання",
+    "notSubtask": "Не підзавдання",
     "created": "Додано {date}"
   },
   "share": {

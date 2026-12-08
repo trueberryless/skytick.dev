@@ -161,6 +161,9 @@
     "emptyStarred": "هیچ ئەرکێکی ئەستێرەدار نییە",
     "emptyStarredBody": "ئەستێرە بۆ ئەرکێک دابنێ بۆ ئەوەی لێرە بیبینیت، لە هەر لیستێکدا بێت.",
     "announceMovedTo": "{text} گوازرایەوە بۆ {list}.",
+    "nestInto": "ژێرئەرکی “{parent}”",
+    "announceNested": "{text} ئێستا ژێرئەرکی {parent}ە.",
+    "announceUnnested": "{text} ئێستا ئەرکی سەرەکییە.",
     "addTo": "زیادکردنی ئەرک بۆ {list}"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "ژێرئەرکەکان",
     "addSubtask": "ژێرئەرکێک زیاد بکە",
     "parent": "گەڕانەوە بۆ ئەرکی سەرەکی",
+    "mainTask": "ئەرکی سەرەکی",
+    "notSubtask": "ژێرئەرک نییە",
     "created": "زیادکرا لە {date}"
   },
   "share": {

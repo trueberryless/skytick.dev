@@ -161,6 +161,9 @@
     "emptyStarred": "Nincsenek csillagozott feladatok",
     "emptyStarredBody": "Csillagozz meg egy feladatot, és itt látod majd, bármelyik listán is van.",
     "announceMovedTo": "{text} átkerült ide: {list}.",
+    "nestInto": "„{parent}” részfeladata",
+    "announceNested": "{text} mostantól {parent} részfeladata.",
+    "announceUnnested": "{text} mostantól fő feladat.",
     "addTo": "Feladat hozzáadása: {list}"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "Részfeladatok",
     "addSubtask": "Részfeladat hozzáadása",
     "parent": "Vissza a fő feladathoz",
+    "mainTask": "Fő feladat",
+    "notSubtask": "Nem részfeladat",
     "created": "Hozzáadva: {date}"
   },
   "share": {

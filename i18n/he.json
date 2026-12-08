@@ -161,6 +161,9 @@
     "emptyStarred": "אין משימות מסומנות בכוכב",
     "emptyStarredBody": "סמנו משימה בכוכב כדי לראות אותה כאן, בכל רשימה שהיא.",
     "announceMovedTo": "{text} הועברה אל {list}.",
+    "nestInto": "תת־משימה של “{parent}”",
+    "announceNested": "{text} היא עכשיו תת־משימה של {parent}.",
+    "announceUnnested": "{text} היא עכשיו משימה ראשית.",
     "addTo": "הוספת משימה אל {list}"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "תת־משימות",
     "addSubtask": "הוספת תת־משימה",
     "parent": "חזרה למשימה הראשית",
+    "mainTask": "משימה ראשית",
+    "notSubtask": "לא תת־משימה",
     "created": "נוסף ב־{date}"
   },
   "share": {

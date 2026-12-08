@@ -161,6 +161,9 @@
     "emptyStarred": "तारांकित कार्य नहीं हैं",
     "emptyStarredBody": "किसी कार्य पर तारा लगाएँ ताकि वह यहाँ दिखे, चाहे वह किसी भी सूची में हो।",
     "announceMovedTo": "{text} को {list} में ले जाया गया।",
+    "nestInto": "“{parent}” का उप-कार्य",
+    "announceNested": "{text} अब {parent} का उप-कार्य है।",
+    "announceUnnested": "{text} अब एक मुख्य कार्य है।",
     "addTo": "{list} में काम जोड़ें"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "उप-कार्य",
     "addSubtask": "उप-कार्य जोड़ें",
     "parent": "मुख्य कार्य पर वापस जाएँ",
+    "mainTask": "मुख्य कार्य",
+    "notSubtask": "उप-कार्य नहीं",
     "created": "{date} को जोड़ा गया"
   },
   "share": {

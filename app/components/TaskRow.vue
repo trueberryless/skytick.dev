@@ -11,6 +11,8 @@ const props = defineProps<{
   lifted?: boolean
   listIcon?: string
   listName?: string
+  nestInto?: string
+  outdent?: boolean
   row: TodoRow
   shiftable?: boolean
   subtask?: boolean
@@ -71,18 +73,26 @@ function openFromRow(event: MouseEvent) {
     :class="{
       'task-done': checked,
       'task-lifted': lifted,
+      'task-nesting': lifted && nestInto,
+      'task-outdent': outdent,
       'task-subtask': subtask,
       'task-landed': landed === row.rkey,
     }"
     :data-todo="row.rkey"
     @click="openFromRow"
   >
+    <span v-if="nestInto" class="task-nest-badge" aria-hidden="true">
+      <UIcon name="i-lucide-corner-down-right" class="size-3.5 shrink-0" />
+      <span class="truncate">{{ $t('todo.nestInto', { parent: nestInto }) }}</span>
+    </span>
+
     <button
       v-if="draggable"
       type="button"
       data-drag-handle
       class="task-handle"
       :aria-label="$t('todo.reorder', { text: value.text })"
+      :aria-keyshortcuts="shiftable ? 'ArrowUp ArrowDown ArrowLeft ArrowRight' : 'ArrowUp ArrowDown'"
       @pointerdown="emit('drag', $event)"
       @keydown.up.prevent="emit('nudge', -1)"
       @keydown.down.prevent="emit('nudge', 1)"

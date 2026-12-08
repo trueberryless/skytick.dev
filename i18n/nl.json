@@ -161,6 +161,9 @@
     "emptyStarred": "Geen taken met ster",
     "emptyStarredBody": "Geef een taak een ster om hem hier te zien, op welke lijst hij ook staat.",
     "announceMovedTo": "{text} is verplaatst naar {list}.",
+    "nestInto": "Subtaak van “{parent}”",
+    "announceNested": "{text} is nu een subtaak van {parent}.",
+    "announceUnnested": "{text} is nu een hoofdtaak.",
     "addTo": "Taak toevoegen aan {list}"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "Subtaken",
     "addSubtask": "Subtaak toevoegen",
     "parent": "Terug naar hoofdtaak",
+    "mainTask": "Hoofdtaak",
+    "notSubtask": "Geen subtaak",
     "created": "Toegevoegd op {date}"
   },
   "share": {

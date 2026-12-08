@@ -161,6 +161,9 @@
     "emptyStarred": "スター付きのタスクはありません",
     "emptyStarredBody": "タスクにスターを付けると、どのリストにあってもここに表示されます。",
     "announceMovedTo": "{text} を {list} に移動しました。",
+    "nestInto": "「{parent}」のサブタスク",
+    "announceNested": "{text} を {parent} のサブタスクにしました。",
+    "announceUnnested": "{text} をメインのタスクにしました。",
     "addTo": "{list} にタスクを追加"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "サブタスク",
     "addSubtask": "サブタスクを追加",
     "parent": "メインのタスクに戻る",
+    "mainTask": "メインのタスク",
+    "notSubtask": "サブタスクにしない",
     "created": "{date}に追加"
   },
   "share": {

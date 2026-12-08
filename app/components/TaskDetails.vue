@@ -7,7 +7,8 @@ import { MAX_DESCRIPTION, MAX_LINK, normalizeLink, splitReminder, toReminderIso 
 const { t } = useI18n()
 const toast = useToast()
 const openRkey = useTaskDetails()
-const { todos, rules, activeLists, updateTodo, removeTodo, toggleTodo, addTodo, addRule, updateRule } = useTodos()
+const { todos, rules, activeLists, updateTodo, removeTodo, toggleTodo, addTodo, addRule, updateRule, setParent } =
+  useTodos()
 const { undo } = useHistory()
 const { current } = useLocale()
 const { permission, requestPermission } = useReminders()
@@ -57,6 +58,20 @@ const children = computed(() =>
     : [],
 )
 const isSubtask = computed(() => Boolean(row.value?.value.parent))
+const parentItems = computed(() => {
+  const task = row.value
+  if (!task || children.value.length) return []
+  const { list, parent } = task.value
+  return todos.value
+    .filter((x) => x.value.list === list && !x.value.parent && x.rkey !== task.rkey)
+    .filter((x) => !x.value.done || x.rkey === parent)
+    .sort((a, b) => (a.value.order ?? 0) - (b.value.order ?? 0))
+    .map((x) => ({ label: t('todo.nestInto', { parent: x.value.text }), value: x.rkey }))
+})
+const parentModel = computed({
+  get: () => row.value?.value.parent ?? '',
+  set: (value: string) => row.value && void setParent(row.value.rkey, value || null),
+})
 const createdLabel = computed(() =>
   row.value
     ? new Intl.DateTimeFormat(current.value, { dateStyle: 'medium' }).format(new Date(row.value.value.createdAt))
@@ -282,6 +297,15 @@ async function remove() {
           <span class="sr-only">{{ $t('details.list') }}</span>
           <select v-model="listModel" class="details-box">
             <option v-for="item in listItems" :key="item.value" :value="item.value">{{ item.label }}</option>
+          </select>
+        </label>
+
+        <label v-if="parentItems.length" class="details-field details-field-center">
+          <UIcon name="i-lucide-corner-down-right" class="details-icon" aria-hidden="true" />
+          <span class="sr-only">{{ $t('details.mainTask') }}</span>
+          <select v-model="parentModel" class="details-box">
+            <option value="">{{ $t('details.notSubtask') }}</option>
+            <option v-for="item in parentItems" :key="item.value" :value="item.value">{{ item.label }}</option>
           </select>
         </label>
 

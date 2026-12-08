@@ -161,6 +161,9 @@
     "emptyStarred": "Ei tähdellä merkittyjä tehtäviä",
     "emptyStarredBody": "Merkitse tehtävä tähdellä, niin näet sen täällä, olipa se millä listalla tahansa.",
     "announceMovedTo": "{text} siirrettiin listaan {list}.",
+    "nestInto": "Tehtävän ”{parent}” alitehtävä",
+    "announceNested": "{text} on nyt tehtävän {parent} alitehtävä.",
+    "announceUnnested": "{text} on nyt päätehtävä.",
     "addTo": "Lisää tehtävä listaan {list}"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "Alitehtävät",
     "addSubtask": "Lisää alitehtävä",
     "parent": "Takaisin päätehtävään",
+    "mainTask": "Päätehtävä",
+    "notSubtask": "Ei alitehtävä",
     "created": "Lisätty {date}"
   },
   "share": {

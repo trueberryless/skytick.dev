@@ -161,6 +161,9 @@
     "emptyStarred": "Tiada tugasan berbintang",
     "emptyStarredBody": "Bintangkan tugasan untuk melihatnya di sini, tidak kira senarai mana.",
     "announceMovedTo": "{text} dipindahkan ke {list}.",
+    "nestInto": "Subtugasan bagi “{parent}”",
+    "announceNested": "{text} kini subtugasan bagi {parent}.",
+    "announceUnnested": "{text} kini tugasan utama.",
     "addTo": "Tambah tugasan ke {list}"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "Subtugasan",
     "addSubtask": "Tambah subtugasan",
     "parent": "Kembali ke tugasan utama",
+    "mainTask": "Tugasan utama",
+    "notSubtask": "Bukan subtugasan",
     "created": "Ditambah {date}"
   },
   "share": {

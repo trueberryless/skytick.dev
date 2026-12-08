@@ -161,6 +161,9 @@
     "emptyStarred": "Brak zadań z gwiazdką",
     "emptyStarredBody": "Oznacz zadanie gwiazdką, aby widzieć je tutaj, niezależnie od listy.",
     "announceMovedTo": "Przeniesiono {text} do {list}.",
+    "nestInto": "Podzadanie zadania „{parent}”",
+    "announceNested": "{text} jest teraz podzadaniem zadania {parent}.",
+    "announceUnnested": "{text} jest teraz zadaniem głównym.",
     "addTo": "Dodaj zadanie do {list}"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "Podzadania",
     "addSubtask": "Dodaj podzadanie",
     "parent": "Wróć do zadania głównego",
+    "mainTask": "Zadanie główne",
+    "notSubtask": "Nie jest podzadaniem",
     "created": "Dodano {date}"
   },
   "share": {

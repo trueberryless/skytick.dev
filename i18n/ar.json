@@ -161,6 +161,9 @@
     "emptyStarred": "لا توجد مهام مميزة بنجمة",
     "emptyStarredBody": "ميّز مهمة بنجمة لتراها هنا مهما كانت قائمتها.",
     "announceMovedTo": "نُقلت {text} إلى {list}.",
+    "nestInto": "مهمة فرعية من «{parent}»",
+    "announceNested": "أصبحت {text} مهمة فرعية من {parent}.",
+    "announceUnnested": "أصبحت {text} مهمة رئيسية.",
     "addTo": "إضافة مهمة إلى {list}"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "المهام الفرعية",
     "addSubtask": "أضِف مهمة فرعية",
     "parent": "العودة إلى المهمة الرئيسية",
+    "mainTask": "المهمة الرئيسية",
+    "notSubtask": "ليست مهمة فرعية",
     "created": "أُضيفت في {date}"
   },
   "share": {

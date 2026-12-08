@@ -161,6 +161,9 @@
     "emptyStarred": "Nenhuma tarefa com estrela",
     "emptyStarredBody": "Marca uma tarefa com estrela para a veres aqui, seja qual for a lista.",
     "announceMovedTo": "{text} foi movida para {list}.",
+    "nestInto": "Subtarefa de “{parent}”",
+    "announceNested": "{text} agora é uma subtarefa de {parent}.",
+    "announceUnnested": "{text} agora é uma tarefa principal.",
     "addTo": "Adicionar uma tarefa a {list}"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "Subtarefas",
     "addSubtask": "Adicionar uma subtarefa",
     "parent": "Voltar à tarefa principal",
+    "mainTask": "Tarefa principal",
+    "notSubtask": "Não é uma subtarefa",
     "created": "Adicionada a {date}"
   },
   "share": {

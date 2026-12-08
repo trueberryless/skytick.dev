@@ -161,6 +161,9 @@
     "emptyStarred": "Ingen stjernemarkerede opgaver",
     "emptyStarredBody": "Stjernemarkér en opgave for at se den her, uanset hvilken liste den står på.",
     "announceMovedTo": "{text} blev flyttet til {list}.",
+    "nestInto": "Underopgave til “{parent}”",
+    "announceNested": "{text} er nu en underopgave til {parent}.",
+    "announceUnnested": "{text} er nu en hovedopgave.",
     "addTo": "Tilføj en opgave til {list}"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "Underopgaver",
     "addSubtask": "Tilføj en underopgave",
     "parent": "Tilbage til hovedopgaven",
+    "mainTask": "Hovedopgave",
+    "notSubtask": "Ikke en underopgave",
     "created": "Tilføjet {date}"
   },
   "share": {

@@ -161,6 +161,9 @@
     "emptyStarred": "Žiadne úlohy s hviezdičkou",
     "emptyStarredBody": "Označte úlohu hviezdičkou a uvidíte ju tu, nech je v akomkoľvek zozname.",
     "announceMovedTo": "{text} presunuté do {list}.",
+    "nestInto": "Čiastková úloha úlohy „{parent}“",
+    "announceNested": "{text} je teraz čiastkovou úlohou úlohy {parent}.",
+    "announceUnnested": "{text} je teraz hlavná úloha.",
     "addTo": "Pridať úlohu do {list}"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "Čiastkové úlohy",
     "addSubtask": "Pridať čiastkovú úlohu",
     "parent": "Späť na hlavnú úlohu",
+    "mainTask": "Hlavná úloha",
+    "notSubtask": "Nie je čiastková úloha",
     "created": "Pridané {date}"
   },
   "share": {

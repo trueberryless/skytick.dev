@@ -161,6 +161,9 @@
     "emptyStarred": "ไม่มีงานที่ติดดาว",
     "emptyStarredBody": "ติดดาวงานเพื่อดูที่นี่ ไม่ว่างานจะอยู่ในรายการไหน",
     "announceMovedTo": "ย้าย {text} ไปที่ {list} แล้ว",
+    "nestInto": "งานย่อยของ “{parent}”",
+    "announceNested": "{text} เป็นงานย่อยของ {parent} แล้ว",
+    "announceUnnested": "{text} เป็นงานหลักแล้ว",
     "addTo": "เพิ่มงานใน {list}"
   },
   "lists": {
@@ -505,6 +508,8 @@
     "subtasks": "งานย่อย",
     "addSubtask": "เพิ่มงานย่อย",
     "parent": "กลับไปที่งานหลัก",
+    "mainTask": "งานหลัก",
+    "notSubtask": "ไม่ใช่งานย่อย",
     "created": "เพิ่มเมื่อ {date}"
   },
   "share": {

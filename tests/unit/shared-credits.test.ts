@@ -27,6 +27,14 @@ describe('normalizeHandle', () => {
     expect(normalizeHandle('at://bob.example.com')).toBe('bob.example.com')
   })
 
+  it('reads the handle from a profile link', () => {
+    expect(normalizeHandle('https://bsky.app/profile/outslept.bsky.social')).toBe('outslept.bsky.social')
+    expect(normalizeHandle(' https://bsky.app/profile/Alice.Example.com/ ')).toBe('alice.example.com')
+    expect(normalizeHandle('https://deer.social/profile/bob.example.com?tab=posts')).toBe('bob.example.com')
+    expect(normalizeHandle('https://bsky.app/profile/did:plc:pbjvqaziagcyv2vqodldn5op')).toBeNull()
+    expect(normalizeHandle('https://bsky.app/profile/alice.bsky.social/post/3k')).toBeNull()
+  })
+
   it('rejects invalid handles', () => {
     expect(normalizeHandle('nodots')).toBeNull()
     expect(normalizeHandle('a.b-')).toBeNull()

@@ -326,7 +326,7 @@
     "deleteAllError": "Nu s-a putut șterge tot",
     "deleteAllDone": "Toate datele tale au fost șterse",
     "deleteAllDoneBody": "Sarcinile tale au fost eliminate de pe acest dispozitiv și din contul tău.",
-    "syncedNote": "Setările tale sunt salvate în cont și te urmează pe orice dispozitiv.",
+    "syncedNote": "Setările tale sunt salvate în cont și te urmează pe orice dispozitiv, cu excepția celor marcate cu „Acest dispozitiv”.",
     "localNote": "Setările tale sunt salvate pe acest dispozitiv. Conectează-te ca să le ai și pe celelalte dispozitive.",
     "view": "Vizualizare",
     "views": {
@@ -334,9 +334,12 @@
       "lists": "Liste",
       "board": "Panou"
     },
-    "viewEverywhere": "Pe orice ecran",
-    "viewOnPhones": "{view} pe telefoane",
-    "viewPair": "{wide} pe ecrane mari, {compact} pe telefoane"
+    "viewHints": {
+      "focus": "O listă pe rând",
+      "lists": "Listele lângă sarcini",
+      "board": "Toate listele una lângă alta"
+    },
+    "thisDevice": "Acest dispozitiv"
   },
   "welcome": {
     "title": "Bun venit în Skytick",

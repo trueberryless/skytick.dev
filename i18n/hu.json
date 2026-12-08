@@ -326,7 +326,7 @@
     "deleteAllError": "Nem sikerült mindent törölni",
     "deleteAllDone": "Az összes adatodat töröltük",
     "deleteAllDoneBody": "A feladataidat eltávolítottuk erről az eszközről és a fiókodból.",
-    "syncedNote": "A beállításaid a fiókodban vannak, és minden eszközödön veled tartanak.",
+    "syncedNote": "A beállításaid a fiókodban vannak, és minden eszközödön veled tartanak, kivéve az „Ez az eszköz” jelölésűeket.",
     "localNote": "A beállításaid ezen az eszközön vannak mentve. Jelentkezz be, hogy a többi eszközödön is meglegyenek.",
     "view": "Nézet",
     "views": {
@@ -334,9 +334,12 @@
       "lists": "Listák",
       "board": "Tábla"
     },
-    "viewEverywhere": "Minden képernyőn",
-    "viewOnPhones": "{view} telefonon",
-    "viewPair": "{wide} nagyobb képernyőn, {compact} telefonon"
+    "viewHints": {
+      "focus": "Egyszerre egy lista",
+      "lists": "A listáid a feladataid mellett",
+      "board": "Minden lista egymás mellett"
+    },
+    "thisDevice": "Ez az eszköz"
   },
   "welcome": {
     "title": "Üdv a Skytickben",

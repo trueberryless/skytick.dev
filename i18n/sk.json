@@ -326,7 +326,7 @@
     "deleteAllError": "Nepodarilo sa odstrániť všetko",
     "deleteAllDone": "Všetky vaše údaje boli odstránené",
     "deleteAllDoneBody": "Vaše úlohy boli odstránené z tohto zariadenia aj z vášho účtu.",
-    "syncedNote": "Nastavenia sa ukladajú do tvojho účtu a sprevádzajú ťa na každom zariadení.",
+    "syncedNote": "Nastavenia sa ukladajú do tvojho účtu a sprevádzajú ťa na každom zariadení, okrem tých označených „Toto zariadenie“.",
     "localNote": "Nastavenia sa ukladajú na tomto zariadení. Prihlás sa a maj ich aj na ďalších zariadeniach.",
     "view": "Zobrazenie",
     "views": {
@@ -334,9 +334,12 @@
       "lists": "Zoznamy",
       "board": "Nástenka"
     },
-    "viewEverywhere": "Na každej obrazovke",
-    "viewOnPhones": "{view} na telefónoch",
-    "viewPair": "{wide} na väčších obrazovkách, {compact} na telefónoch"
+    "viewHints": {
+      "focus": "Jeden zoznam naraz",
+      "lists": "Zoznamy vedľa úloh",
+      "board": "Všetky zoznamy vedľa seba"
+    },
+    "thisDevice": "Toto zariadenie"
   },
   "welcome": {
     "title": "Vitajte v Skytick",

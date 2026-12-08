@@ -326,7 +326,7 @@
     "deleteAllError": "Impossibile eliminare tutto",
     "deleteAllDone": "Tutti i tuoi dati sono stati eliminati",
     "deleteAllDoneBody": "Le tue attività sono state rimosse da questo dispositivo e dal tuo account.",
-    "syncedNote": "Le tue impostazioni sono salvate nel tuo account e ti seguono su ogni dispositivo.",
+    "syncedNote": "Le tue impostazioni sono salvate nel tuo account e ti seguono su ogni dispositivo, tranne quelle segnate con «Questo dispositivo».",
     "localNote": "Le tue impostazioni sono salvate su questo dispositivo. Accedi per portarle sugli altri tuoi dispositivi.",
     "view": "Vista",
     "views": {
@@ -334,9 +334,12 @@
       "lists": "Liste",
       "board": "Bacheca"
     },
-    "viewEverywhere": "Su ogni schermo",
-    "viewOnPhones": "{view} sui telefoni",
-    "viewPair": "{wide} sugli schermi grandi, {compact} sui telefoni"
+    "viewHints": {
+      "focus": "Una lista alla volta",
+      "lists": "Le liste accanto alle attività",
+      "board": "Tutte le liste affiancate"
+    },
+    "thisDevice": "Questo dispositivo"
   },
   "welcome": {
     "title": "Benvenuto in Skytick",

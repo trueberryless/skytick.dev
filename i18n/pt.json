@@ -326,7 +326,7 @@
     "deleteAllError": "Não foi possível eliminar tudo",
     "deleteAllDone": "Todos os teus dados foram eliminados",
     "deleteAllDoneBody": "As tuas tarefas foram removidas deste dispositivo e da tua conta.",
-    "syncedNote": "Suas configurações ficam salvas na sua conta e acompanham você em todos os dispositivos.",
+    "syncedNote": "Suas configurações ficam salvas na sua conta e acompanham você em todos os dispositivos, exceto as marcadas com “Este dispositivo”.",
     "localNote": "Suas configurações ficam salvas neste dispositivo. Entre para levá-las aos seus outros dispositivos.",
     "view": "Visualização",
     "views": {
@@ -334,9 +334,12 @@
       "lists": "Listas",
       "board": "Quadro"
     },
-    "viewEverywhere": "Em todas as telas",
-    "viewOnPhones": "{view} em celulares",
-    "viewPair": "{wide} em telas maiores, {compact} em celulares"
+    "viewHints": {
+      "focus": "Uma lista de cada vez",
+      "lists": "Suas listas ao lado das tarefas",
+      "board": "Todas as listas lado a lado"
+    },
+    "thisDevice": "Este dispositivo"
   },
   "welcome": {
     "title": "Bem-vindo ao Skytick",

@@ -326,7 +326,7 @@
     "deleteAllError": "Hindi nabura ang lahat",
     "deleteAllDone": "Nabura na ang lahat ng data mo",
     "deleteAllDoneBody": "Natanggal na ang mga gawain mo sa device na ito at sa account mo.",
-    "syncedNote": "Naka-save sa account mo ang mga setting at sumusunod sa iyo sa bawat device.",
+    "syncedNote": "Naka-save sa account mo ang mga setting at sumusunod sa iyo sa bawat device, maliban sa mga may markang “Device na ito”.",
     "localNote": "Naka-save sa device na ito ang mga setting mo. Mag-sign in para dalhin ang mga ito sa iba mong device.",
     "view": "View",
     "views": {
@@ -334,9 +334,12 @@
       "lists": "Mga listahan",
       "board": "Board"
     },
-    "viewEverywhere": "Sa bawat screen",
-    "viewOnPhones": "{view} sa mga phone",
-    "viewPair": "{wide} sa malalaking screen, {compact} sa mga phone"
+    "viewHints": {
+      "focus": "Isang listahan sa bawat pagkakataon",
+      "lists": "Mga listahan sa tabi ng mga gawain mo",
+      "board": "Lahat ng listahan magkakatabi"
+    },
+    "thisDevice": "Device na ito"
   },
   "welcome": {
     "title": "Maligayang pagdating sa Skytick",

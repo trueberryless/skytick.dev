@@ -137,5 +137,8 @@ describe('isHistoryState', () => {
     expect(isHistoryState([])).toBe(false)
     expect(isHistoryState({ home: { undo: 1 } })).toBe(false)
     expect(isHistoryState({ home: null })).toBe(false)
+    expect(isHistoryState({ settings: { undo: [pref('light', 'dark'), data('Milk')], redo: [] } })).toBe(true)
+    expect(isHistoryState({ settings: { undo: [{ kind: 'pref', key: 'views' }], redo: [] } })).toBe(false)
+    expect(isHistoryState({ settings: { undo: [], redo: [null] } })).toBe(false)
   })
 })

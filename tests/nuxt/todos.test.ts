@@ -1,5 +1,5 @@
 import Dexie from 'dexie'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { inSetup } from '../support/nuxt'
 import { signIn } from '../support/session'
 import '../support/reset'
@@ -420,6 +420,10 @@ describe('stars, subtasks and the starred view', () => {
 })
 
 describe('moving tasks in and out of main tasks', () => {
+  beforeEach(() => {
+    signIn()
+  })
+
   function textsUnder(s: Awaited<ReturnType<typeof store>>, parent: string | undefined) {
     return s.todos.value
       .filter((t) => t.value.parent === parent && !t.value.done)
@@ -458,6 +462,28 @@ describe('moving tasks in and out of main tasks', () => {
     await s.setParent(bread, trip)
     await s.setParent(milk, milk)
     expect(s.todos.value.filter((t) => t.value.parent).map((t) => t.value.text)).toEqual(['Passport'])
+    expect(await s.setParent(milk, passport)).toBe(false)
+    expect(await s.placeTodo(milk, passport, 0)).toBe(false)
+  })
+
+  it('keeps the stored main task when saving a new one fails, so a retry saves it', async () => {
+    const s = await store()
+    const trip = (await s.addTodo('Trip'))!
+    const tickets = (await s.addTodo('Tickets'))!
+    const table = getDb().todos
+    const put = table.put.bind(table)
+    const spy = vi
+      .spyOn(table, 'put')
+      .mockImplementation((row) => (row.rkey === tickets ? Dexie.Promise.reject(new Error('disk full')) : put(row)))
+    try {
+      await expect(s.setParent(tickets, trip)).rejects.toThrow('disk full')
+    } finally {
+      spy.mockRestore()
+    }
+    expect(s.todos.value.find((t) => t.rkey === tickets)?.value).not.toHaveProperty('parent')
+
+    expect(await s.setParent(tickets, trip)).toBe(true)
+    expect((await table.get(tickets))?.value.parent).toBe(trip)
   })
 
   it('puts a task that leaves its main task right after it', async () => {

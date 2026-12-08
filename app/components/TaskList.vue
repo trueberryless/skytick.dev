@@ -79,7 +79,6 @@ const mode = computed(() => (isStarred.value ? 'date' : sortOf(props.listId)))
 const canDrag = computed(() => mode.value === 'manual' && !isStarred.value)
 const listNames = computed(() => new Map(activeLists.value.map((l) => [l.rkey, l.value.name])))
 const listIcons = computed(() => new Map(activeLists.value.map((l) => [l.rkey, iconOfList(l)])))
-const known = computed(() => new Set(todos.value.map((x) => x.rkey)))
 const starredKeys = computed(
   () => new Set(todos.value.filter((x) => x.value.starred && listNames.value.has(x.value.list)).map((x) => x.rkey)),
 )
@@ -94,9 +93,12 @@ function parentOf(row: TodoRow): string | undefined {
   return pendingParents.value.get(row.rkey) ?? undefined
 }
 
+const byKey = computed(() => new Map(todos.value.map((x) => [x.rkey, x])))
+
 function isTopLevel(row: TodoRow): boolean {
   const parent = parentOf(row)
-  if (!parent || !known.value.has(parent)) return true
+  const main = parent ? byKey.value.get(parent) : undefined
+  if (!main || parentOf(main)) return true
   return isStarred.value && !isNestedInStarred(row.value, starredRootKeys.value)
 }
 
@@ -589,11 +591,32 @@ function settleNest(rkey: string, parent: string) {
 async function nestUnder(rkey: string, parent: string) {
   const row = todos.value.find((x) => x.rkey === rkey)
   const main = todos.value.find((x) => x.rkey === parent)
-  await setParent(rkey, parent)
-  nesting.value = null
-  moving.value = null
+  let nested = false
+  try {
+    nested = await setParent(rkey, parent)
+  } finally {
+    nesting.value = null
+    moving.value = null
+    if (!nested) forgetPlacement(rkey)
+  }
+  if (!nested) return
   land(rkey)
   if (row && main) announcement.value = t('todo.announceNested', { text: row.value.text, parent: main.value.text })
+}
+
+function forgetPlacement(rkey: string) {
+  const parent = pendingParents.value.get(rkey)
+  if (pendingParents.value.has(rkey)) {
+    const next = new Map(pendingParents.value)
+    next.delete(rkey)
+    pendingParents.value = next
+  }
+  if (parent && pendingChildren.value.has(parent)) {
+    const next = new Map(pendingChildren.value)
+    next.delete(parent)
+    pendingChildren.value = next
+  }
+  clearPending()
 }
 
 function land(rkey: string) {
@@ -707,8 +730,11 @@ function beginChildDrag(rkey: string, startX: number, startY: number): boolean {
       childDrag.value = null
       await nextTick()
       dragging.value = false
-      if (changed) await place(rkey, parent, final)
-      moving.value = null
+      try {
+        if (changed) await place(rkey, parent, final)
+      } finally {
+        moving.value = null
+      }
     }, SETTLE_DRAG_MS)
   }
   function up() {
@@ -752,8 +778,13 @@ function holdPlacement(rkey: string, drop: TreeDrop, flat: TreeRow[], from: numb
 
 async function place(rkey: string, from: string, drop: TreeDrop) {
   const row = todos.value.find((x) => x.rkey === rkey)
-  await placeTodo(rkey, drop.parent, drop.index)
-  if (!row) return
+  let placed = false
+  try {
+    placed = await placeTodo(rkey, drop.parent, drop.index)
+  } finally {
+    if (!placed) forgetPlacement(rkey)
+  }
+  if (!row || !placed) return
   if (drop.parent === from) {
     announcement.value = t('todo.announceMoved', {
       text: row.value.text,

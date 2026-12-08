@@ -379,26 +379,28 @@ export function useTodos() {
     }
   }
 
-  async function doSetParent(rkey: string, parent: string | null) {
+  async function doSetParent(rkey: string, parent: string | null): Promise<boolean> {
     const row = todos.value.find((x) => x.rkey === rkey)
-    if (!row || (row.value.parent ?? null) === parent) return
+    if (!row) return false
+    if ((row.value.parent ?? null) === parent) return true
     const former = row.value.parent
-    if (!(await reparent(row, parent))) return
-    if (parent) return
+    if (!(await reparent(row, parent))) return false
+    if (parent) return true
     const siblings = sortedByOrder(
       todos.value.filter((x) => x.value.list === row.value.list && x.value.done === row.value.done && !x.value.parent),
     )
     const after = siblings.findIndex((x) => x.rkey === former)
     if (after >= 0) await doReorderTodo(rkey, after)
+    return true
   }
 
-  async function doPlaceTodo(rkey: string, parent: string | null, targetIndex: number) {
+  async function doPlaceTodo(rkey: string, parent: string | null, targetIndex: number): Promise<boolean> {
     const row = todos.value.find((x) => x.rkey === rkey)
-    if (!row) return
-    if ((row.value.parent ?? null) !== parent && !(await reparent(row, parent))) return
+    if (!row) return false
+    if ((row.value.parent ?? null) !== parent && !(await reparent(row, parent))) return false
     if (!parent) {
       await doReorderTodo(rkey, targetIndex)
-      return
+      return true
     }
     const siblings = sortedByOrder(
       todos.value.filter((x) => x.value.list === row.value.list && x.value.parent === parent),
@@ -415,6 +417,7 @@ export function useTodos() {
       setTodo(change.rkey, value)
       await save('todo', change.rkey, value)
     }
+    return true
   }
 
   async function reparent(row: TodoRow, parent: string | null): Promise<boolean> {
@@ -427,7 +430,15 @@ export function useTodos() {
       : { ...rest, order: nextTopOrder(row.value.list), updatedAt: now }
     if (parent && !value.done) await reopenParentOf(value, now)
     setTodo(row.rkey, value)
-    await save('todo', row.rkey, value)
+    try {
+      await save('todo', row.rkey, value)
+    } catch (error) {
+      const stored = await getDb()
+        .todos.get(row.rkey)
+        .catch(() => undefined)
+      setTodo(row.rkey, stored?.value ?? row.value)
+      throw error
+    }
     return true
   }
 

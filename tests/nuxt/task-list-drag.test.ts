@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import TaskList from '~/components/TaskList.vue'
 import { inSetup } from '../support/nuxt'
 import { signIn } from '../support/session'
+import { getDb } from '~/utils/db'
 import '../support/reset'
 
 const ROW_PX = 40
@@ -111,6 +112,47 @@ describe('TaskList', () => {
 
     await vi.waitFor(() => expect(parentOf(todos, 'Tickets')).toBe('Trip'))
     await vi.waitFor(() => expect(wrapper.find('[role="status"]').text()).toBe('Tickets is now a subtask of Trip.'))
+  })
+
+  it('puts a task back and announces nothing when its target becomes a subtask during the drop', async () => {
+    signIn()
+    const todos = await inSetup(() => useTodos())
+    await todos.load()
+    const home = (await todos.addTodo('Home'))!
+    await todos.addTodo('Tickets')
+    const trip = (await todos.addTodo('Trip'))!
+    const wrapper = await mountSuspended(TaskList, { props: { listId: todos.activeListId.value } })
+    stackRows()
+
+    const handles = wrapper.findAll('[data-drag-handle]')
+    await dragHandle(handles[1]!, { x: 10, y: rowCenter(1) }, { x: 10, y: rowCenter(0) })
+    await todos.setParent(trip, home)
+
+    await vi.waitFor(() => expect(wrapper.find('.task-item-nested').exists()).toBe(false))
+    await vi.waitFor(() => {
+      const roots = wrapper.findAll('[data-open-tasks] > .task-item > .task-item-inner > .task-row .todo-text')
+      expect(roots.map((node) => node.text())).toEqual(['Tickets', 'Home'])
+    })
+    expect(parentOf(todos, 'Tickets')).toBeNull()
+    expect(wrapper.find('[role="status"]').text()).not.toContain('subtask')
+  })
+
+  it('shows tasks that were nested into each other on two devices', async () => {
+    signIn()
+    const todos = await inSetup(() => useTodos())
+    await todos.load()
+    const list = todos.activeListId.value
+    const task = (rkey: string, parent: string) => ({
+      rkey,
+      value: { list, text: rkey, done: false, parent, order: 0, createdAt: new Date(0).toISOString() },
+      synced: true,
+    })
+    await getDb().todos.bulkPut([task('trip', 'home'), task('home', 'trip')])
+    await todos.refresh()
+    const wrapper = await mountSuspended(TaskList, { props: { listId: list } })
+
+    const texts = wrapper.findAll('[data-open-tasks] > .task-item .todo-text').map((node) => node.text())
+    expect(texts.toSorted()).toEqual(['home', 'trip'])
   })
 
   it('only reorders when a task is dropped near the edge of another', async () => {

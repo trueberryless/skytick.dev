@@ -1,13 +1,26 @@
+import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { inSetup } from '../support/nuxt'
 import { signIn } from '../support/session'
 import '../support/reset'
+
+const { localeLoader } = vi.hoisted(() => ({
+  localeLoader: { hold: null as Promise<void> | null, reached: null as (() => void) | null },
+}))
+
+mockNuxtImport('applyLocaleGlobally', (original: (code: string) => Promise<void>) => async (code: string) => {
+  localeLoader.reached?.()
+  if (localeLoader.hold) await localeLoader.hold
+  return original(code)
+})
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
 })
 
 afterEach(() => {
+  localeLoader.hold = null
+  localeLoader.reached = null
   vi.clearAllTimers()
   vi.useRealTimers()
 })
@@ -125,8 +138,14 @@ describe('usePreferences', () => {
   it('keeps edits made while the account settings are being applied', async () => {
     const { airspace, preferences, hideDone, meta, locale } = await setup()
     airspace.vault.preferences.value = { locale: 'de', updatedAt: '2020-01-01T00:00:00.000Z' }
+    let release!: () => void
+    localeLoader.hold = new Promise((resolve) => (release = resolve))
+    const loading = new Promise<void>((resolve) => (localeLoader.reached = resolve))
     const applied = preferences.sync()
+    await loading
     hideDone.value = true
+    await nextTick()
+    release()
     await applied
     await vi.waitFor(() => expect(airspace.vault.preferences.put).toHaveBeenCalled())
     expect(airspace.vault.preferences.value).toMatchObject({ hideDone: true, locale: 'de' })
@@ -158,6 +177,32 @@ describe('usePreferences', () => {
     expect(meta.value.synced).toBe(false)
     await second
     expect(airspace.vault.preferences.put).toHaveBeenCalledTimes(2)
+    expect(meta.value.synced).toBe(true)
+  })
+
+  it('never lets a running save overwrite newer settings from the account', async () => {
+    const { airspace, preferences, hideDone, meta } = await setup()
+    let release!: () => void
+    airspace.vault.preferences.put.mockImplementationOnce(
+      (value: unknown) =>
+        new Promise((resolve) => {
+          release = () => {
+            airspace.vault.preferences.value = structuredClone(value)
+            resolve({} as never)
+          }
+        }),
+    )
+    hideDone.value = true
+    await nextTick()
+    preferences.touch()
+    const saving = preferences.push()
+    await vi.waitFor(() => expect(airspace.vault.preferences.put).toHaveBeenCalledTimes(1))
+    const synced = preferences.sync()
+    expect(airspace.vault.preferences.get).not.toHaveBeenCalled()
+    release()
+    await saving
+    await synced
+    expect(airspace.vault.preferences.get).toHaveBeenCalledTimes(1)
     expect(meta.value.synced).toBe(true)
   })
 })

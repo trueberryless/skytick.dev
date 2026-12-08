@@ -4,7 +4,7 @@ import { stamp } from '~/utils/records'
 
 const PREFERENCES_META_KEY = 'skytick-preferences'
 
-let pushQueue: Promise<void> = Promise.resolve()
+let queue: Promise<void> = Promise.resolve()
 
 export function usePreferencesMeta() {
   return useLocalStorage<PreferencesMeta>(PREFERENCES_META_KEY, { synced: false }, { mergeDefaults: true })
@@ -86,10 +86,18 @@ export function usePreferences() {
     return loggedIn.value && online.value && supported.value !== false && Boolean(useAirspace())
   }
 
-  function push(): Promise<void> {
-    const run = pushQueue.then(pushNow)
-    pushQueue = run.catch(() => undefined)
+  function enqueue(job: () => Promise<void>): Promise<void> {
+    const run = queue.then(job)
+    queue = run.catch(() => undefined)
     return run
+  }
+
+  function push(): Promise<void> {
+    return enqueue(pushNow)
+  }
+
+  function sync(): Promise<void> {
+    return enqueue(syncNow)
   }
 
   async function pushNow() {
@@ -103,7 +111,7 @@ export function usePreferences() {
     if (meta.value.updatedAt === revision) meta.value = { synced: true, updatedAt }
   }
 
-  async function sync() {
+  async function syncNow() {
     const airspace = useAirspace()
     if (!airspace || !canSync()) return
     try {
@@ -113,9 +121,9 @@ export function usePreferences() {
       if (decision === 'apply' && remote) {
         const edited = await apply(remote)
         meta.value = { synced: true, updatedAt: remote.updatedAt }
-        if (edited && touch()) await push()
+        if (edited && touch()) await pushNow()
       } else if (decision === 'push') {
-        await push()
+        await pushNow()
       }
     } catch (err) {
       console.error('[skytick] failed to sync settings', err)

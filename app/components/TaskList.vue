@@ -47,6 +47,8 @@ const drag = ref<{
 } | null>(null)
 let pendingTimer: ReturnType<typeof setTimeout> | undefined
 let press: { release: () => void } | null = null
+let cancelDrag: (() => void) | null = null
+let settleTimer: ReturnType<typeof setTimeout> | undefined
 let swallowClicksUntil = 0
 
 const isStarred = computed(() => props.listId === STARRED_VIEW)
@@ -363,6 +365,7 @@ function beginDrag(rkey: string, startX: number, startY: number): boolean {
   }
   function finish(commit: boolean) {
     stop()
+    cancelDrag = null
     swallowClicksUntil = Date.now() + SWALLOW_CLICK_MS
     const destination = commit ? target?.dataset.boardColumn : undefined
     if (target && destination) {
@@ -374,7 +377,8 @@ function beginDrag(rkey: string, startX: number, startY: number): boolean {
     boardDrop.value = null
     const to = commit ? (drag.value?.to ?? from) : from
     drag.value = { rkey, from, to, offset: slotOffset(to), offsetX: 0, span, settling: true }
-    setTimeout(async () => {
+    settleTimer = setTimeout(async () => {
+      settleTimer = undefined
       if (to !== from) setPendingOrder(rkey, to)
       drag.value = null
       await nextTick()
@@ -396,6 +400,13 @@ function beginDrag(rkey: string, startX: number, startY: number): boolean {
   window.addEventListener('pointerup', up)
   window.addEventListener('pointercancel', cancel)
   window.addEventListener('keydown', escape)
+  cancelDrag = () => {
+    stop()
+    cancelDrag = null
+    boardDrop.value = null
+    drag.value = null
+    dragging.value = false
+  }
   return true
 }
 
@@ -449,6 +460,8 @@ async function nudge(rkey: string, delta: number) {
 }
 
 onBeforeUnmount(() => {
+  cancelDrag?.()
+  clearTimeout(settleTimer)
   press?.release()
   for (const timer of timers.values()) clearTimeout(timer)
   clearTimeout(pendingTimer)

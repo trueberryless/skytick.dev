@@ -329,7 +329,7 @@
     "deleteAllError": "Kunne ikke slette alt",
     "deleteAllDone": "Alle dataene dine er slettet",
     "deleteAllDoneBody": "Oppgavene dine er fjernet fra denne enheten og kontoen din.",
-    "syncedNote": "Innstillingene dine lagres i kontoen din og følger deg til alle enhetene dine.",
+    "syncedNote": "Innstillingene dine lagres i kontoen din og følger deg til alle enhetene dine, unntatt de som er merket «Denne enheten».",
     "localNote": "Innstillingene dine lagres på denne enheten. Logg inn for å ta dem med til de andre enhetene dine.",
     "view": "Visning",
     "views": {
@@ -337,9 +337,12 @@
       "lists": "Lister",
       "board": "Tavle"
     },
-    "viewEverywhere": "På alle skjermer",
-    "viewOnPhones": "{view} på telefoner",
-    "viewPair": "{wide} på større skjermer, {compact} på telefoner"
+    "viewHints": {
+      "focus": "Én liste om gangen",
+      "lists": "Listene ved siden av oppgavene",
+      "board": "Alle lister side om side"
+    },
+    "thisDevice": "Denne enheten"
   },
   "welcome": {
     "title": "Velkommen til Skytick",

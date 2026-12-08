@@ -52,9 +52,7 @@ test('links to the source code and the issue tracker from the settings on a phon
 })
 
 test('shows the board as swipeable columns on a phone', async ({ page }) => {
-  await page.addInitScript(() =>
-    localStorage.setItem('skytick-view', JSON.stringify({ compact: 'board', wide: 'lists' })),
-  )
+  await page.addInitScript(() => localStorage.setItem('skytick-view', 'board'))
   await page.goto('/')
   await page.getByRole('button', { name: 'New list' }).click()
   const name = page.getByRole('textbox', { name: 'List name' })
@@ -72,9 +70,7 @@ test('shows the board as swipeable columns on a phone', async ({ page }) => {
 })
 
 test('hides the list chips in the focus view on a phone', async ({ page }) => {
-  await page.addInitScript(() =>
-    localStorage.setItem('skytick-view', JSON.stringify({ compact: 'focus', wide: 'lists' })),
-  )
+  await page.addInitScript(() => localStorage.setItem('skytick-view', 'focus'))
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Tasks', level: 1 })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Lists' })).toHaveCount(0)
@@ -166,4 +162,12 @@ test('opens task details as a bottom sheet', async ({ page }) => {
     })
     .toBe(viewport.height)
   expect((await sheet.boundingBox())!.width).toBe(viewport.width)
+})
+
+test('shows phone previews on a phone', async ({ page }) => {
+  await page.goto('/settings')
+  const group = page.getByRole('radiogroup', { name: 'View' })
+  await expect(group.locator('.vp-compact')).toHaveCount(3)
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  expect(overflow).toBeLessThanOrEqual(0)
 })

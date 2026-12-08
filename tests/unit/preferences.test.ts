@@ -11,11 +11,7 @@ describe('normalizePreferences', () => {
         dateSortedLists: ['a', 3, 'b'],
         hideDone: true,
         locale: 'pt-BR',
-        singleKey: false,
-        theme: 'dark',
         updatedAt: AT,
-        viewCompact: 'board',
-        viewWide: 'grid',
         extra: 1,
       }),
     ).toEqual({
@@ -23,11 +19,21 @@ describe('normalizePreferences', () => {
       dateSortedLists: ['a', 'b'],
       hideDone: true,
       locale: 'pt-BR',
-      singleKey: false,
-      theme: 'dark',
       updatedAt: AT,
-      viewCompact: 'board',
     })
+  })
+
+  it('ignores the settings that belong to each device', () => {
+    expect(
+      normalizePreferences({
+        hideDone: true,
+        singleKey: false,
+        theme: 'dark',
+        updatedAt: AT,
+        viewCompact: 'board',
+        viewWide: 'focus',
+      }),
+    ).toEqual({ hideDone: true, updatedAt: AT })
   })
 
   it('rejects records without a valid time', () => {
@@ -38,16 +44,16 @@ describe('normalizePreferences', () => {
   })
 
   it('ignores malformed values', () => {
-    expect(
-      normalizePreferences({ accent: 'red', locale: '../../x', theme: 'sepia', hideDone: 'yes', updatedAt: AT }),
-    ).toEqual({ updatedAt: AT })
+    expect(normalizePreferences({ accent: 'red', locale: '../../x', hideDone: 'yes', updatedAt: AT })).toEqual({
+      updatedAt: AT,
+    })
   })
 })
 
 describe('serializePreferences', () => {
   it('does not depend on key order', () => {
-    expect(serializePreferences({ theme: 'dark', accent: '#000000' })).toBe(
-      serializePreferences({ accent: '#000000', theme: 'dark' }),
+    expect(serializePreferences({ hideDone: true, accent: '#000000' })).toBe(
+      serializePreferences({ accent: '#000000', hideDone: true }),
     )
   })
 })
@@ -72,20 +78,13 @@ describe('decideSync', () => {
 
 describe('mergePreferences', () => {
   it('takes the remote values the app can use and keeps the rest', () => {
-    const base = { accent: '#000000', dateSortedLists: [], hideDone: false, locale: 'en', theme: 'system' as const }
+    const base = { accent: '#000000', dateSortedLists: [], hideDone: false, locale: 'en' }
     expect(
       mergePreferences(
         base,
         { dateSortedLists: ['b', 'a'], hideDone: true, locale: 'xx', updatedAt: AT },
         (code) => code === 'de',
       ),
-    ).toEqual({
-      ...base,
-      dateSortedLists: ['a', 'b'],
-      hideDone: true,
-      singleKey: undefined,
-      viewCompact: undefined,
-      viewWide: undefined,
-    })
+    ).toEqual({ ...base, dateSortedLists: ['a', 'b'], hideDone: true })
   })
 })

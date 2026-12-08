@@ -329,7 +329,7 @@
     "deleteAllError": "Nije moguće izbrisati sve",
     "deleteAllDone": "Svi vaši podaci su izbrisani",
     "deleteAllDoneBody": "Vaši zadaci uklonjeni su s ovog uređaja i iz vašeg računa.",
-    "syncedNote": "Postavke se spremaju na vaš račun i prate vas na svakom uređaju.",
+    "syncedNote": "Postavke se spremaju na vaš račun i prate vas na svakom uređaju, osim onih označenih s „Ovaj uređaj”.",
     "localNote": "Postavke se spremaju na ovom uređaju. Prijavite se da ih imate i na drugim uređajima.",
     "view": "Prikaz",
     "views": {
@@ -337,9 +337,12 @@
       "lists": "Popisi",
       "board": "Ploča"
     },
-    "viewEverywhere": "Na svakom zaslonu",
-    "viewOnPhones": "{view} na telefonima",
-    "viewPair": "{wide} na većim zaslonima, {compact} na telefonima"
+    "viewHints": {
+      "focus": "Jedan popis odjednom",
+      "lists": "Popisi pokraj zadataka",
+      "board": "Svi popisi jedan do drugoga"
+    },
+    "thisDevice": "Ovaj uređaj"
   },
   "welcome": {
     "title": "Dobro došli u Skytick",

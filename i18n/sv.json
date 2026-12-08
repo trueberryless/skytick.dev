@@ -329,7 +329,7 @@
     "deleteAllError": "Det gick inte att ta bort allt",
     "deleteAllDone": "Alla dina data har tagits bort",
     "deleteAllDoneBody": "Dina uppgifter har tagits bort från den här enheten och ditt konto.",
-    "syncedNote": "Dina inställningar sparas i ditt konto och följer med dig till alla dina enheter.",
+    "syncedNote": "Dina inställningar sparas i ditt konto och följer med dig till alla dina enheter, utom de som är märkta ”Den här enheten”.",
     "localNote": "Dina inställningar sparas på den här enheten. Logga in för att ta med dem till dina andra enheter.",
     "view": "Vy",
     "views": {
@@ -337,9 +337,12 @@
       "lists": "Listor",
       "board": "Tavla"
     },
-    "viewEverywhere": "På alla skärmar",
-    "viewOnPhones": "{view} på telefoner",
-    "viewPair": "{wide} på större skärmar, {compact} på telefoner"
+    "viewHints": {
+      "focus": "En lista i taget",
+      "lists": "Dina listor bredvid dina uppgifter",
+      "board": "Alla listor sida vid sida"
+    },
+    "thisDevice": "Den här enheten"
   },
   "welcome": {
     "title": "Välkommen till Skytick",

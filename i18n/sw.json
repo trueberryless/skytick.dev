@@ -329,7 +329,7 @@
     "deleteAllError": "Imeshindwa kufuta kila kitu",
     "deleteAllDone": "Data yako yote imefutwa",
     "deleteAllDoneBody": "Kazi zako zimeondolewa kwenye kifaa hiki na akaunti yako.",
-    "syncedNote": "Mipangilio yako imehifadhiwa kwenye akaunti na inakufuata kwenye kila kifaa.",
+    "syncedNote": "Mipangilio yako imehifadhiwa kwenye akaunti na inakufuata kwenye kila kifaa, isipokuwa ile iliyowekwa alama “Kifaa hiki”.",
     "localNote": "Mipangilio yako imehifadhiwa kwenye kifaa hiki. Ingia ili uitumie kwenye vifaa vyako vingine.",
     "view": "Mwonekano",
     "views": {
@@ -337,9 +337,12 @@
       "lists": "Orodha",
       "board": "Ubao"
     },
-    "viewEverywhere": "Kwenye kila skrini",
-    "viewOnPhones": "{view} kwenye simu",
-    "viewPair": "{wide} kwenye skrini kubwa, {compact} kwenye simu"
+    "viewHints": {
+      "focus": "Orodha moja kwa wakati",
+      "lists": "Orodha zako kando ya kazi zako",
+      "board": "Orodha zote kando kwa kando"
+    },
+    "thisDevice": "Kifaa hiki"
   },
   "welcome": {
     "title": "Karibu kwenye Skytick",

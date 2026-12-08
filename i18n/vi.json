@@ -329,7 +329,7 @@
     "deleteAllError": "Không thể xóa tất cả",
     "deleteAllDone": "Toàn bộ dữ liệu của bạn đã được xóa",
     "deleteAllDoneBody": "Công việc của bạn đã được xóa khỏi thiết bị này và tài khoản của bạn.",
-    "syncedNote": "Cài đặt của bạn được lưu trong tài khoản và theo bạn trên mọi thiết bị.",
+    "syncedNote": "Cài đặt của bạn được lưu trong tài khoản và theo bạn trên mọi thiết bị, trừ những mục có nhãn “Thiết bị này”.",
     "localNote": "Cài đặt của bạn được lưu trên thiết bị này. Đăng nhập để dùng trên các thiết bị khác.",
     "view": "Chế độ xem",
     "views": {
@@ -337,9 +337,12 @@
       "lists": "Danh sách",
       "board": "Bảng"
     },
-    "viewEverywhere": "Trên mọi màn hình",
-    "viewOnPhones": "{view} trên điện thoại",
-    "viewPair": "{wide} trên màn hình lớn, {compact} trên điện thoại"
+    "viewHints": {
+      "focus": "Mỗi lần một danh sách",
+      "lists": "Danh sách bên cạnh công việc",
+      "board": "Mọi danh sách cạnh nhau"
+    },
+    "thisDevice": "Thiết bị này"
   },
   "welcome": {
     "title": "Chào mừng đến với Skytick",

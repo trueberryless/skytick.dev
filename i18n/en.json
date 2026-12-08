@@ -329,7 +329,7 @@
     "deleteAllError": "Could not delete everything",
     "deleteAllDone": "All your data was deleted",
     "deleteAllDoneBody": "Your tasks were removed from this device and your account.",
-    "syncedNote": "Your settings are saved to your account and follow you to every device.",
+    "syncedNote": "Your settings are saved to your account and follow you to every device, except those marked “This device”.",
     "localNote": "Your settings are saved on this device. Sign in to take them to your other devices.",
     "view": "View",
     "views": {
@@ -337,9 +337,12 @@
       "lists": "Lists",
       "board": "Board"
     },
-    "viewEverywhere": "On every screen",
-    "viewOnPhones": "{view} on phones",
-    "viewPair": "{wide} on larger screens, {compact} on phones"
+    "viewHints": {
+      "focus": "One list at a time",
+      "lists": "Your lists next to your tasks",
+      "board": "Every list side by side"
+    },
+    "thisDevice": "This device"
   },
   "welcome": {
     "title": "Welcome to Skytick",

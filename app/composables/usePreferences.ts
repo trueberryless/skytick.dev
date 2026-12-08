@@ -12,14 +12,11 @@ export function usePreferencesMeta() {
 
 export function usePreferences() {
   const meta = usePreferencesMeta()
-  const colorMode = useColorMode()
   const { accent, setAccent } = useAccent()
   const { $i18n } = useNuxtApp()
   const current = computed(() => $i18n.locale.value)
   const hideDone = useHideDone()
-  const singleKey = useShortcutsEnabled()
   const sortModes = useSortModes()
-  const views = useViewChoice()
   const loggedIn = useIsLoggedIn()
   const online = useOnline()
   const { supported } = useSpacesSupport()
@@ -32,10 +29,6 @@ export function usePreferences() {
       dateSortedLists: sortModes.dateSorted(),
       hideDone: hideDone.value,
       locale: current.value,
-      singleKey: singleKey.value,
-      theme: colorMode.preference as Preferences['theme'],
-      viewCompact: views.value.compact,
-      viewWide: views.value.wide,
     }
   }
 
@@ -58,14 +51,8 @@ export function usePreferences() {
 
   async function applyValues(prefs: Preferences) {
     if (prefs.accent) setAccent(prefs.accent)
-    if (prefs.theme) colorMode.preference = prefs.theme
     if (prefs.hideDone !== undefined) hideDone.value = prefs.hideDone
-    if (prefs.singleKey !== undefined) singleKey.value = prefs.singleKey
     if (prefs.dateSortedLists) sortModes.setDateSorted(prefs.dateSortedLists)
-    views.value = {
-      compact: prefs.viewCompact ?? views.value.compact,
-      wide: prefs.viewWide ?? views.value.wide,
-    }
     if (prefs.locale && prefs.locale !== current.value) await applyLocaleGlobally(prefs.locale)
   }
 

@@ -329,7 +329,7 @@
     "deleteAllError": "すべてを削除できませんでした",
     "deleteAllDone": "すべてのデータを削除しました",
     "deleteAllDoneBody": "タスクをこのデバイスとアカウントから削除しました。",
-    "syncedNote": "設定はアカウントに保存され、どのデバイスでも同じになります。",
+    "syncedNote": "設定はアカウントに保存され、どのデバイスでも同じになります。「このデバイス」と表示された設定は除きます。",
     "localNote": "設定はこのデバイスに保存されています。サインインすると、ほかのデバイスでも使えます。",
     "view": "表示",
     "views": {
@@ -337,9 +337,12 @@
       "lists": "リスト",
       "board": "ボード"
     },
-    "viewEverywhere": "すべての画面",
-    "viewOnPhones": "スマートフォンでは{view}",
-    "viewPair": "大きな画面では{wide}、スマートフォンでは{compact}"
+    "viewHints": {
+      "focus": "一度にひとつのリスト",
+      "lists": "タスクの横にリスト",
+      "board": "すべてのリストを横に並べて"
+    },
+    "thisDevice": "このデバイス"
   },
   "welcome": {
     "title": "Skytickへようこそ",

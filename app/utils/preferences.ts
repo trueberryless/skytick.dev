@@ -1,18 +1,9 @@
-import type { ViewMode } from '~/utils/views'
-import { isViewMode } from '~/utils/views'
-
-export type Theme = 'system' | 'light' | 'dark'
-
 export interface Preferences {
   accent?: string
   dateSortedLists?: string[]
   hideDone?: boolean
   locale?: string
-  singleKey?: boolean
-  theme?: Theme
   updatedAt: string
-  viewCompact?: ViewMode
-  viewWide?: ViewMode
 }
 
 export type PreferenceValues = Omit<Preferences, 'updatedAt'>
@@ -22,7 +13,6 @@ export interface PreferencesMeta {
   updatedAt?: string
 }
 
-const THEMES: ReadonlySet<unknown> = new Set<Theme>(['system', 'light', 'dark'])
 const ACCENT_RE = /^#[0-9a-f]{6}$/i
 const LOCALE_RE = /^[a-z]{2,3}(?:-[A-Za-z]{2,4})?$/
 
@@ -37,10 +27,6 @@ export function normalizePreferences(raw: unknown): Preferences | null {
   }
   if (typeof r.hideDone === 'boolean') prefs.hideDone = r.hideDone
   if (typeof r.locale === 'string' && LOCALE_RE.test(r.locale)) prefs.locale = r.locale
-  if (typeof r.singleKey === 'boolean') prefs.singleKey = r.singleKey
-  if (THEMES.has(r.theme)) prefs.theme = r.theme as Theme
-  if (isViewMode(r.viewCompact)) prefs.viewCompact = r.viewCompact
-  if (isViewMode(r.viewWide)) prefs.viewWide = r.viewWide
   return prefs
 }
 
@@ -62,10 +48,6 @@ export function mergePreferences(
     dateSortedLists: prefs.dateSortedLists ? [...prefs.dateSortedLists].sort() : base.dateSortedLists,
     hideDone: prefs.hideDone ?? base.hideDone,
     locale: prefs.locale && isLocale(prefs.locale) ? prefs.locale : base.locale,
-    singleKey: prefs.singleKey ?? base.singleKey,
-    theme: prefs.theme ?? base.theme,
-    viewCompact: prefs.viewCompact ?? base.viewCompact,
-    viewWide: prefs.viewWide ?? base.viewWide,
   }
 }
 

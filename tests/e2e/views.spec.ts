@@ -14,9 +14,9 @@ async function addList(page: Page, name: string) {
   await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible()
 }
 
-async function chooseView(page: Page, wide: string, compact = wide) {
+async function chooseView(page: Page, view: string) {
   await page.goto('/settings')
-  const option = page.getByRole('radio', { name: `${wide} on larger screens, ${compact} on phones` })
+  const option = page.getByRole('radio', { name: view, exact: true })
   await option.check({ force: true })
   await expect(option).toBeChecked()
 }
@@ -155,41 +155,33 @@ test('supports the task shortcuts on the board', async ({ page }) => {
   await expect(page.locator('[data-board-column]').first().getByRole('textbox', { name: 'Rename list' })).toBeFocused()
 })
 
-test('cycles through the view combinations with the v key and remembers it', async ({ page }) => {
+test('switches to the next view with the v key and remembers it', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('complementary', { name: 'Lists' })).toBeVisible()
   await page.locator('body').press('v')
   await expect(column(page, 'Tasks')).toBeVisible()
   await expect(
-    page
-      .getByRole('region', { name: /Notifications/ })
-      .getByText('Board on larger screens, Focus on phones', { exact: true }),
+    page.getByRole('region', { name: /Notifications/ }).getByText('Every list side by side', { exact: true }),
   ).toBeVisible()
   await page.reload()
   await expect(column(page, 'Tasks')).toBeVisible()
   await page.goto('/settings')
-  await expect(page.getByRole('radio', { name: 'Board on larger screens, Focus on phones' })).toBeChecked()
+  await expect(page.getByRole('radio', { name: 'Board', exact: true })).toBeChecked()
 })
 
-test('offers six view combinations with a thumbnail each', async ({ page }) => {
+test('offers three views with a preview each', async ({ page }) => {
   await page.goto('/settings')
   const group = page.getByRole('radiogroup', { name: 'View' })
-  await expect(group.getByRole('radio')).toHaveCount(6)
-  await expect(group.getByRole('radio', { name: 'Lists on larger screens, Lists on phones' })).toBeChecked()
-  await expect(group.locator('.view-thumb')).toHaveCount(6)
+  await expect(group.getByRole('radio')).toHaveCount(3)
+  await expect(group.getByRole('radio', { name: 'Lists', exact: true })).toBeChecked()
+  await expect(group.getByRole('radio', { name: 'Focus', exact: true })).toHaveAccessibleDescription(
+    'One list at a time',
+  )
+  await expect(group.locator('.vp')).toHaveCount(3)
+  await expect(group.locator('.vp-wide')).toHaveCount(3)
 
-  await group.getByRole('radio', { name: 'Lists on larger screens, Focus on phones' }).check({ force: true })
+  await group.getByRole('radio', { name: 'Focus', exact: true }).check({ force: true })
   await page.reload()
-  await expect(group.getByRole('radio', { name: 'Lists on larger screens, Focus on phones' })).toBeChecked()
+  await expect(group.getByRole('radio', { name: 'Focus', exact: true })).toBeChecked()
   await expect(page.getByText('Your settings are saved on this device.', { exact: false })).toBeVisible()
-})
-
-test('uses blue for phones when the accent is green', async ({ page }) => {
-  await page.goto('/settings')
-  await page.getByRole('button', { name: 'Emerald' }).click()
-  const tint = await page
-    .locator('.view-option')
-    .first()
-    .evaluate((el) => getComputedStyle(el).getPropertyValue('--phone-tint').trim())
-  expect(tint).toBe('#3b82f6')
 })

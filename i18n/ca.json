@@ -329,7 +329,7 @@
     "deleteAllError": "No s'ha pogut suprimir tot",
     "deleteAllDone": "S'han suprimit totes les teves dades",
     "deleteAllDoneBody": "Les teves tasques s'han eliminat d'aquest dispositiu i del teu compte.",
-    "syncedNote": "La configuració es desa al teu compte i et segueix a tots els dispositius.",
+    "syncedNote": "La configuració es desa al teu compte i et segueix a tots els dispositius, excepte la marcada amb «Aquest dispositiu».",
     "localNote": "La configuració es desa en aquest dispositiu. Inicia la sessió per portar-la als altres dispositius.",
     "view": "Vista",
     "views": {
@@ -337,9 +337,12 @@
       "lists": "Llistes",
       "board": "Tauler"
     },
-    "viewEverywhere": "A totes les pantalles",
-    "viewOnPhones": "{view} als telèfons",
-    "viewPair": "{wide} a les pantalles grans, {compact} als telèfons"
+    "viewHints": {
+      "focus": "Una llista cada vegada",
+      "lists": "Les llistes al costat de les tasques",
+      "board": "Totes les llistes una al costat de l’altra"
+    },
+    "thisDevice": "Aquest dispositiu"
   },
   "welcome": {
     "title": "Et donem la benvinguda a Skytick",

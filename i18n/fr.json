@@ -329,7 +329,7 @@
     "deleteAllError": "Impossible de tout supprimer",
     "deleteAllDone": "Toutes vos données ont été supprimées",
     "deleteAllDoneBody": "Vos tâches ont été supprimées de cet appareil et de votre compte.",
-    "syncedNote": "Tes paramètres sont enregistrés dans ton compte et te suivent sur tous tes appareils.",
+    "syncedNote": "Tes paramètres sont enregistrés dans ton compte et te suivent sur tous tes appareils, sauf ceux marqués « Cet appareil ».",
     "localNote": "Tes paramètres sont enregistrés sur cet appareil. Connecte-toi pour les retrouver sur tes autres appareils.",
     "view": "Affichage",
     "views": {
@@ -337,9 +337,12 @@
       "lists": "Listes",
       "board": "Tableau"
     },
-    "viewEverywhere": "Sur tous les écrans",
-    "viewOnPhones": "{view} sur téléphone",
-    "viewPair": "{wide} sur grand écran, {compact} sur téléphone"
+    "viewHints": {
+      "focus": "Une liste à la fois",
+      "lists": "Tes listes à côté de tes tâches",
+      "board": "Toutes les listes côte à côte"
+    },
+    "thisDevice": "Cet appareil"
   },
   "welcome": {
     "title": "Bienvenue sur Skytick",

@@ -100,7 +100,7 @@ async function deleteLocal() {
     <section class="space-y-4">
       <h2 class="text-lg font-semibold">{{ $t('settings.appearance') }}</h2>
       <div class="space-y-2">
-        <p id="settings-theme" class="text-sm font-medium">{{ $t('settings.theme') }}</p>
+        <p id="settings-theme" class="text-sm font-medium">{{ $t('settings.theme') }}<DeviceOnly /></p>
         <div class="flex flex-wrap gap-2" role="group" aria-labelledby="settings-theme">
           <UButton
             v-for="item in themeItems"
@@ -131,16 +131,16 @@ async function deleteLocal() {
     </section>
 
     <section class="space-y-4">
-      <h2 class="text-lg font-semibold">{{ $t('settings.view') }}</h2>
+      <h2 class="text-lg font-semibold">{{ $t('settings.view') }}<DeviceOnly /></h2>
       <ClientOnly>
         <ViewPicker />
         <template #fallback>
-          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
-            <div v-for="n in 6" :key="n" class="border-default space-y-3 rounded-lg border p-2">
-              <div class="bg-muted aspect-video animate-pulse rounded-md" />
-              <div class="space-y-1.5 px-1 pb-0.5">
-                <div class="bg-muted h-4 w-16 animate-pulse rounded" />
-                <div class="bg-muted h-3 w-28 animate-pulse rounded" />
+          <div class="view-options" aria-hidden="true">
+            <div v-for="n in 3" :key="n" class="view-option">
+              <div class="bg-muted aspect-[16/10] animate-pulse rounded-md max-md:aspect-[4/5]" />
+              <div class="view-option-text">
+                <div class="bg-muted my-0.5 h-4 w-14 animate-pulse rounded" />
+                <div class="bg-muted my-0.5 h-3 w-4/5 animate-pulse rounded" />
               </div>
             </div>
           </div>
@@ -185,7 +185,7 @@ async function deleteLocal() {
     </ClientOnly>
 
     <section class="space-y-4">
-      <h2 class="text-lg font-semibold">{{ $t('settings.keyboard') }}</h2>
+      <h2 class="text-lg font-semibold">{{ $t('settings.keyboard') }}<DeviceOnly /></h2>
       <SettingsRow
         v-model="shortcutsModel"
         :title="$t('shortcuts.singleKey')"

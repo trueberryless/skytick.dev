@@ -329,7 +329,7 @@
     "deleteAllError": "Es konnte nicht alles gelöscht werden",
     "deleteAllDone": "Alle deine Daten wurden gelöscht",
     "deleteAllDoneBody": "Deine Aufgaben wurden von diesem Gerät und aus deinem Konto entfernt.",
-    "syncedNote": "Deine Einstellungen werden in deinem Konto gespeichert und folgen dir auf jedes Gerät.",
+    "syncedNote": "Deine Einstellungen werden in deinem Konto gespeichert und folgen dir auf jedes Gerät, außer denen mit „Dieses Gerät“.",
     "localNote": "Deine Einstellungen werden auf diesem Gerät gespeichert. Melde dich an, um sie auf deine anderen Geräte mitzunehmen.",
     "view": "Ansicht",
     "views": {
@@ -337,9 +337,12 @@
       "lists": "Listen",
       "board": "Board"
     },
-    "viewEverywhere": "Auf jedem Bildschirm",
-    "viewOnPhones": "{view} auf Handys",
-    "viewPair": "{wide} auf größeren Bildschirmen, {compact} auf Handys"
+    "viewHints": {
+      "focus": "Eine Liste auf einmal",
+      "lists": "Deine Listen neben deinen Aufgaben",
+      "board": "Alle Listen nebeneinander"
+    },
+    "thisDevice": "Dieses Gerät"
   },
   "welcome": {
     "title": "Willkommen bei Skytick",

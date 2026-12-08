@@ -49,6 +49,7 @@ let pendingTimer: ReturnType<typeof setTimeout> | undefined
 let press: { release: () => void } | null = null
 let cancelDrag: (() => void) | null = null
 let settleTimer: ReturnType<typeof setTimeout> | undefined
+let saveSettled: (() => void) | null = null
 let swallowClicksUntil = 0
 
 const isStarred = computed(() => props.listId === STARRED_VIEW)
@@ -377,8 +378,10 @@ function beginDrag(rkey: string, startX: number, startY: number): boolean {
     boardDrop.value = null
     const to = commit ? (drag.value?.to ?? from) : from
     drag.value = { rkey, from, to, offset: slotOffset(to), offsetX: 0, span, settling: true }
+    saveSettled = to === from ? null : () => void reorderTodo(rkey, to)
     settleTimer = setTimeout(async () => {
       settleTimer = undefined
+      saveSettled = null
       if (to !== from) setPendingOrder(rkey, to)
       drag.value = null
       await nextTick()
@@ -462,6 +465,7 @@ async function nudge(rkey: string, delta: number) {
 onBeforeUnmount(() => {
   cancelDrag?.()
   clearTimeout(settleTimer)
+  saveSettled?.()
   press?.release()
   for (const timer of timers.values()) clearTimeout(timer)
   clearTimeout(pendingTimer)

@@ -1,6 +1,7 @@
 import { useI18n } from 'vue-i18n'
 import type { HistoryDirection, PrefKey } from '~/utils/history'
 import { stepHistory } from '~/utils/history'
+import type { ViewChoice } from '~/utils/views'
 
 const PREF_LABELS: Record<PrefKey, string> = {
   accent: 'settings.accentColor',
@@ -8,6 +9,7 @@ const PREF_LABELS: Record<PrefKey, string> = {
   locale: 'settings.language',
   singleKey: 'shortcuts.singleKey',
   theme: 'settings.theme',
+  views: 'settings.view',
 }
 
 export function useHistory() {
@@ -20,6 +22,7 @@ export function useHistory() {
   const { current, applyLocale } = useLocale()
   const hideDone = useHideDone()
   const singleKey = useShortcutsEnabled()
+  const views = useViewChoice()
 
   const prefs: Record<PrefKey, { get: () => unknown; set: (value: never) => unknown }> = {
     accent: { get: () => accent.value, set: (value: string) => setAccent(value) },
@@ -27,11 +30,12 @@ export function useHistory() {
     locale: { get: () => current.value, set: (value: string) => applyLocale(value) },
     singleKey: { get: () => singleKey.value, set: (value: boolean) => (singleKey.value = value) },
     theme: { get: () => colorMode.preference, set: (value: string) => (colorMode.preference = value) },
+    views: { get: () => views.value, set: (value: ViewChoice) => (views.value = { ...value }) },
   }
 
   async function setPref(key: PrefKey, value: unknown) {
     const before = prefs[key].get()
-    if (before === value) return
+    if (before === value || JSON.stringify(before) === JSON.stringify(value)) return
     await prefs[key].set(value as never)
     log.record({ kind: 'pref', at: Date.now(), key, before, after: value })
   }

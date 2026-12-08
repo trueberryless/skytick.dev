@@ -188,6 +188,7 @@ async function clearIfAccountChanged(did: string): Promise<boolean> {
       localStorage.removeItem('skytick-accent')
       localStorage.removeItem('skytick-active-list')
     } catch {}
+    usePreferencesMeta().value = { synced: false }
   }
   try {
     localStorage.setItem(LAST_DID_KEY, did)

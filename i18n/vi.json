@@ -45,7 +45,8 @@
     "starTodo": "Gắn sao hoặc bỏ sao công việc đang chọn",
     "openTodo": "Mở công việc đang chọn",
     "renameList": "Đổi tên danh sách",
-    "shareList": "Chia sẻ danh sách"
+    "shareList": "Chia sẻ danh sách",
+    "cycleView": "Đổi chế độ xem"
   },
   "history": {
     "undo": "Hoàn tác",
@@ -111,7 +112,6 @@
     "expired": "Phiên của bạn đã hết hạn. Hãy đăng nhập lại để tiếp tục đồng bộ."
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "Điều khoản",
     "privacy": "Quyền riêng tư",
     "builtOn": "Được xây dựng trên nền ATproto",
@@ -159,7 +159,9 @@
     "emptyBody": "Thêm công việc đầu tiên của bạn ở trên.",
     "allDoneBody": "Làm tốt lắm. Các công việc đã hoàn thành ở bên dưới.",
     "emptyStarred": "Không có công việc được gắn sao",
-    "emptyStarredBody": "Gắn sao một công việc để thấy nó ở đây, dù nó nằm trong danh sách nào."
+    "emptyStarredBody": "Gắn sao một công việc để thấy nó ở đây, dù nó nằm trong danh sách nào.",
+    "announceMovedTo": "Đã chuyển {text} sang {list}.",
+    "addTo": "Thêm công việc vào {list}"
   },
   "lists": {
     "defaultName": "Công việc",
@@ -235,7 +237,12 @@
       "projects": "Dự án",
       "wins": "Thành tựu",
       "languages": "Ngôn ngữ"
-    }
+    },
+    "switch": "Đổi danh sách",
+    "reorder": "Sắp xếp lại {name}",
+    "announceMoved": "{name} giờ ở vị trí {position} trên {total}.",
+    "newName": "Danh sách mới",
+    "openCount": "Công việc chưa xong:"
   },
   "recurrence": {
     "title": "Lặp lại",
@@ -291,7 +298,6 @@
     "language": "Ngôn ngữ",
     "languageHint": "Hầu hết bản dịch là bản nháp do AI viết.",
     "accentColor": "Màu nhấn",
-    "accentLocal": "Được lưu trên thiết bị này.",
     "customColor": "Màu tùy chỉnh",
     "accents": {
       "Blue": "Xanh dương",
@@ -319,7 +325,18 @@
     "deleteLocal": "Xóa dữ liệu cục bộ",
     "deleteAllError": "Không thể xóa tất cả",
     "deleteAllDone": "Toàn bộ dữ liệu của bạn đã được xóa",
-    "deleteAllDoneBody": "Công việc của bạn đã được xóa khỏi thiết bị này và tài khoản của bạn."
+    "deleteAllDoneBody": "Công việc của bạn đã được xóa khỏi thiết bị này và tài khoản của bạn.",
+    "syncedNote": "Cài đặt của bạn được lưu trong tài khoản và theo bạn trên mọi thiết bị.",
+    "localNote": "Cài đặt của bạn được lưu trên thiết bị này. Đăng nhập để dùng trên các thiết bị khác.",
+    "view": "Chế độ xem",
+    "views": {
+      "focus": "Tập trung",
+      "lists": "Danh sách",
+      "board": "Bảng"
+    },
+    "viewEverywhere": "Trên mọi màn hình",
+    "viewOnPhones": "{view} trên điện thoại",
+    "viewPair": "{wide} trên màn hình lớn, {compact} trên điện thoại"
   },
   "welcome": {
     "title": "Chào mừng đến với Skytick",

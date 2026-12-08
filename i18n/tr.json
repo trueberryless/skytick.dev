@@ -45,7 +45,8 @@
     "starTodo": "Seçili göreve yıldız ekle veya yıldızı kaldır",
     "openTodo": "Seçili görevi aç",
     "renameList": "Listeyi yeniden adlandır",
-    "shareList": "Listeyi paylaş"
+    "shareList": "Listeyi paylaş",
+    "cycleView": "Görünümü değiştir"
   },
   "history": {
     "undo": "Geri al",
@@ -111,7 +112,6 @@
     "expired": "Oturumunuzun süresi doldu. Eşitlemeye devam etmek için yeniden giriş yapın."
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "Şartlar",
     "privacy": "Gizlilik",
     "builtOn": "ATproto altyapısıyla çalışır",
@@ -159,7 +159,9 @@
     "emptyBody": "İlk görevinizi yukarıya ekleyin.",
     "allDoneBody": "Harika iş. Tamamlanan görevleriniz aşağıda.",
     "emptyStarred": "Yıldızlı görev yok",
-    "emptyStarredBody": "Bir görevi yıldızlayın, hangi listede olursa olsun burada görün."
+    "emptyStarredBody": "Bir görevi yıldızlayın, hangi listede olursa olsun burada görün.",
+    "announceMovedTo": "{text}, {list} listesine taşındı.",
+    "addTo": "{list} listesine görev ekle"
   },
   "lists": {
     "defaultName": "Görevler",
@@ -235,7 +237,12 @@
       "projects": "Projeler",
       "wins": "Başarılar",
       "languages": "Diller"
-    }
+    },
+    "switch": "Liste değiştir",
+    "reorder": "{name} listesini taşı",
+    "announceMoved": "{name} artık {total} içinde {position}. sırada.",
+    "newName": "Yeni liste",
+    "openCount": "Açık görevler:"
   },
   "recurrence": {
     "title": "Tekrar",
@@ -291,7 +298,6 @@
     "language": "Dil",
     "languageHint": "Çevirilerin çoğu AI taslağıdır.",
     "accentColor": "Vurgu rengi",
-    "accentLocal": "Bu cihazda saklanır.",
     "customColor": "Özel renk",
     "accents": {
       "Blue": "Mavi",
@@ -319,7 +325,18 @@
     "deleteLocal": "Yerel verileri sil",
     "deleteAllError": "Her şey silinemedi",
     "deleteAllDone": "Tüm verileriniz silindi",
-    "deleteAllDoneBody": "Görevleriniz bu cihazdan ve hesabınızdan kaldırıldı."
+    "deleteAllDoneBody": "Görevleriniz bu cihazdan ve hesabınızdan kaldırıldı.",
+    "syncedNote": "Ayarların hesabına kaydedilir ve tüm cihazlarında seninle gelir.",
+    "localNote": "Ayarların bu cihaza kaydedilir. Diğer cihazlarında da kullanmak için giriş yap.",
+    "view": "Görünüm",
+    "views": {
+      "focus": "Odak",
+      "lists": "Listeler",
+      "board": "Pano"
+    },
+    "viewEverywhere": "Her ekranda",
+    "viewOnPhones": "Telefonlarda {view}",
+    "viewPair": "Büyük ekranlarda {wide}, telefonlarda {compact}"
   },
   "welcome": {
     "title": "Skytick'e hoş geldiniz",

@@ -221,7 +221,7 @@ export function useTodos() {
       order: options.parent ? nextBottomOrder(listId, options.parent) : nextTopOrder(listId),
       ...(options.parent ? { parent: options.parent } : {}),
       ...(options.dueOn ? { dueOn: options.dueOn } : {}),
-      ...(options.starred || activeListId.value === STARRED_VIEW ? { starred: true } : {}),
+      ...(options.starred || (options.listId ?? activeListId.value) === STARRED_VIEW ? { starred: true } : {}),
       createdAt: stamp(),
     }
     await reopenParentOf(value, value.createdAt)
@@ -376,6 +376,25 @@ export function useTodos() {
       const value: TodoValue = { ...current.value, order: change.order, updatedAt: now }
       setTodo(change.rkey, value)
       await save('todo', change.rkey, value)
+    }
+  }
+
+  async function doTransferTodo(rkey: string, listId: string, targetIndex: number) {
+    const row = todos.value.find((x) => x.rkey === rkey)
+    if (!row) return
+    if (row.value.list !== listId) await doMoveTodo(rkey, listId)
+    await doReorderTodo(rkey, targetIndex)
+  }
+
+  async function doReorderList(rkey: string, targetIndex: number) {
+    const group = activeLists.value.map((l) => ({ rkey: l.rkey, order: l.value.order ?? 0 }))
+    const now = stamp()
+    for (const change of planReorder(group, rkey, targetIndex)) {
+      const row = listById(change.rkey)
+      if (!row) continue
+      const value: ListValue = { ...row.value, order: change.order, updatedAt: now }
+      setList(change.rkey, value)
+      await save('list', change.rkey, value)
     }
   }
 
@@ -642,6 +661,9 @@ export function useTodos() {
     removeTodo: (rkey: string) => track(() => doRemoveTodo(rkey)),
     moveTodo: (rkey: string, listId: string) => track(() => doMoveTodo(rkey, listId)),
     reorderTodo: (rkey: string, targetIndex: number) => track(() => doReorderTodo(rkey, targetIndex)),
+    transferTodo: (rkey: string, listId: string, targetIndex: number) =>
+      track(() => doTransferTodo(rkey, listId, targetIndex)),
+    reorderList: (rkey: string, targetIndex: number) => track(() => doReorderList(rkey, targetIndex)),
     clearDone: (listId: string) => track(() => doClearDone(listId)),
     addList: (name: string) => track(() => doAddList(name)),
     renameList: (rkey: string, name: string) => track(() => doRenameList(rkey, name)),

@@ -45,7 +45,8 @@
     "starTodo": "Csillag hozzáadása a kijelölt feladathoz vagy eltávolítása",
     "openTodo": "Kijelölt feladat megnyitása",
     "renameList": "Lista átnevezése",
-    "shareList": "Lista megosztása"
+    "shareList": "Lista megosztása",
+    "cycleView": "Nézet váltása"
   },
   "history": {
     "undo": "Visszavonás",
@@ -111,7 +112,6 @@
     "expired": "A munkamenet lejárt. Jelentkezz be újra a szinkronizálás folytatásához."
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "Feltételek",
     "privacy": "Adatvédelem",
     "builtOn": "ATproto alapon működik",
@@ -159,7 +159,9 @@
     "emptyBody": "Add hozzá az első feladatodat fent.",
     "allDoneBody": "Szép munka. A kész feladataid lent vannak.",
     "emptyStarred": "Nincsenek csillagozott feladatok",
-    "emptyStarredBody": "Csillagozz meg egy feladatot, és itt látod majd, bármelyik listán is van."
+    "emptyStarredBody": "Csillagozz meg egy feladatot, és itt látod majd, bármelyik listán is van.",
+    "announceMovedTo": "{text} átkerült ide: {list}.",
+    "addTo": "Feladat hozzáadása: {list}"
   },
   "lists": {
     "defaultName": "Feladatok",
@@ -235,7 +237,12 @@
       "projects": "Projektek",
       "wins": "Sikerek",
       "languages": "Nyelvek"
-    }
+    },
+    "switch": "Lista váltása",
+    "reorder": "{name} áthelyezése",
+    "announceMoved": "{name} most a(z) {position}. helyen van ({total} közül).",
+    "newName": "Új lista",
+    "openCount": "Nyitott feladatok:"
   },
   "recurrence": {
     "title": "Ismétlés",
@@ -291,7 +298,6 @@
     "language": "Nyelv",
     "languageHint": "A fordítások többsége AI-vázlat.",
     "accentColor": "Kiemelőszín",
-    "accentLocal": "Ezen az eszközön mentve.",
     "customColor": "Egyéni szín",
     "accents": {
       "Blue": "Kék",
@@ -319,7 +325,18 @@
     "deleteLocal": "Helyi adatok törlése",
     "deleteAllError": "Nem sikerült mindent törölni",
     "deleteAllDone": "Az összes adatodat töröltük",
-    "deleteAllDoneBody": "A feladataidat eltávolítottuk erről az eszközről és a fiókodból."
+    "deleteAllDoneBody": "A feladataidat eltávolítottuk erről az eszközről és a fiókodból.",
+    "syncedNote": "A beállításaid a fiókodban vannak, és minden eszközödön veled tartanak.",
+    "localNote": "A beállításaid ezen az eszközön vannak mentve. Jelentkezz be, hogy a többi eszközödön is meglegyenek.",
+    "view": "Nézet",
+    "views": {
+      "focus": "Fókusz",
+      "lists": "Listák",
+      "board": "Tábla"
+    },
+    "viewEverywhere": "Minden képernyőn",
+    "viewOnPhones": "{view} telefonon",
+    "viewPair": "{wide} nagyobb képernyőn, {compact} telefonon"
   },
   "welcome": {
     "title": "Üdv a Skytickben",

@@ -45,7 +45,8 @@
     "starTodo": "Stjärnmärk eller ta bort stjärnan från uppgiften i fokus",
     "openTodo": "Öppna uppgiften i fokus",
     "renameList": "Byt namn på listan",
-    "shareList": "Dela listan"
+    "shareList": "Dela listan",
+    "cycleView": "Byt vy"
   },
   "history": {
     "undo": "Ångra",
@@ -111,7 +112,6 @@
     "expired": "Din session har gått ut. Logga in igen för att fortsätta synkronisera."
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "Villkor",
     "privacy": "Integritet",
     "builtOn": "Drivs av ATproto",
@@ -159,7 +159,9 @@
     "emptyBody": "Lägg till din första uppgift ovan.",
     "allDoneBody": "Bra jobbat. Dina klara uppgifter finns nedan.",
     "emptyStarred": "Inga stjärnmärkta uppgifter",
-    "emptyStarredBody": "Stjärnmärk en uppgift för att se den här, oavsett vilken lista den står på."
+    "emptyStarredBody": "Stjärnmärk en uppgift för att se den här, oavsett vilken lista den står på.",
+    "announceMovedTo": "{text} flyttades till {list}.",
+    "addTo": "Lägg till en uppgift i {list}"
   },
   "lists": {
     "defaultName": "Uppgifter",
@@ -235,7 +237,12 @@
       "projects": "Projekt",
       "wins": "Framgångar",
       "languages": "Språk"
-    }
+    },
+    "switch": "Byt lista",
+    "reorder": "Flytta {name}",
+    "announceMoved": "{name} är nu på plats {position} av {total}.",
+    "newName": "Ny lista",
+    "openCount": "Öppna uppgifter:"
   },
   "recurrence": {
     "title": "Upprepa",
@@ -291,7 +298,6 @@
     "language": "Språk",
     "languageHint": "De flesta översättningar är AI-utkast.",
     "accentColor": "Accentfärg",
-    "accentLocal": "Sparas på den här enheten.",
     "customColor": "Egen färg",
     "accents": {
       "Blue": "Blå",
@@ -319,7 +325,18 @@
     "deleteLocal": "Ta bort lokala data",
     "deleteAllError": "Det gick inte att ta bort allt",
     "deleteAllDone": "Alla dina data har tagits bort",
-    "deleteAllDoneBody": "Dina uppgifter har tagits bort från den här enheten och ditt konto."
+    "deleteAllDoneBody": "Dina uppgifter har tagits bort från den här enheten och ditt konto.",
+    "syncedNote": "Dina inställningar sparas i ditt konto och följer med dig till alla dina enheter.",
+    "localNote": "Dina inställningar sparas på den här enheten. Logga in för att ta med dem till dina andra enheter.",
+    "view": "Vy",
+    "views": {
+      "focus": "Fokus",
+      "lists": "Listor",
+      "board": "Tavla"
+    },
+    "viewEverywhere": "På alla skärmar",
+    "viewOnPhones": "{view} på telefoner",
+    "viewPair": "{wide} på större skärmar, {compact} på telefoner"
   },
   "welcome": {
     "title": "Välkommen till Skytick",

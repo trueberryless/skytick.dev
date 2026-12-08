@@ -45,7 +45,8 @@
     "starTodo": "הוספה או הסרה של כוכב מהמשימה הנבחרת",
     "openTodo": "פתיחת המשימה הנבחרת",
     "renameList": "שינוי שם הרשימה",
-    "shareList": "שיתוף הרשימה"
+    "shareList": "שיתוף הרשימה",
+    "cycleView": "החלפת תצוגה"
   },
   "history": {
     "undo": "ביטול",
@@ -111,7 +112,6 @@
     "expired": "פג תוקף ההתחברות שלך. יש להתחבר שוב כדי להמשיך בסנכרון."
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "תנאים",
     "privacy": "פרטיות",
     "builtOn": "מבוסס על ATproto",
@@ -159,7 +159,9 @@
     "emptyBody": "הוסיפו את המשימה הראשונה למעלה.",
     "allDoneBody": "כל הכבוד. המשימות שהושלמו מופיעות למטה.",
     "emptyStarred": "אין משימות מסומנות בכוכב",
-    "emptyStarredBody": "סמנו משימה בכוכב כדי לראות אותה כאן, בכל רשימה שהיא."
+    "emptyStarredBody": "סמנו משימה בכוכב כדי לראות אותה כאן, בכל רשימה שהיא.",
+    "announceMovedTo": "{text} הועברה אל {list}.",
+    "addTo": "הוספת משימה אל {list}"
   },
   "lists": {
     "defaultName": "משימות",
@@ -235,7 +237,12 @@
       "projects": "פרויקטים",
       "wins": "הצלחות",
       "languages": "שפות"
-    }
+    },
+    "switch": "החלפת רשימה",
+    "reorder": "שינוי סדר של {name}",
+    "announceMoved": "{name} נמצאת עכשיו במקום {position} מתוך {total}.",
+    "newName": "רשימה חדשה",
+    "openCount": "משימות פתוחות:"
   },
   "recurrence": {
     "title": "חזרה",
@@ -291,7 +298,6 @@
     "language": "שפה",
     "languageHint": "רוב התרגומים הם טיוטות של AI.",
     "accentColor": "צבע הדגשה",
-    "accentLocal": "נשמר במכשיר הזה.",
     "customColor": "צבע מותאם אישית",
     "accents": {
       "Blue": "כחול",
@@ -319,7 +325,18 @@
     "deleteLocal": "מחיקת נתונים מקומיים",
     "deleteAllError": "לא ניתן היה למחוק הכול",
     "deleteAllDone": "כל הנתונים שלכם נמחקו",
-    "deleteAllDoneBody": "המשימות שלכם הוסרו מהמכשיר הזה ומהחשבון שלכם."
+    "deleteAllDoneBody": "המשימות שלכם הוסרו מהמכשיר הזה ומהחשבון שלכם.",
+    "syncedNote": "ההגדרות שלכם נשמרות בחשבון ומלוות אתכם בכל מכשיר.",
+    "localNote": "ההגדרות שלכם נשמרות במכשיר הזה. התחברו כדי לקחת אותן למכשירים האחרים.",
+    "view": "תצוגה",
+    "views": {
+      "focus": "מיקוד",
+      "lists": "רשימות",
+      "board": "לוח"
+    },
+    "viewEverywhere": "בכל מסך",
+    "viewOnPhones": "{view} בטלפונים",
+    "viewPair": "{wide} במסכים גדולים, {compact} בטלפונים"
   },
   "welcome": {
     "title": "ברוכים הבאים ל-Skytick",

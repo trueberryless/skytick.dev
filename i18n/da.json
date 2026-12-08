@@ -45,7 +45,8 @@
     "starTodo": "Stjernemarkér eller fjern stjernen fra opgaven i fokus",
     "openTodo": "Åbn opgaven i fokus",
     "renameList": "Omdøb listen",
-    "shareList": "Del listen"
+    "shareList": "Del listen",
+    "cycleView": "Skift visning"
   },
   "history": {
     "undo": "Fortryd",
@@ -111,7 +112,6 @@
     "expired": "Din session er udløbet. Log ind igen for at fortsætte synkroniseringen."
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "Vilkår",
     "privacy": "Privatliv",
     "builtOn": "Baseret på ATproto",
@@ -159,7 +159,9 @@
     "emptyBody": "Tilføj din første opgave ovenfor.",
     "allDoneBody": "Godt gået. Dine fuldførte opgaver står nedenfor.",
     "emptyStarred": "Ingen stjernemarkerede opgaver",
-    "emptyStarredBody": "Stjernemarkér en opgave for at se den her, uanset hvilken liste den står på."
+    "emptyStarredBody": "Stjernemarkér en opgave for at se den her, uanset hvilken liste den står på.",
+    "announceMovedTo": "{text} blev flyttet til {list}.",
+    "addTo": "Tilføj en opgave til {list}"
   },
   "lists": {
     "defaultName": "Opgaver",
@@ -235,7 +237,12 @@
       "projects": "Projekter",
       "wins": "Sejre",
       "languages": "Sprog"
-    }
+    },
+    "switch": "Skift liste",
+    "reorder": "Flyt {name}",
+    "announceMoved": "{name} er nu på plads {position} af {total}.",
+    "newName": "Ny liste",
+    "openCount": "Åbne opgaver:"
   },
   "recurrence": {
     "title": "Gentag",
@@ -291,7 +298,6 @@
     "language": "Sprog",
     "languageHint": "De fleste oversættelser er AI-udkast.",
     "accentColor": "Accentfarve",
-    "accentLocal": "Gemt på denne enhed.",
     "customColor": "Egen farve",
     "accents": {
       "Blue": "Blå",
@@ -319,7 +325,18 @@
     "deleteLocal": "Slet lokale data",
     "deleteAllError": "Kunne ikke slette alt",
     "deleteAllDone": "Alle dine data er slettet",
-    "deleteAllDoneBody": "Dine opgaver er fjernet fra denne enhed og din konto."
+    "deleteAllDoneBody": "Dine opgaver er fjernet fra denne enhed og din konto.",
+    "syncedNote": "Dine indstillinger gemmes på din konto og følger dig til alle dine enheder.",
+    "localNote": "Dine indstillinger gemmes på denne enhed. Log ind for at tage dem med til dine andre enheder.",
+    "view": "Visning",
+    "views": {
+      "focus": "Fokus",
+      "lists": "Lister",
+      "board": "Tavle"
+    },
+    "viewEverywhere": "På alle skærme",
+    "viewOnPhones": "{view} på telefoner",
+    "viewPair": "{wide} på større skærme, {compact} på telefoner"
   },
   "welcome": {
     "title": "Velkommen til Skytick",

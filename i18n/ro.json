@@ -45,7 +45,8 @@
     "starTodo": "Marchează sau demarchează cu stea sarcina selectată",
     "openTodo": "Deschide sarcina selectată",
     "renameList": "Redenumește lista",
-    "shareList": "Partajează lista"
+    "shareList": "Partajează lista",
+    "cycleView": "Schimbă vizualizarea"
   },
   "history": {
     "undo": "Anulează",
@@ -111,7 +112,6 @@
     "expired": "Sesiunea ta a expirat. Conectează-te din nou pentru a continua sincronizarea."
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "Termeni",
     "privacy": "Confidențialitate",
     "builtOn": "Bazat pe ATproto",
@@ -159,7 +159,9 @@
     "emptyBody": "Adaugă prima ta sarcină mai sus.",
     "allDoneBody": "Bravo. Sarcinile finalizate sunt mai jos.",
     "emptyStarred": "Nicio sarcină cu stea",
-    "emptyStarredBody": "Marchează o sarcină cu stea ca s-o vezi aici, indiferent de listă."
+    "emptyStarredBody": "Marchează o sarcină cu stea ca s-o vezi aici, indiferent de listă.",
+    "announceMovedTo": "{text} a fost mutată în {list}.",
+    "addTo": "Adaugă o sarcină în {list}"
   },
   "lists": {
     "defaultName": "Sarcini",
@@ -235,7 +237,12 @@
       "projects": "Proiecte",
       "wins": "Reușite",
       "languages": "Limbi"
-    }
+    },
+    "switch": "Schimbă lista",
+    "reorder": "Mută {name}",
+    "announceMoved": "{name} este acum pe poziția {position} din {total}.",
+    "newName": "Listă nouă",
+    "openCount": "Sarcini deschise:"
   },
   "recurrence": {
     "title": "Repetare",
@@ -291,7 +298,6 @@
     "language": "Limbă",
     "languageHint": "Majoritatea traducerilor sunt ciorne generate de AI.",
     "accentColor": "Culoare de accent",
-    "accentLocal": "Salvată pe acest dispozitiv.",
     "customColor": "Culoare personalizată",
     "accents": {
       "Blue": "Albastru",
@@ -319,7 +325,18 @@
     "deleteLocal": "Șterge datele locale",
     "deleteAllError": "Nu s-a putut șterge tot",
     "deleteAllDone": "Toate datele tale au fost șterse",
-    "deleteAllDoneBody": "Sarcinile tale au fost eliminate de pe acest dispozitiv și din contul tău."
+    "deleteAllDoneBody": "Sarcinile tale au fost eliminate de pe acest dispozitiv și din contul tău.",
+    "syncedNote": "Setările tale sunt salvate în cont și te urmează pe orice dispozitiv.",
+    "localNote": "Setările tale sunt salvate pe acest dispozitiv. Conectează-te ca să le ai și pe celelalte dispozitive.",
+    "view": "Vizualizare",
+    "views": {
+      "focus": "Focus",
+      "lists": "Liste",
+      "board": "Panou"
+    },
+    "viewEverywhere": "Pe orice ecran",
+    "viewOnPhones": "{view} pe telefoane",
+    "viewPair": "{wide} pe ecrane mari, {compact} pe telefoane"
   },
   "welcome": {
     "title": "Bun venit în Skytick",

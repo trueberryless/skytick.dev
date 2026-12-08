@@ -45,7 +45,8 @@
     "starTodo": "선택한 할 일에 별표 추가 또는 해제",
     "openTodo": "선택한 할 일 열기",
     "renameList": "목록 이름 바꾸기",
-    "shareList": "목록 공유"
+    "shareList": "목록 공유",
+    "cycleView": "보기 바꾸기"
   },
   "history": {
     "undo": "실행 취소",
@@ -111,7 +112,6 @@
     "expired": "세션이 만료되었습니다. 계속 동기화하려면 다시 로그인하세요."
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "이용약관",
     "privacy": "개인정보",
     "builtOn": "ATproto 기반",
@@ -159,7 +159,9 @@
     "emptyBody": "위에서 첫 번째 할 일을 추가해 보세요.",
     "allDoneBody": "잘했어요. 완료한 할 일은 아래에 있어요.",
     "emptyStarred": "별표한 할 일이 없어요",
-    "emptyStarredBody": "할 일에 별표를 추가하면 어느 목록에 있든 여기에서 볼 수 있어요."
+    "emptyStarredBody": "할 일에 별표를 추가하면 어느 목록에 있든 여기에서 볼 수 있어요.",
+    "announceMovedTo": "{text}을(를) {list}(으)로 옮겼습니다.",
+    "addTo": "{list}에 할 일 추가"
   },
   "lists": {
     "defaultName": "할 일",
@@ -235,7 +237,12 @@
       "projects": "프로젝트",
       "wins": "성과",
       "languages": "언어"
-    }
+    },
+    "switch": "목록 바꾸기",
+    "reorder": "{name} 순서 바꾸기",
+    "announceMoved": "{name}이(가) {total}개 중 {position}번째로 이동했습니다.",
+    "newName": "새 목록",
+    "openCount": "열린 할 일:"
   },
   "recurrence": {
     "title": "반복",
@@ -291,7 +298,6 @@
     "language": "언어",
     "languageHint": "대부분의 번역은 AI 초안이에요.",
     "accentColor": "강조 색상",
-    "accentLocal": "이 기기에 저장돼요.",
     "customColor": "사용자 지정 색상",
     "accents": {
       "Blue": "파랑",
@@ -319,7 +325,18 @@
     "deleteLocal": "로컬 데이터 삭제",
     "deleteAllError": "모두 삭제하지 못했어요",
     "deleteAllDone": "모든 데이터를 삭제했어요",
-    "deleteAllDoneBody": "할 일이 이 기기와 계정에서 삭제되었어요."
+    "deleteAllDoneBody": "할 일이 이 기기와 계정에서 삭제되었어요.",
+    "syncedNote": "설정은 계정에 저장되어 모든 기기에서 함께합니다.",
+    "localNote": "설정은 이 기기에 저장됩니다. 로그인하면 다른 기기에서도 쓸 수 있습니다.",
+    "view": "보기",
+    "views": {
+      "focus": "집중",
+      "lists": "목록",
+      "board": "보드"
+    },
+    "viewEverywhere": "모든 화면에서",
+    "viewOnPhones": "휴대전화에서는 {view}",
+    "viewPair": "큰 화면에서는 {wide}, 휴대전화에서는 {compact}"
   },
   "welcome": {
     "title": "Skytick에 오신 걸 환영해요",

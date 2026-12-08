@@ -222,6 +222,7 @@ describe('airspace plugin', () => {
     localStorage.setItem('skytick-last-did', 'did:plc:other')
     localStorage.setItem('skytick-accent', '#fff')
     localStorage.setItem('skytick-active-list', 'x')
+    localStorage.setItem('skytick-preferences', JSON.stringify({ synced: true, updatedAt: '2030-01-01T00:00:00.000Z' }))
     const log = useHistoryLog()
     log.state.value = { home: { undo: [{ kind: 'data', at: 1, summary: 'theirs', changes: [] }], redo: [] } }
     await getDb().todos.put({ rkey: 't', value: {} as never, synced: true })
@@ -230,6 +231,7 @@ describe('airspace plugin', () => {
     await vi.waitFor(() => expect(localStorage.getItem('skytick-last-did')).toBe('did:plc:me'))
     expect(localStorage.getItem('skytick-accent')).toBeNull()
     expect(localStorage.getItem('skytick-active-list')).toBeNull()
+    expect(JSON.parse(localStorage.getItem('skytick-preferences')!)).toEqual({ synced: false })
     expect(await getDb().todos.count()).toBe(0)
     await vi.waitFor(() => expect(log.canUndo.value).toBe(false))
     expect(JSON.parse(localStorage.getItem('skytick-history')!)).toEqual({})

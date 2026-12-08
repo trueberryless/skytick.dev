@@ -4,7 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { STARRED_VIEW } from '~/composables/useTodos'
 import { sharedRefOf, visibilityOf } from '~/utils/home'
 
-const props = defineProps<{ listId: string }>()
+const props = defineProps<{ compact?: boolean; listId: string; switcher?: boolean }>()
+const emit = defineEmits<{ addList: [] }>()
 
 const { t } = useI18n()
 const toast = useToast()
@@ -13,6 +14,7 @@ const { activeLists, todos, renameList, removeList, clearDone, isOwner } = useTo
 const { canUndo, canRedo, undo, redo } = useHistory()
 const { sortOf, setSort } = useSortModes()
 const shareDialog = useShareDialog()
+const { items: navItems, starred: navStarred, setActiveList } = useListNav()
 
 const renaming = ref(false)
 const draft = ref('')
@@ -31,6 +33,16 @@ const sharedOwner = computed(() => {
 const doneCount = computed(() => todos.value.filter((x) => x.value.list === props.listId && x.value.done).length)
 const canDelete = computed(() => activeLists.value.length > 1 || Boolean(sharedOwner.value))
 const sort = computed(() => sortOf(props.listId))
+const switchItems = computed<DropdownMenuItem[][]>(() => [
+  [navStarred.value, ...navItems.value].map((item) => ({
+    label: item.name,
+    icon: item.icon,
+    type: 'checkbox' as const,
+    checked: item.id === props.listId,
+    onSelect: () => setActiveList(item.id),
+  })),
+  [{ label: t('lists.add'), icon: 'i-lucide-plus', onSelect: () => emit('addList') }],
+])
 
 async function startRename() {
   if (isStarred.value) return
@@ -102,8 +114,9 @@ defineExpose({ startRename })
 </script>
 
 <template>
-  <div class="flex min-h-10 items-center gap-2">
-    <div class="flex min-w-0 flex-1 items-center gap-2 ps-7">
+  <div class="flex items-center gap-2" :class="compact ? 'min-h-9' : 'min-h-10'">
+    <div class="flex min-w-0 flex-1 items-center gap-2" :class="{ 'ps-7': !$slots.handle }">
+      <slot name="handle" />
       <span v-if="isStarred" class="list-icon" aria-hidden="true">
         <UIcon :name="STAR_ICONS.on" class="size-5" />
       </span>
@@ -120,17 +133,35 @@ defineExpose({ startRename })
         v-model="draft"
         type="text"
         maxlength="100"
-        class="border-default bg-default -ms-[9px] h-10 min-w-0 flex-1 rounded-md border px-2 text-2xl font-semibold tracking-tight"
+        class="border-default bg-default -ms-[9px] min-w-0 flex-1 rounded-md border px-2 font-semibold tracking-tight"
+        :class="compact ? 'h-9 text-base' : 'h-10 text-2xl'"
         :aria-label="$t('lists.rename')"
         @blur="commitRename"
         @keydown.enter.prevent="commitRename"
         @keydown.esc.prevent="renaming = false"
       />
-      <h1 v-else class="min-w-0 truncate text-2xl font-semibold tracking-tight" @dblclick="startRename">
+      <component
+        :is="compact ? 'h2' : 'h1'"
+        v-else
+        class="min-w-0 truncate font-semibold tracking-tight"
+        :class="compact ? 'text-base' : 'text-2xl'"
+        @dblclick="startRename"
+      >
         {{ name }}
-      </h1>
+      </component>
+      <UDropdownMenu v-if="switcher && !renaming" :items="switchItems">
+        <UButton
+          icon="i-lucide-chevrons-up-down"
+          color="neutral"
+          variant="ghost"
+          size="sm"
+          square
+          class="-ms-1 shrink-0"
+          :aria-label="$t('lists.switch')"
+        />
+      </UDropdownMenu>
       <button
-        v-if="!isStarred && list && !renaming"
+        v-if="!isStarred && list && !renaming && !compact"
         type="button"
         class="visibility-pill"
         :data-visibility="visibility"
@@ -142,8 +173,9 @@ defineExpose({ startRename })
       </button>
     </div>
 
-    <div class="flex shrink-0 items-center gap-0.5 pe-1">
-      <div class="flex items-center gap-0.5" role="group" :aria-label="$t('history.label')">
+    <div class="flex shrink-0 items-center gap-0.5" :class="{ 'pe-1': !compact }">
+      <slot name="meta" />
+      <div v-if="!compact" class="flex items-center gap-0.5" role="group" :aria-label="$t('history.label')">
         <UButton
           icon="i-lucide-undo-2"
           color="neutral"
@@ -172,7 +204,7 @@ defineExpose({ startRename })
           icon="i-lucide-ellipsis"
           color="neutral"
           variant="ghost"
-          size="md"
+          :size="compact ? 'sm' : 'md'"
           square
           :aria-label="$t('lists.options', { name })"
         />

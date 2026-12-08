@@ -45,7 +45,8 @@
     "starTodo": "Označi zvjezdicom ili ukloni zvjezdicu s odabranog zadatka",
     "openTodo": "Otvori odabrani zadatak",
     "renameList": "Preimenuj popis",
-    "shareList": "Podijeli popis"
+    "shareList": "Podijeli popis",
+    "cycleView": "Promijeni prikaz"
   },
   "history": {
     "undo": "Poništi",
@@ -111,7 +112,6 @@
     "expired": "Vaša je sesija istekla. Ponovno se prijavite kako bi se sinkronizacija nastavila."
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "Uvjeti",
     "privacy": "Privatnost",
     "builtOn": "Pokreće ATproto",
@@ -159,7 +159,9 @@
     "emptyBody": "Dodajte svoj prvi zadatak gore.",
     "allDoneBody": "Odlično. Dovršeni zadaci nalaze se ispod.",
     "emptyStarred": "Nema zadataka sa zvjezdicom",
-    "emptyStarredBody": "Označite zadatak zvjezdicom da ga vidite ovdje, na kojem god popisu bio."
+    "emptyStarredBody": "Označite zadatak zvjezdicom da ga vidite ovdje, na kojem god popisu bio.",
+    "announceMovedTo": "{text} premješten u {list}.",
+    "addTo": "Dodaj zadatak u {list}"
   },
   "lists": {
     "defaultName": "Zadaci",
@@ -235,7 +237,12 @@
       "projects": "Projekti",
       "wins": "Uspjesi",
       "languages": "Jezici"
-    }
+    },
+    "switch": "Promijeni popis",
+    "reorder": "Premjesti {name}",
+    "announceMoved": "{name} je sada na mjestu {position} od {total}.",
+    "newName": "Novi popis",
+    "openCount": "Otvoreni zadaci:"
   },
   "recurrence": {
     "title": "Ponavljanje",
@@ -291,7 +298,6 @@
     "language": "Jezik",
     "languageHint": "Većina prijevoda su AI nacrti.",
     "accentColor": "Boja isticanja",
-    "accentLocal": "Spremljeno na ovom uređaju.",
     "customColor": "Vlastita boja",
     "accents": {
       "Blue": "Plava",
@@ -319,7 +325,18 @@
     "deleteLocal": "Izbriši lokalne podatke",
     "deleteAllError": "Nije moguće izbrisati sve",
     "deleteAllDone": "Svi vaši podaci su izbrisani",
-    "deleteAllDoneBody": "Vaši zadaci uklonjeni su s ovog uređaja i iz vašeg računa."
+    "deleteAllDoneBody": "Vaši zadaci uklonjeni su s ovog uređaja i iz vašeg računa.",
+    "syncedNote": "Postavke se spremaju na vaš račun i prate vas na svakom uređaju.",
+    "localNote": "Postavke se spremaju na ovom uređaju. Prijavite se da ih imate i na drugim uređajima.",
+    "view": "Prikaz",
+    "views": {
+      "focus": "Fokus",
+      "lists": "Popisi",
+      "board": "Ploča"
+    },
+    "viewEverywhere": "Na svakom zaslonu",
+    "viewOnPhones": "{view} na telefonima",
+    "viewPair": "{wide} na većim zaslonima, {compact} na telefonima"
   },
   "welcome": {
     "title": "Dobro došli u Skytick",

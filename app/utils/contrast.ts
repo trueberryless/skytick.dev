@@ -52,3 +52,17 @@ export function accessibleAccents(hex: string): { light: string; dark: string } 
     dark: toHex(adjust(rgb, BLACK, DARK_ACCENT_CONTRAST)),
   }
 }
+
+export function isGreenish(hex: string): boolean {
+  const rgb = parseHex(hex)
+  if (!rgb) return false
+  const [r, g, b] = rgb.map((v) => v / 255) as Rgb
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  const delta = max - min
+  if (max === 0 || delta / max < 0.2) return false
+  const hue =
+    max === g ? 60 * ((b - r) / delta + 2) : max === b ? 60 * ((r - g) / delta + 4) : 60 * (((g - b) / delta) % 6)
+  const degrees = (hue + 360) % 360
+  return degrees >= 75 && degrees <= 175
+}

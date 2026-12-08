@@ -9,6 +9,8 @@ useHead(() => ({ title: `${t('settings.title')} · Skytick` }))
 const colorMode = useColorMode()
 const { accent } = useAccent()
 const loggedIn = useIsLoggedIn()
+const { supported: spacesSupported } = useSpacesSupport()
+const syncsSettings = computed(() => loggedIn.value && spacesSupported.value !== false)
 const toast = useToast()
 const shortcutsEnabled = useShortcutsEnabled()
 const shortcutHelp = useShortcutHelp()
@@ -81,6 +83,19 @@ async function deleteLocal() {
       />
       <h1 class="text-2xl font-bold tracking-tight">{{ $t('settings.title') }}</h1>
     </div>
+    <ClientOnly>
+      <p class="text-muted -mt-6 flex items-center gap-1.5 text-sm">
+        <UIcon
+          :name="syncsSettings ? 'i-lucide-cloud-check' : 'i-lucide-hard-drive'"
+          class="size-4 shrink-0"
+          aria-hidden="true"
+        />
+        {{ syncsSettings ? $t('settings.syncedNote') : $t('settings.localNote') }}
+      </p>
+      <template #fallback>
+        <p class="-mt-6 h-5" aria-hidden="true" />
+      </template>
+    </ClientOnly>
 
     <section class="space-y-4">
       <h2 class="text-lg font-semibold">{{ $t('settings.appearance') }}</h2>
@@ -113,6 +128,24 @@ async function deleteLocal() {
         <p id="settings-accent" class="text-sm font-medium">{{ $t('settings.accentColor') }}</p>
         <AccentPicker v-model="localAccent" role="group" aria-labelledby="settings-accent" />
       </div>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-lg font-semibold">{{ $t('settings.view') }}</h2>
+      <ClientOnly>
+        <ViewPicker />
+        <template #fallback>
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+            <div v-for="n in 6" :key="n" class="border-default space-y-3 rounded-lg border p-2">
+              <div class="bg-muted aspect-video animate-pulse rounded-md" />
+              <div class="space-y-1.5 px-1 pb-0.5">
+                <div class="bg-muted h-4 w-16 animate-pulse rounded" />
+                <div class="bg-muted h-3 w-28 animate-pulse rounded" />
+              </div>
+            </div>
+          </div>
+        </template>
+      </ClientOnly>
     </section>
 
     <ClientOnly>

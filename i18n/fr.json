@@ -45,7 +45,8 @@
     "starTodo": "Ajouter ou retirer l'étoile de la tâche sélectionnée",
     "openTodo": "Ouvrir la tâche sélectionnée",
     "renameList": "Renommer la liste",
-    "shareList": "Partager la liste"
+    "shareList": "Partager la liste",
+    "cycleView": "Changer d’affichage"
   },
   "history": {
     "undo": "Annuler",
@@ -111,7 +112,6 @@
     "expired": "Votre session a expiré. Reconnectez-vous pour continuer la synchronisation."
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "Conditions",
     "privacy": "Confidentialité",
     "builtOn": "Repose sur ATproto",
@@ -159,7 +159,9 @@
     "emptyBody": "Ajoutez votre première tâche ci-dessus.",
     "allDoneBody": "Bravo. Vos tâches terminées sont plus bas.",
     "emptyStarred": "Aucune tâche avec étoile",
-    "emptyStarredBody": "Ajoutez une étoile à une tâche pour la retrouver ici, quelle que soit sa liste."
+    "emptyStarredBody": "Ajoutez une étoile à une tâche pour la retrouver ici, quelle que soit sa liste.",
+    "announceMovedTo": "{text} a été déplacée vers {list}.",
+    "addTo": "Ajouter une tâche à {list}"
   },
   "lists": {
     "defaultName": "Tâches",
@@ -235,7 +237,12 @@
       "projects": "Projets",
       "wins": "Réussites",
       "languages": "Langues"
-    }
+    },
+    "switch": "Changer de liste",
+    "reorder": "Réorganiser {name}",
+    "announceMoved": "{name} est maintenant en position {position} sur {total}.",
+    "newName": "Nouvelle liste",
+    "openCount": "Tâches ouvertes :"
   },
   "recurrence": {
     "title": "Répéter",
@@ -291,7 +298,6 @@
     "language": "Langue",
     "languageHint": "La plupart des traductions sont des brouillons générés par IA.",
     "accentColor": "Couleur d'accent",
-    "accentLocal": "Enregistrée sur cet appareil.",
     "customColor": "Couleur personnalisée",
     "accents": {
       "Blue": "Bleu",
@@ -319,7 +325,18 @@
     "deleteLocal": "Supprimer les données locales",
     "deleteAllError": "Impossible de tout supprimer",
     "deleteAllDone": "Toutes vos données ont été supprimées",
-    "deleteAllDoneBody": "Vos tâches ont été supprimées de cet appareil et de votre compte."
+    "deleteAllDoneBody": "Vos tâches ont été supprimées de cet appareil et de votre compte.",
+    "syncedNote": "Tes paramètres sont enregistrés dans ton compte et te suivent sur tous tes appareils.",
+    "localNote": "Tes paramètres sont enregistrés sur cet appareil. Connecte-toi pour les retrouver sur tes autres appareils.",
+    "view": "Affichage",
+    "views": {
+      "focus": "Focus",
+      "lists": "Listes",
+      "board": "Tableau"
+    },
+    "viewEverywhere": "Sur tous les écrans",
+    "viewOnPhones": "{view} sur téléphone",
+    "viewPair": "{wide} sur grand écran, {compact} sur téléphone"
   },
   "welcome": {
     "title": "Bienvenue sur Skytick",

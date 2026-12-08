@@ -45,7 +45,8 @@
     "starTodo": "إضافة نجمة إلى المهمة المحددة أو إزالتها",
     "openTodo": "فتح المهمة المحددة",
     "renameList": "إعادة تسمية القائمة",
-    "shareList": "مشاركة القائمة"
+    "shareList": "مشاركة القائمة",
+    "cycleView": "تبديل العرض"
   },
   "history": {
     "undo": "تراجع",
@@ -111,7 +112,6 @@
     "expired": "انتهت صلاحية جلستك. سجّل الدخول مرة أخرى لمواصلة المزامنة."
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "الشروط",
     "privacy": "الخصوصية",
     "builtOn": "يعمل على ATproto",
@@ -159,7 +159,9 @@
     "emptyBody": "أضِف مهمتك الأولى في الأعلى.",
     "allDoneBody": "أحسنت. مهامك المكتملة في الأسفل.",
     "emptyStarred": "لا توجد مهام مميزة بنجمة",
-    "emptyStarredBody": "ميّز مهمة بنجمة لتراها هنا مهما كانت قائمتها."
+    "emptyStarredBody": "ميّز مهمة بنجمة لتراها هنا مهما كانت قائمتها.",
+    "announceMovedTo": "نُقلت {text} إلى {list}.",
+    "addTo": "إضافة مهمة إلى {list}"
   },
   "lists": {
     "defaultName": "المهام",
@@ -235,7 +237,12 @@
       "projects": "المشاريع",
       "wins": "إنجازات",
       "languages": "اللغات"
-    }
+    },
+    "switch": "تبديل القائمة",
+    "reorder": "إعادة ترتيب {name}",
+    "announceMoved": "أصبحت {name} في الموضع {position} من {total}.",
+    "newName": "قائمة جديدة",
+    "openCount": "المهام المفتوحة:"
   },
   "recurrence": {
     "title": "التكرار",
@@ -291,7 +298,6 @@
     "language": "اللغة",
     "languageHint": "معظم الترجمات مسودات بالذكاء الاصطناعي.",
     "accentColor": "لون التمييز",
-    "accentLocal": "محفوظ على هذا الجهاز.",
     "customColor": "لون مخصص",
     "accents": {
       "Blue": "أزرق",
@@ -319,7 +325,18 @@
     "deleteLocal": "حذف البيانات المحلية",
     "deleteAllError": "تعذّر حذف كل شيء",
     "deleteAllDone": "تم حذف جميع بياناتك",
-    "deleteAllDoneBody": "أُزيلت مهامك من هذا الجهاز ومن حسابك."
+    "deleteAllDoneBody": "أُزيلت مهامك من هذا الجهاز ومن حسابك.",
+    "syncedNote": "تُحفظ إعداداتك في حسابك وترافقك على كل أجهزتك.",
+    "localNote": "تُحفظ إعداداتك على هذا الجهاز. سجّل الدخول لتأخذها إلى أجهزتك الأخرى.",
+    "view": "العرض",
+    "views": {
+      "focus": "التركيز",
+      "lists": "القوائم",
+      "board": "اللوحة"
+    },
+    "viewEverywhere": "على كل الشاشات",
+    "viewOnPhones": "{view} على الهواتف",
+    "viewPair": "{wide} على الشاشات الأكبر، و{compact} على الهواتف"
   },
   "welcome": {
     "title": "مرحبًا بك في Skytick",

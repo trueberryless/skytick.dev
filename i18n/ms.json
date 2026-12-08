@@ -45,7 +45,8 @@
     "starTodo": "Bintangkan atau buang bintang daripada tugasan yang dipilih",
     "openTodo": "Buka tugasan yang dipilih",
     "renameList": "Namakan semula senarai",
-    "shareList": "Kongsi senarai"
+    "shareList": "Kongsi senarai",
+    "cycleView": "Tukar paparan"
   },
   "history": {
     "undo": "Buat asal",
@@ -111,7 +112,6 @@
     "expired": "Sesi anda telah tamat. Log masuk semula untuk terus menyegerak."
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "Syarat",
     "privacy": "Privasi",
     "builtOn": "Dikuasakan oleh ATproto",
@@ -159,7 +159,9 @@
     "emptyBody": "Tambah tugasan pertama anda di atas.",
     "allDoneBody": "Syabas. Tugasan yang selesai ada di bawah.",
     "emptyStarred": "Tiada tugasan berbintang",
-    "emptyStarredBody": "Bintangkan tugasan untuk melihatnya di sini, tidak kira senarai mana."
+    "emptyStarredBody": "Bintangkan tugasan untuk melihatnya di sini, tidak kira senarai mana.",
+    "announceMovedTo": "{text} dipindahkan ke {list}.",
+    "addTo": "Tambah tugasan ke {list}"
   },
   "lists": {
     "defaultName": "Tugasan",
@@ -235,7 +237,12 @@
       "projects": "Projek",
       "wins": "Kejayaan",
       "languages": "Bahasa"
-    }
+    },
+    "switch": "Tukar senarai",
+    "reorder": "Susun semula {name}",
+    "announceMoved": "{name} kini di kedudukan {position} daripada {total}.",
+    "newName": "Senarai baharu",
+    "openCount": "Tugasan terbuka:"
   },
   "recurrence": {
     "title": "Ulang",
@@ -291,7 +298,6 @@
     "language": "Bahasa",
     "languageHint": "Kebanyakan terjemahan ialah draf AI.",
     "accentColor": "Warna aksen",
-    "accentLocal": "Disimpan pada peranti ini.",
     "customColor": "Warna tersuai",
     "accents": {
       "Blue": "Biru",
@@ -319,7 +325,18 @@
     "deleteLocal": "Padam data setempat",
     "deleteAllError": "Tidak dapat memadam semuanya",
     "deleteAllDone": "Semua data anda telah dipadam",
-    "deleteAllDoneBody": "Tugasan anda telah dialih keluar daripada peranti ini dan akaun anda."
+    "deleteAllDoneBody": "Tugasan anda telah dialih keluar daripada peranti ini dan akaun anda.",
+    "syncedNote": "Tetapan anda disimpan dalam akaun dan mengikut anda ke setiap peranti.",
+    "localNote": "Tetapan anda disimpan pada peranti ini. Log masuk untuk membawanya ke peranti lain.",
+    "view": "Paparan",
+    "views": {
+      "focus": "Fokus",
+      "lists": "Senarai",
+      "board": "Papan"
+    },
+    "viewEverywhere": "Pada semua skrin",
+    "viewOnPhones": "{view} pada telefon",
+    "viewPair": "{wide} pada skrin besar, {compact} pada telefon"
   },
   "welcome": {
     "title": "Selamat datang ke Skytick",

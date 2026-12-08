@@ -45,7 +45,8 @@
     "starTodo": "Destaca o treu el destacat de la tasca seleccionada",
     "openTodo": "Obre la tasca seleccionada",
     "renameList": "Canvia el nom de la llista",
-    "shareList": "Comparteix la llista"
+    "shareList": "Comparteix la llista",
+    "cycleView": "Canvia la vista"
   },
   "history": {
     "undo": "Desfés",
@@ -111,7 +112,6 @@
     "expired": "La sessió ha caducat. Torna a iniciar la sessió per continuar sincronitzant."
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "Termes",
     "privacy": "Privadesa",
     "builtOn": "Funciona amb ATproto",
@@ -159,7 +159,9 @@
     "emptyBody": "Afegeix la teva primera tasca a dalt.",
     "allDoneBody": "Bona feina. Les tasques completades són a sota.",
     "emptyStarred": "No hi ha tasques destacades",
-    "emptyStarredBody": "Destaca una tasca per veure-la aquí, sigui a la llista que sigui."
+    "emptyStarredBody": "Destaca una tasca per veure-la aquí, sigui a la llista que sigui.",
+    "announceMovedTo": "{text} s’ha mogut a {list}.",
+    "addTo": "Afegeix una tasca a {list}"
   },
   "lists": {
     "defaultName": "Tasques",
@@ -235,7 +237,12 @@
       "projects": "Projectes",
       "wins": "Èxits",
       "languages": "Idiomes"
-    }
+    },
+    "switch": "Canvia de llista",
+    "reorder": "Reordena {name}",
+    "announceMoved": "{name} ara és a la posició {position} de {total}.",
+    "newName": "Llista nova",
+    "openCount": "Tasques obertes:"
   },
   "recurrence": {
     "title": "Repeteix",
@@ -291,7 +298,6 @@
     "language": "Idioma",
     "languageHint": "La majoria de traduccions són esborranys d'IA.",
     "accentColor": "Color d'accent",
-    "accentLocal": "Desat en aquest dispositiu.",
     "customColor": "Color personalitzat",
     "accents": {
       "Blue": "Blau",
@@ -319,7 +325,18 @@
     "deleteLocal": "Suprimeix les dades locals",
     "deleteAllError": "No s'ha pogut suprimir tot",
     "deleteAllDone": "S'han suprimit totes les teves dades",
-    "deleteAllDoneBody": "Les teves tasques s'han eliminat d'aquest dispositiu i del teu compte."
+    "deleteAllDoneBody": "Les teves tasques s'han eliminat d'aquest dispositiu i del teu compte.",
+    "syncedNote": "La configuració es desa al teu compte i et segueix a tots els dispositius.",
+    "localNote": "La configuració es desa en aquest dispositiu. Inicia la sessió per portar-la als altres dispositius.",
+    "view": "Vista",
+    "views": {
+      "focus": "Focus",
+      "lists": "Llistes",
+      "board": "Tauler"
+    },
+    "viewEverywhere": "A totes les pantalles",
+    "viewOnPhones": "{view} als telèfons",
+    "viewPair": "{wide} a les pantalles grans, {compact} als telèfons"
   },
   "welcome": {
     "title": "Et donem la benvinguda a Skytick",

@@ -45,7 +45,8 @@
     "starTodo": "Oznacz gwiazdką lub usuń gwiazdkę z zaznaczonego zadania",
     "openTodo": "Otwórz zaznaczone zadanie",
     "renameList": "Zmień nazwę listy",
-    "shareList": "Udostępnij listę"
+    "shareList": "Udostępnij listę",
+    "cycleView": "Zmień widok"
   },
   "history": {
     "undo": "Cofnij",
@@ -111,7 +112,6 @@
     "expired": "Twoja sesja wygasła. Zaloguj się ponownie, aby kontynuować synchronizację."
   },
   "footer": {
-    "copyright": "© {year} Skytick",
     "terms": "Regulamin",
     "privacy": "Prywatność",
     "builtOn": "Oparte na ATproto",
@@ -159,7 +159,9 @@
     "emptyBody": "Dodaj pierwsze zadanie powyżej.",
     "allDoneBody": "Dobra robota. Ukończone zadania są poniżej.",
     "emptyStarred": "Brak zadań z gwiazdką",
-    "emptyStarredBody": "Oznacz zadanie gwiazdką, aby widzieć je tutaj, niezależnie od listy."
+    "emptyStarredBody": "Oznacz zadanie gwiazdką, aby widzieć je tutaj, niezależnie od listy.",
+    "announceMovedTo": "Przeniesiono {text} do {list}.",
+    "addTo": "Dodaj zadanie do {list}"
   },
   "lists": {
     "defaultName": "Zadania",
@@ -235,7 +237,12 @@
       "projects": "Projekty",
       "wins": "Sukcesy",
       "languages": "Języki"
-    }
+    },
+    "switch": "Zmień listę",
+    "reorder": "Zmień kolejność: {name}",
+    "announceMoved": "{name} jest teraz na pozycji {position} z {total}.",
+    "newName": "Nowa lista",
+    "openCount": "Otwarte zadania:"
   },
   "recurrence": {
     "title": "Powtarzanie",
@@ -291,7 +298,6 @@
     "language": "Język",
     "languageHint": "Większość tłumaczeń to szkice od AI.",
     "accentColor": "Kolor akcentu",
-    "accentLocal": "Zapisano na tym urządzeniu.",
     "customColor": "Własny kolor",
     "accents": {
       "Blue": "Niebieski",
@@ -319,7 +325,18 @@
     "deleteLocal": "Usuń dane lokalne",
     "deleteAllError": "Nie udało się usunąć wszystkiego",
     "deleteAllDone": "Wszystkie Twoje dane zostały usunięte",
-    "deleteAllDoneBody": "Twoje zadania zostały usunięte z tego urządzenia i z Twojego konta."
+    "deleteAllDoneBody": "Twoje zadania zostały usunięte z tego urządzenia i z Twojego konta.",
+    "syncedNote": "Twoje ustawienia są zapisane na koncie i towarzyszą ci na każdym urządzeniu.",
+    "localNote": "Twoje ustawienia są zapisane na tym urządzeniu. Zaloguj się, aby mieć je na innych urządzeniach.",
+    "view": "Widok",
+    "views": {
+      "focus": "Skupienie",
+      "lists": "Listy",
+      "board": "Tablica"
+    },
+    "viewEverywhere": "Na każdym ekranie",
+    "viewOnPhones": "{view} na telefonach",
+    "viewPair": "{wide} na większych ekranach, {compact} na telefonach"
   },
   "welcome": {
     "title": "Witaj w Skytick",

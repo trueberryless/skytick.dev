@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { nextPreset, VIEWS } from '~/utils/views'
+import { nextView, VIEWS } from '~/utils/views'
 
 const { t } = useI18n()
 useHead(() => ({ title: 'Skytick' }))
@@ -13,7 +13,7 @@ const { flags, dismiss } = useAdaptive()
 const details = useTaskDetails()
 const shareDialog = useShareDialog()
 const shortcutHelp = useShortcutHelp()
-const { choice, device, view } = useViewMode()
+const { device, view } = useViewMode()
 const { setPref } = useHistory()
 const layoutHint = useLayoutHint()
 const sidebar = ref<{ startAdd: () => void } | null>(null)
@@ -32,9 +32,9 @@ const header = ref<{ startRename: () => void } | null>(null)
 const navIds = computed(() => ['starred', ...activeLists.value.map((l) => l.rkey)])
 
 watch(
-  [device, view, ready],
+  [view, ready],
   () => {
-    if (ready.value) layoutHint.value = { ...layoutHint.value, [device.value]: view.value }
+    if (ready.value) layoutHint.value = view.value
   },
   { immediate: true },
 )
@@ -105,15 +105,12 @@ async function startAddList() {
 }
 
 function cycleView() {
-  const next = nextPreset(choice.value)
-  void setPref('views', { ...next })
+  const next = nextView(view.value)
+  void setPref('view', next)
   toast.add({
-    title: t(`settings.views.${next[device.value]}`),
-    description: t('settings.viewPair', {
-      wide: t(`settings.views.${next.wide}`),
-      compact: t(`settings.views.${next.compact}`),
-    }),
-    icon: VIEWS.find((v) => v.id === next[device.value])?.icon,
+    title: t(`settings.views.${next}`),
+    description: t(`settings.viewHints.${next}`),
+    icon: VIEWS.find((v) => v.id === next)?.icon,
     duration: 2000,
   })
 }
@@ -186,7 +183,7 @@ useShortcuts(
 <template>
   <WelcomeLanding v-if="!visited" />
   <ClientOnly v-else>
-    <HomeSkeleton v-if="!ready || !activeListId" :hint="layoutHint" />
+    <HomeSkeleton v-if="!ready || !activeListId" :view="layoutHint" />
     <div v-else-if="view === 'board'" class="space-y-5">
       <BoardView ref="board" />
       <SignInPrompt />
@@ -229,7 +226,7 @@ useShortcuts(
     <TaskDetails v-if="ready" />
     <ShareDialog v-if="ready" />
     <template #fallback>
-      <HomeSkeleton :hint="layoutHint" />
+      <HomeSkeleton :view="layoutHint" />
     </template>
   </ClientOnly>
 </template>

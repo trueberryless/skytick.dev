@@ -339,7 +339,7 @@
     "deleteAllError": "Tidak dapat menghapus semuanya",
     "deleteAllDone": "Semua datamu telah dihapus",
     "deleteAllDoneBody": "Tugasmu telah dihapus dari perangkat ini dan akunmu.",
-    "syncedNote": "Pengaturanmu disimpan di akun dan ikut ke semua perangkatmu.",
+    "syncedNote": "Pengaturanmu disimpan di akun dan ikut ke semua perangkatmu, kecuali yang bertanda “Perangkat ini”.",
     "localNote": "Pengaturanmu disimpan di perangkat ini. Masuk untuk membawanya ke perangkat lain.",
     "view": "Tampilan",
     "views": {
@@ -347,9 +347,12 @@
       "lists": "Daftar",
       "board": "Papan"
     },
-    "viewEverywhere": "Di semua layar",
-    "viewOnPhones": "{view} di ponsel",
-    "viewPair": "{wide} di layar besar, {compact} di ponsel"
+    "viewHints": {
+      "focus": "Satu daftar dalam satu waktu",
+      "lists": "Daftarmu di samping tugasmu",
+      "board": "Semua daftar berdampingan"
+    },
+    "thisDevice": "Perangkat ini"
   },
   "welcome": {
     "title": "Selamat datang di Skytick",

@@ -339,7 +339,7 @@
     "deleteAllError": "无法删除全部内容",
     "deleteAllDone": "你的所有数据已删除",
     "deleteAllDoneBody": "你的任务已从此设备和你的账号中移除。",
-    "syncedNote": "你的设置保存在账户中，会跟随你到每台设备。",
+    "syncedNote": "你的设置保存在账户中，会跟随你到每台设备，标有“此设备”的设置除外。",
     "localNote": "你的设置保存在这台设备上。登录后即可在其他设备上使用。",
     "view": "视图",
     "views": {
@@ -347,9 +347,12 @@
       "lists": "清单",
       "board": "看板"
     },
-    "viewEverywhere": "所有屏幕",
-    "viewOnPhones": "手机上用{view}",
-    "viewPair": "大屏幕上用{wide}，手机上用{compact}"
+    "viewHints": {
+      "focus": "一次一个清单",
+      "lists": "清单在任务旁边",
+      "board": "所有清单并排显示"
+    },
+    "thisDevice": "此设备"
   },
   "welcome": {
     "title": "欢迎使用 Skytick",

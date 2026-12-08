@@ -33,7 +33,8 @@ async function setup() {
     meta: usePreferencesMeta(),
     accent: useAccent(),
     hideDone: useHideDone(),
-    views: useViewChoice(),
+    view: useView(),
+    shortcuts: useShortcutsEnabled(),
     sort: useSortModes(),
     colorMode: useColorMode(),
     locale: useLocale(),
@@ -44,10 +45,9 @@ async function setup() {
 
 describe('usePreferences', () => {
   it('saves the settings of this device when the account has none yet', async () => {
-    const { airspace, preferences, accent, hideDone, views, sort, meta } = await setup()
+    const { airspace, preferences, accent, hideDone, sort, meta } = await setup()
     accent.setAccent('#10b981')
     hideDone.value = true
-    views.value = { compact: 'board', wide: 'lists' }
     sort.setSort('list-1', 'date')
     await nextTick()
     preferences.touch()
@@ -58,8 +58,6 @@ describe('usePreferences', () => {
       accent: '#10b981',
       dateSortedLists: ['list-1'],
       hideDone: true,
-      viewCompact: 'board',
-      viewWide: 'lists',
     })
     expect(meta.value).toEqual({
       synced: true,
@@ -68,12 +66,32 @@ describe('usePreferences', () => {
   })
 
   it('applies newer settings from the account without saving them back', async () => {
-    const { airspace, preferences, hideDone, views, sort, colorMode, accent, meta, locale } = await setup()
+    const { airspace, preferences, hideDone, sort, accent, meta, locale } = await setup()
     airspace.vault.preferences.value = {
       accent: '#f43f5e',
       dateSortedLists: ['groceries'],
       hideDone: true,
       locale: 'de',
+      updatedAt: '2030-01-01T00:00:00.000Z',
+    }
+
+    await preferences.sync()
+
+    expect(accent.accent.value).toBe('#f43f5e')
+    expect(hideDone.value).toBe(true)
+    expect(sort.sortOf('groceries')).toBe('date')
+    expect(locale.current.value).toBe('de')
+    expect(meta.value).toEqual({ synced: true, updatedAt: '2030-01-01T00:00:00.000Z' })
+    preferences.touch()
+    expect(meta.value.synced).toBe(true)
+    expect(airspace.vault.preferences.put).not.toHaveBeenCalled()
+    await locale.applyLocale('en')
+  })
+
+  it('keeps the theme, view and shortcuts of each device to itself', async () => {
+    const { airspace, preferences, view, shortcuts, colorMode } = await setup()
+    const theme = colorMode.preference
+    airspace.vault.preferences.value = {
       singleKey: false,
       theme: 'dark',
       updatedAt: '2030-01-01T00:00:00.000Z',
@@ -83,17 +101,13 @@ describe('usePreferences', () => {
 
     await preferences.sync()
 
-    expect(accent.accent.value).toBe('#f43f5e')
-    expect(hideDone.value).toBe(true)
-    expect(views.value).toEqual({ compact: 'focus', wide: 'board' })
-    expect(sort.sortOf('groceries')).toBe('date')
-    expect(colorMode.preference).toBe('dark')
-    expect(locale.current.value).toBe('de')
-    expect(meta.value).toEqual({ synced: true, updatedAt: '2030-01-01T00:00:00.000Z' })
-    preferences.touch()
-    expect(meta.value.synced).toBe(true)
-    expect(airspace.vault.preferences.put).not.toHaveBeenCalled()
-    await locale.applyLocale('en')
+    expect([view.value, shortcuts.value, colorMode.preference]).toEqual(['lists', true, theme])
+    view.value = 'board'
+    shortcuts.value = false
+    colorMode.preference = theme === 'dark' ? 'light' : 'dark'
+    await nextTick()
+    expect(preferences.touch()).toBe(false)
+    colorMode.preference = theme
   })
 
   it('keeps changes made on this device when they are newer than the account', async () => {

@@ -1,69 +1,41 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n'
-import { isGreenish } from '~/utils/contrast'
-import type { ViewChoice } from '~/utils/views'
-import { presetIndex, VIEW_PRESETS } from '~/utils/views'
+import type { ViewMode } from '~/utils/views'
+import { VIEWS } from '~/utils/views'
 
-const GREEN = '#10b981'
-const BLUE = '#3b82f6'
-
-const { t } = useI18n()
 const { setPref } = useHistory()
-const { accent } = useAccent()
-const { choice } = useViewMode()
+const { device, view } = useViewMode()
+const id = useId()
 
-const selected = computed(() => presetIndex(choice.value))
-const phoneTint = computed(() => (isGreenish(accent.value) ? BLUE : GREEN))
-
-function choose(preset: ViewChoice) {
-  void setPref('views', { ...preset })
-}
-
-function phoneLabel({ compact, wide }: ViewChoice): string {
-  if (compact === wide) return t('settings.viewEverywhere')
-  return t('settings.viewOnPhones', { view: t(`settings.views.${compact}`) })
-}
-
-function pairLabel({ compact, wide }: ViewChoice): string {
-  return t('settings.viewPair', { wide: t(`settings.views.${wide}`), compact: t(`settings.views.${compact}`) })
+function choose(next: ViewMode) {
+  void setPref('view', next)
 }
 </script>
 
 <template>
-  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="radiogroup" :aria-label="$t('settings.view')">
+  <div class="view-options" role="radiogroup" :aria-label="$t('settings.view')">
     <label
-      v-for="(preset, index) in VIEW_PRESETS"
-      :key="index"
+      v-for="option in VIEWS"
+      :key="option.id"
       class="view-option"
-      :class="{ 'view-option-active': selected === index }"
-      :style="{ '--phone-tint': phoneTint }"
+      :class="{ 'view-option-active': view === option.id }"
     >
       <input
         type="radio"
         class="sr-only"
-        name="view-preset"
-        :checked="selected === index"
-        :aria-label="pairLabel(preset)"
-        @change="choose(preset)"
+        :name="id"
+        :value="option.id"
+        :checked="view === option.id"
+        :aria-label="$t(`settings.views.${option.id}`)"
+        :aria-describedby="`${id}-${option.id}`"
+        @change="choose(option.id)"
       />
-      <ViewThumbnail :wide="preset.wide" :compact="preset.compact" />
-      <span class="flex items-start justify-between gap-3 px-1 pb-0.5">
-        <span class="min-w-0">
-          <span class="flex items-center gap-2 text-sm font-medium">
-            <span class="view-dot bg-(--accent)" aria-hidden="true" />
-            {{ $t(`settings.views.${preset.wide}`) }}
-          </span>
-          <span class="text-muted mt-0.5 flex items-center gap-2 text-xs">
-            <span class="view-dot" :style="{ backgroundColor: phoneTint }" aria-hidden="true" />
-            {{ phoneLabel(preset) }}
-          </span>
+      <ViewPreview :view="option.id" :device="device" />
+      <span class="view-option-text">
+        <span class="view-option-name">
+          {{ $t(`settings.views.${option.id}`) }}
+          <UIcon name="i-lucide-circle-check" class="view-option-check" aria-hidden="true" />
         </span>
-        <UIcon
-          v-if="selected === index"
-          name="i-lucide-circle-check"
-          class="size-4 shrink-0 text-(--accent)"
-          aria-hidden="true"
-        />
+        <span :id="`${id}-${option.id}`" class="text-muted text-xs">{{ $t(`settings.viewHints.${option.id}`) }}</span>
       </span>
     </label>
   </div>

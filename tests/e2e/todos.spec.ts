@@ -714,7 +714,7 @@ test('keeps the task path on the grid and inside a narrow board column', async (
   const dotsBox = (await more.locator('.iconify, svg').first().boundingBox())!
   expect(Math.abs(dotsBox.y + dotsBox.height / 2 - (moreBox.y + moreBox.height / 2))).toBeLessThan(1)
 
-  await page.evaluate(() => localStorage.setItem('skytick-view', JSON.stringify({ wide: 'board', compact: 'board' })))
+  await page.evaluate(() => localStorage.setItem('skytick-view', 'board'))
   await page.reload()
   await expect(path).toBeVisible()
   const [columnBox, pathBox, currentBox] = await Promise.all([

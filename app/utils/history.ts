@@ -1,7 +1,9 @@
 import type { CollectionName } from '~/utils/records'
 
 export type HistoryScope = 'home' | 'settings'
-export type PrefKey = 'accent' | 'hideDone' | 'locale' | 'singleKey' | 'theme' | 'views'
+export const PREF_KEYS = ['accent', 'hideDone', 'locale', 'singleKey', 'theme', 'view'] as const
+
+export type PrefKey = (typeof PREF_KEYS)[number]
 export type Snapshot = Map<string, unknown>
 export type HistoryDirection = 'undo' | 'redo'
 
@@ -99,11 +101,22 @@ export function canStep(state: HistoryState, scope: HistoryScope | null, directi
 export function isHistoryState(value: unknown): value is HistoryState {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false
   return Object.values(value).every(
-    (stack) => typeof stack === 'object' && stack !== null && Array.isArray(stack.undo) && Array.isArray(stack.redo),
+    (stack) =>
+      typeof stack === 'object' &&
+      stack !== null &&
+      Array.isArray(stack.undo) &&
+      Array.isArray(stack.redo) &&
+      [...stack.undo, ...stack.redo].every(isKnownEntry),
   )
 }
 
 function splitKey(key: string): [CollectionName, string] {
   const index = key.indexOf(':')
   return [key.slice(0, index) as CollectionName, key.slice(index + 1)]
+}
+
+function isKnownEntry(entry: unknown): boolean {
+  if (typeof entry !== 'object' || entry === null) return false
+  const { kind, key } = entry as { kind?: unknown; key?: unknown }
+  return kind === 'data' || (kind === 'pref' && (PREF_KEYS as readonly unknown[]).includes(key))
 }

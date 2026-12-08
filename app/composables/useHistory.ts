@@ -1,7 +1,7 @@
 import { useI18n } from 'vue-i18n'
 import type { HistoryDirection, PrefKey } from '~/utils/history'
 import { stepHistory } from '~/utils/history'
-import type { ViewChoice } from '~/utils/views'
+import type { ViewMode } from '~/utils/views'
 
 const PREF_LABELS: Record<PrefKey, string> = {
   accent: 'settings.accentColor',
@@ -9,7 +9,7 @@ const PREF_LABELS: Record<PrefKey, string> = {
   locale: 'settings.language',
   singleKey: 'shortcuts.singleKey',
   theme: 'settings.theme',
-  views: 'settings.view',
+  view: 'settings.view',
 }
 
 export function useHistory() {
@@ -22,7 +22,7 @@ export function useHistory() {
   const { current, applyLocale } = useLocale()
   const hideDone = useHideDone()
   const singleKey = useShortcutsEnabled()
-  const views = useViewChoice()
+  const view = useView()
 
   const prefs: Record<PrefKey, { get: () => unknown; set: (value: never) => unknown }> = {
     accent: { get: () => accent.value, set: (value: string) => setAccent(value) },
@@ -30,7 +30,7 @@ export function useHistory() {
     locale: { get: () => current.value, set: (value: string) => applyLocale(value) },
     singleKey: { get: () => singleKey.value, set: (value: boolean) => (singleKey.value = value) },
     theme: { get: () => colorMode.preference, set: (value: string) => (colorMode.preference = value) },
-    views: { get: () => views.value, set: (value: ViewChoice) => (views.value = { ...value }) },
+    view: { get: () => view.value, set: (value: ViewMode) => (view.value = value) },
   }
 
   async function setPref(key: PrefKey, value: unknown) {

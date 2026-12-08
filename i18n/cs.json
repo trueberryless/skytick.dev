@@ -339,7 +339,7 @@
     "deleteAllError": "Nepodařilo se smazat vše",
     "deleteAllDone": "Všechna vaše data byla smazána",
     "deleteAllDoneBody": "Vaše úkoly byly odstraněny z tohoto zařízení i z vašeho účtu.",
-    "syncedNote": "Nastavení se ukládá do vašeho účtu a provází vás na všech zařízeních.",
+    "syncedNote": "Nastavení se ukládá do vašeho účtu a provází vás na všech zařízeních, kromě těch označených „Toto zařízení“.",
     "localNote": "Nastavení se ukládá na tomto zařízení. Přihlaste se a mějte ho i na dalších zařízeních.",
     "view": "Zobrazení",
     "views": {
@@ -347,9 +347,12 @@
       "lists": "Seznamy",
       "board": "Nástěnka"
     },
-    "viewEverywhere": "Na každé obrazovce",
-    "viewOnPhones": "{view} na telefonech",
-    "viewPair": "{wide} na větších obrazovkách, {compact} na telefonech"
+    "viewHints": {
+      "focus": "Jeden seznam najednou",
+      "lists": "Seznamy vedle úkolů",
+      "board": "Všechny seznamy vedle sebe"
+    },
+    "thisDevice": "Toto zařízení"
   },
   "welcome": {
     "title": "Vítejte ve Skytick",

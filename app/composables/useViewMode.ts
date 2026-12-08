@@ -1,33 +1,30 @@
-import type { DeviceKind, ViewChoice, ViewMode } from '~/utils/views'
-import { DEFAULT_VIEW, DEFAULT_VIEWS, isViewMode } from '~/utils/views'
+import type { DeviceKind, ViewMode } from '~/utils/views'
+import { DEFAULT_VIEW, isViewMode } from '~/utils/views'
 
 export const WIDE_QUERY = '(min-width: 48rem)'
 
-export function useViewChoice() {
-  return useLocalStorage<ViewChoice>('skytick-view', { ...DEFAULT_VIEWS }, { mergeDefaults: true })
+export function useView() {
+  return useLocalStorage<ViewMode>('skytick-view', DEFAULT_VIEW)
 }
 
 export function useViewMode() {
-  const choice = useViewChoice()
+  const stored = useView()
   const isWide = useMediaQuery(WIDE_QUERY)
 
   const device = computed<DeviceKind>(() => (isWide.value ? 'wide' : 'compact'))
-  const view = computed<ViewMode>(() => viewFor(choice.value, device.value))
+  const view = computed<ViewMode>(() => (isViewMode(stored.value) ? stored.value : DEFAULT_VIEW))
 
-  return { choice, device, view }
+  return { device, view }
 }
-
-export function viewFor(choice: ViewChoice, device: DeviceKind): ViewMode {
-  const value = choice[device]
-  return isViewMode(value) ? value : DEFAULT_VIEW
-}
-
-export type LayoutHint = Partial<Record<DeviceKind, ViewMode>>
 
 export function useLayoutHint() {
-  return useCookie<LayoutHint>('skytick-layout', {
-    default: () => ({}),
+  const cookie = useCookie<unknown>('skytick-layout', {
+    default: () => DEFAULT_VIEW,
     maxAge: 60 * 60 * 24 * 365,
     sameSite: 'lax',
+  })
+  return computed<ViewMode>({
+    get: () => (isViewMode(cookie.value) ? cookie.value : DEFAULT_VIEW),
+    set: (value) => (cookie.value = value),
   })
 }

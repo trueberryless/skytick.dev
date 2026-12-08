@@ -339,7 +339,7 @@
     "deleteAllError": "Her şey silinemedi",
     "deleteAllDone": "Tüm verileriniz silindi",
     "deleteAllDoneBody": "Görevleriniz bu cihazdan ve hesabınızdan kaldırıldı.",
-    "syncedNote": "Ayarların hesabına kaydedilir ve tüm cihazlarında seninle gelir.",
+    "syncedNote": "Ayarların hesabına kaydedilir ve tüm cihazlarında seninle gelir, “Bu cihaz” olarak işaretlenenler hariç.",
     "localNote": "Ayarların bu cihaza kaydedilir. Diğer cihazlarında da kullanmak için giriş yap.",
     "view": "Görünüm",
     "views": {
@@ -347,9 +347,12 @@
       "lists": "Listeler",
       "board": "Pano"
     },
-    "viewEverywhere": "Her ekranda",
-    "viewOnPhones": "Telefonlarda {view}",
-    "viewPair": "Büyük ekranlarda {wide}, telefonlarda {compact}"
+    "viewHints": {
+      "focus": "Bir seferde tek liste",
+      "lists": "Listelerin görevlerinin yanında",
+      "board": "Tüm listeler yan yana"
+    },
+    "thisDevice": "Bu cihaz"
   },
   "welcome": {
     "title": "Skytick'e hoş geldiniz",

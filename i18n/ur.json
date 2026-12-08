@@ -46,7 +46,9 @@
     "openTodo": "منتخب کام کھولیں",
     "renameList": "فہرست کا نام بدلیں",
     "shareList": "فہرست شیئر کریں",
-    "cycleView": "منظر بدلیں"
+    "cycleView": "منظر بدلیں",
+    "openAsList": "کام کو فہرست کے طور پر کھولیں",
+    "up": "ایک درجہ اوپر جائیں"
   },
   "history": {
     "undo": "کالعدم کریں",
@@ -164,7 +166,15 @@
     "nestInto": "“{parent}” کا ذیلی کام",
     "announceNested": "{text} اب {parent} کا ذیلی کام ہے۔",
     "announceUnnested": "{text} اب ایک مرکزی کام ہے۔",
-    "addTo": "{list} میں کام شامل کریں"
+    "addTo": "{list} میں کام شامل کریں",
+    "openSubtasks": "{text} کو فہرست کے طور پر کھولیں، {total} میں سے {done} ذیلی کام مکمل",
+    "addSubtaskTo": "{parent} میں ذیلی کام شامل کریں",
+    "emptySubtasks": "ابھی کوئی ذیلی کام نہیں",
+    "emptySubtasksBody": "اوپر پہلا قدم شامل کریں۔",
+    "trail": "کام کا راستہ",
+    "trailUp": "{parent} پر واپس جائیں",
+    "trailRoot": "{list} کے تمام کام",
+    "trailMore": "راستے میں مزید کام"
   },
   "lists": {
     "defaultName": "کام",
@@ -510,7 +520,8 @@
     "parent": "مرکزی کام پر واپس",
     "mainTask": "مرکزی کام",
     "notSubtask": "ذیلی کام نہیں",
-    "created": "{date} کو شامل کیا"
+    "created": "{date} کو شامل کیا",
+    "openAsList": "فہرست کے طور پر کھولیں"
   },
   "share": {
     "open": "شیئر کریں…",

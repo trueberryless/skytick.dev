@@ -450,20 +450,79 @@ describe('moving tasks in and out of main tasks', () => {
     expect(s.todos.value.find((t) => t.rkey === trip)?.value.done).toBe(false)
   })
 
-  it('refuses nesting deeper than one level, across lists or into itself', async () => {
+  it('nests at any depth but refuses loops, other lists and the task itself', async () => {
     const s = await store()
     const trip = (await s.addTodo('Trip'))!
     const passport = (await s.addTodo('Passport', { parent: trip }))!
     const milk = (await s.addTodo('Milk'))!
     const other = (await s.addList('Errands'))!
     const bread = (await s.addTodo('Bread', { listId: other }))!
-    await s.setParent(milk, passport)
-    await s.setParent(trip, milk)
-    await s.setParent(bread, trip)
-    await s.setParent(milk, milk)
-    expect(s.todos.value.filter((t) => t.value.parent).map((t) => t.value.text)).toEqual(['Passport'])
-    expect(await s.setParent(milk, passport)).toBe(false)
-    expect(await s.placeTodo(milk, passport, 0)).toBe(false)
+    expect(await s.setParent(milk, passport)).toBe(true)
+    expect(await s.setParent(trip, milk)).toBe(false)
+    expect(await s.setParent(bread, trip)).toBe(false)
+    expect(await s.setParent(milk, milk)).toBe(false)
+    expect(await s.placeTodo(trip, passport, 0)).toBe(false)
+    expect(s.todos.value.filter((t) => t.value.parent).map((t) => [t.value.text, t.value.parent])).toEqual([
+      ['Passport', trip],
+      ['Milk', passport],
+    ])
+  })
+
+  it('moves a task together with its subtasks into another task', async () => {
+    const s = await store()
+    const trip = (await s.addTodo('Trip'))!
+    const packing = (await s.addTodo('Packing'))!
+    const socks = (await s.addTodo('Socks', { parent: packing }))!
+    expect(await s.setParent(packing, trip)).toBe(true)
+    expect(textsUnder(s, trip)).toEqual(['Packing'])
+    expect(s.todos.value.find((t) => t.rkey === socks)?.value.parent).toBe(packing)
+  })
+
+  it('finishes and reopens every level below a task, and reopens every level above', async () => {
+    const s = await store()
+    const trip = (await s.addTodo('Trip'))!
+    const packing = (await s.addTodo('Packing', { parent: trip }))!
+    const socks = (await s.addTodo('Socks', { parent: packing }))!
+    const doneOf = (rkey: string) => s.todos.value.find((t) => t.rkey === rkey)!.value.done
+    await s.toggleTodo(trip)
+    expect([doneOf(trip), doneOf(packing), doneOf(socks)]).toEqual([true, true, true])
+    await s.toggleTodo(trip)
+    expect([doneOf(trip), doneOf(packing), doneOf(socks)]).toEqual([false, false, false])
+    await s.toggleTodo(trip)
+    await s.toggleTodo(socks)
+    expect([doneOf(trip), doneOf(packing), doneOf(socks)]).toEqual([false, false, false])
+  })
+
+  it('removes tasks that point at each other after a sync without looping', async () => {
+    const s = await store()
+    const list = s.activeListId.value
+    const task = (rkey: string, parent: string) => ({
+      rkey,
+      value: { list, text: rkey, done: false, parent, order: 0, createdAt: new Date(0).toISOString() },
+      synced: true,
+    })
+    await getDb().todos.bulkPut([task('a', 'b'), task('b', 'a')])
+    await s.refresh()
+    await s.removeTodo('a')
+    expect(s.todos.value).toEqual([])
+  })
+
+  it('adds a subtask first when asked to', async () => {
+    const s = await store()
+    const trip = (await s.addTodo('Trip'))!
+    await s.addTodo('Passport', { parent: trip })
+    await s.addTodo('Tickets', { first: true, parent: trip })
+    expect(textsUnder(s, trip)).toEqual(['Tickets', 'Passport'])
+  })
+
+  it('moves a task into a task of another list', async () => {
+    const s = await store()
+    const other = (await s.addList('Errands'))!
+    const shop = (await s.addTodo('Shop', { listId: other }))!
+    await s.addTodo('Bread', { listId: other, parent: shop })
+    const milk = (await s.addTodo('Milk'))!
+    await s.transferTodo(milk, other, 0, shop)
+    expect(textsUnder(s, shop)).toEqual(['Milk', 'Bread'])
   })
 
   it('keeps the stored main task when saving a new one fails, so a retry saves it', async () => {

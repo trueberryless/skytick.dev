@@ -46,7 +46,9 @@
     "openTodo": "Ouvrir la tâche sélectionnée",
     "renameList": "Renommer la liste",
     "shareList": "Partager la liste",
-    "cycleView": "Changer d’affichage"
+    "cycleView": "Changer d’affichage",
+    "openAsList": "Ouvrir la tâche comme liste",
+    "up": "Remonter d’un niveau"
   },
   "history": {
     "undo": "Annuler",
@@ -164,7 +166,15 @@
     "nestInto": "Sous-tâche de « {parent} »",
     "announceNested": "{text} est maintenant une sous-tâche de {parent}.",
     "announceUnnested": "{text} est maintenant une tâche principale.",
-    "addTo": "Ajouter une tâche à {list}"
+    "addTo": "Ajouter une tâche à {list}",
+    "openSubtasks": "Ouvrir {text} comme liste, {done} sur {total} sous-tâches faites",
+    "addSubtaskTo": "Ajouter une sous-tâche à {parent}",
+    "emptySubtasks": "Pas encore de sous-tâches",
+    "emptySubtasksBody": "Ajoutez la première étape ci-dessus.",
+    "trail": "Chemin de la tâche",
+    "trailUp": "Retour à {parent}",
+    "trailRoot": "Toutes les tâches de {list}",
+    "trailMore": "Autres tâches du chemin"
   },
   "lists": {
     "defaultName": "Tâches",
@@ -510,7 +520,8 @@
     "parent": "Retour à la tâche principale",
     "mainTask": "Tâche principale",
     "notSubtask": "Pas une sous-tâche",
-    "created": "Ajoutée le {date}"
+    "created": "Ajoutée le {date}",
+    "openAsList": "Ouvrir comme liste"
   },
   "share": {
     "open": "Partager…",

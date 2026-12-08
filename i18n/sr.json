@@ -46,7 +46,9 @@
     "openTodo": "Отвори изабрани задатак",
     "renameList": "Преименуј листу",
     "shareList": "Подели листу",
-    "cycleView": "Промени приказ"
+    "cycleView": "Промени приказ",
+    "openAsList": "Отвори задатак као листу",
+    "up": "Један ниво горе"
   },
   "history": {
     "undo": "Опозови",
@@ -164,7 +166,15 @@
     "nestInto": "Подзадатак задатка „{parent}“",
     "announceNested": "{text} је сада подзадатак задатка {parent}.",
     "announceUnnested": "{text} је сада главни задатак.",
-    "addTo": "Додај задатак у {list}"
+    "addTo": "Додај задатак у {list}",
+    "openSubtasks": "Отвори {text} као листу, урађено {done} од {total} подзадатака",
+    "addSubtaskTo": "Додај подзадатак у {parent}",
+    "emptySubtasks": "Још нема подзадатака",
+    "emptySubtasksBody": "Додај први корак изнад.",
+    "trail": "Путања задатка",
+    "trailUp": "Назад на {parent}",
+    "trailRoot": "Сви задаци у {list}",
+    "trailMore": "Још задатака на путањи"
   },
   "lists": {
     "defaultName": "Задаци",
@@ -510,7 +520,8 @@
     "parent": "Назад на главни задатак",
     "mainTask": "Главни задатак",
     "notSubtask": "Није подзадатак",
-    "created": "Додато {date}"
+    "created": "Додато {date}",
+    "openAsList": "Отвори као листу"
   },
   "share": {
     "open": "Подели…",

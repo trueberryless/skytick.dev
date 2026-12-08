@@ -46,7 +46,9 @@
     "openTodo": "فتح المهمة المحددة",
     "renameList": "إعادة تسمية القائمة",
     "shareList": "مشاركة القائمة",
-    "cycleView": "تبديل العرض"
+    "cycleView": "تبديل العرض",
+    "openAsList": "فتح المهمة كقائمة",
+    "up": "الصعود مستوى واحدًا"
   },
   "history": {
     "undo": "تراجع",
@@ -164,7 +166,15 @@
     "nestInto": "مهمة فرعية من «{parent}»",
     "announceNested": "أصبحت {text} مهمة فرعية من {parent}.",
     "announceUnnested": "أصبحت {text} مهمة رئيسية.",
-    "addTo": "إضافة مهمة إلى {list}"
+    "addTo": "إضافة مهمة إلى {list}",
+    "openSubtasks": "افتح {text} كقائمة، أُنجزت {done} من {total} مهام فرعية",
+    "addSubtaskTo": "أضِف مهمة فرعية إلى {parent}",
+    "emptySubtasks": "لا توجد مهام فرعية بعد",
+    "emptySubtasksBody": "أضِف الخطوة الأولى في الأعلى.",
+    "trail": "مسار المهمة",
+    "trailUp": "العودة إلى {parent}",
+    "trailRoot": "كل المهام في {list}",
+    "trailMore": "مهام أخرى في المسار"
   },
   "lists": {
     "defaultName": "المهام",
@@ -510,7 +520,8 @@
     "parent": "العودة إلى المهمة الرئيسية",
     "mainTask": "المهمة الرئيسية",
     "notSubtask": "ليست مهمة فرعية",
-    "created": "أُضيفت في {date}"
+    "created": "أُضيفت في {date}",
+    "openAsList": "افتح كقائمة"
   },
   "share": {
     "open": "مشاركة…",

@@ -46,7 +46,9 @@
     "openTodo": "Otwórz zaznaczone zadanie",
     "renameList": "Zmień nazwę listy",
     "shareList": "Udostępnij listę",
-    "cycleView": "Zmień widok"
+    "cycleView": "Zmień widok",
+    "openAsList": "Otwórz zadanie jako listę",
+    "up": "Poziom wyżej"
   },
   "history": {
     "undo": "Cofnij",
@@ -164,7 +166,15 @@
     "nestInto": "Podzadanie zadania „{parent}”",
     "announceNested": "{text} jest teraz podzadaniem zadania {parent}.",
     "announceUnnested": "{text} jest teraz zadaniem głównym.",
-    "addTo": "Dodaj zadanie do {list}"
+    "addTo": "Dodaj zadanie do {list}",
+    "openSubtasks": "Otwórz {text} jako listę, ukończono {done} z {total} podzadań",
+    "addSubtaskTo": "Dodaj podzadanie do {parent}",
+    "emptySubtasks": "Brak podzadań",
+    "emptySubtasksBody": "Dodaj pierwszy krok powyżej.",
+    "trail": "Ścieżka zadania",
+    "trailUp": "Wróć do {parent}",
+    "trailRoot": "Wszystkie zadania w {list}",
+    "trailMore": "Więcej zadań w ścieżce"
   },
   "lists": {
     "defaultName": "Zadania",
@@ -510,7 +520,8 @@
     "parent": "Wróć do zadania głównego",
     "mainTask": "Zadanie główne",
     "notSubtask": "Nie jest podzadaniem",
-    "created": "Dodano {date}"
+    "created": "Dodano {date}",
+    "openAsList": "Otwórz jako listę"
   },
   "share": {
     "open": "Udostępnij…",

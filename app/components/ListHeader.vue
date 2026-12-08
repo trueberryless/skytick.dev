@@ -15,6 +15,7 @@ const { canUndo, canRedo, undo, redo } = useHistory()
 const { sortOf, setSort } = useSortModes()
 const shareDialog = useShareDialog()
 const { items: navItems, starred: navStarred, setActiveList } = useListNav()
+const { focused, focusTask, hrefFor } = useFocusedTask()
 
 const renaming = ref(false)
 const draft = ref('')
@@ -33,6 +34,12 @@ const sharedOwner = computed(() => {
 const doneCount = computed(() => todos.value.filter((x) => x.value.list === props.listId && x.value.done).length)
 const canDelete = computed(() => activeLists.value.length > 1 || Boolean(sharedOwner.value))
 const sort = computed(() => sortOf(props.listId))
+const zoomed = computed(
+  () =>
+    !isStarred.value &&
+    Boolean(focused.value) &&
+    todos.value.some((x) => x.rkey === focused.value && x.value.list === props.listId),
+)
 const switchItems = computed<DropdownMenuItem[][]>(() => [
   [navStarred.value, ...navItems.value].map((item) => ({
     label: item.name,
@@ -43,6 +50,14 @@ const switchItems = computed<DropdownMenuItem[][]>(() => [
   })),
   [{ label: t('lists.add'), icon: 'i-lucide-plus', onSelect: () => emit('addList') }],
 ])
+
+async function goHome(event: MouseEvent) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+  event.preventDefault()
+  const from = focused.value
+  await focusTask(null, false)
+  document.querySelector<HTMLElement>(`[data-todo="${from}"] .task-title`)?.focus()
+}
 
 async function startRename() {
   if (isStarred.value) return
@@ -145,9 +160,18 @@ defineExpose({ startRename })
         v-else
         class="min-w-0 truncate font-semibold tracking-tight"
         :class="compact ? 'text-base' : 'text-2xl'"
-        @dblclick="startRename"
+        @dblclick="!zoomed && startRename()"
       >
-        {{ name }}
+        <a
+          v-if="zoomed"
+          :href="hrefFor(null)"
+          class="list-home"
+          :aria-label="$t('todo.trailRoot', { list: name })"
+          @click="goHome"
+        >
+          {{ name }}
+        </a>
+        <template v-else>{{ name }}</template>
       </component>
       <UDropdownMenu v-if="switcher && !renaming" :items="switchItems">
         <UButton

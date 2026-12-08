@@ -7,6 +7,7 @@ useHead(() => ({ title: 'Skytick' }))
 const { visited } = useVisited()
 
 const { ready, activeListId, activeLists, addList, setActiveList, todos, toggleStar } = useTodos()
+const { focused, focusTask } = useFocusedTask()
 const toast = useToast()
 const { flags, dismiss } = useAdaptive()
 const details = useTaskDetails()
@@ -37,6 +38,38 @@ watch(
   },
   { immediate: true },
 )
+
+const focusedRow = computed(() => (focused.value ? todos.value.find((x) => x.rkey === focused.value) : undefined))
+
+watch(
+  [focused, focusedRow, activeListId, view, ready],
+  () => {
+    if (!ready.value || !focused.value) return
+    const row = focusedRow.value
+    if (!row || (view.value !== 'board' && row.value.list !== activeListId.value)) void focusTask(null, false)
+  },
+  { immediate: true },
+)
+
+function zoomFocused() {
+  withFocused(async (rkey) => {
+    const row = todos.value.find((x) => x.rkey === rkey)
+    if (!row) return
+    if (view.value !== 'board' && row.value.list !== activeListId.value) setActiveList(row.value.list)
+    await focusTask(rkey)
+    document.querySelector<HTMLElement>('[data-trail-current]')?.focus()
+  })
+}
+
+async function zoomOut() {
+  const row = focusedRow.value
+  if (!row) return
+  await focusTask(
+    row.value.parent && todos.value.some((x) => x.rkey === row.value.parent) ? row.value.parent : null,
+    false,
+  )
+  document.querySelector<HTMLElement>(`[data-todo="${row.rkey}"] .task-title`)?.focus()
+}
 
 watch(shortcutHelp, (open) => {
   if (open) dismiss('shortcuts')
@@ -119,6 +152,13 @@ useShortcuts(
       run: () => withFocused((rkey) => (details.value = rkey)),
       when: () => todos.value.length > 0,
     },
+    {
+      keys: ['o'],
+      label: t('shortcuts.openAsList'),
+      run: zoomFocused,
+      when: () => todos.value.length > 0,
+    },
+    { keys: ['u'], label: t('shortcuts.up'), run: zoomOut, when: () => Boolean(focusedRow.value) },
     { keys: ['l'], label: t('shortcuts.newList'), run: startAddList },
     {
       keys: ['r'],
@@ -165,6 +205,7 @@ useShortcuts(
           :switcher="view === 'focus'"
           @add-list="startAddList"
         />
+        <TaskTrail :list-id="activeListId" />
         <TaskComposer ref="composer" :list-id="activeListId" />
         <TaskList ref="list" :key="activeListId" :list-id="activeListId" />
 

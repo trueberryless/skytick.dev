@@ -46,7 +46,9 @@
     "openTodo": "Deschide sarcina selectată",
     "renameList": "Redenumește lista",
     "shareList": "Partajează lista",
-    "cycleView": "Schimbă vizualizarea"
+    "cycleView": "Schimbă vizualizarea",
+    "openAsList": "Deschide sarcina ca listă",
+    "up": "Urcă un nivel"
   },
   "history": {
     "undo": "Anulează",
@@ -164,7 +166,15 @@
     "nestInto": "Subsarcină a „{parent}”",
     "announceNested": "{text} este acum o subsarcină a {parent}.",
     "announceUnnested": "{text} este acum o sarcină principală.",
-    "addTo": "Adaugă o sarcină în {list}"
+    "addTo": "Adaugă o sarcină în {list}",
+    "openSubtasks": "Deschide {text} ca listă, {done} din {total} subsarcini gata",
+    "addSubtaskTo": "Adaugă o subsarcină la {parent}",
+    "emptySubtasks": "Încă nu există subsarcini",
+    "emptySubtasksBody": "Adaugă primul pas mai sus.",
+    "trail": "Calea sarcinii",
+    "trailUp": "Înapoi la {parent}",
+    "trailRoot": "Toate sarcinile din {list}",
+    "trailMore": "Mai multe sarcini din cale"
   },
   "lists": {
     "defaultName": "Sarcini",
@@ -510,7 +520,8 @@
     "parent": "Înapoi la sarcina principală",
     "mainTask": "Sarcina principală",
     "notSubtask": "Nu este o subsarcină",
-    "created": "Adăugată pe {date}"
+    "created": "Adăugată pe {date}",
+    "openAsList": "Deschide ca listă"
   },
   "share": {
     "open": "Partajează…",

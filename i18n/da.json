@@ -46,7 +46,9 @@
     "openTodo": "Åbn opgaven i fokus",
     "renameList": "Omdøb listen",
     "shareList": "Del listen",
-    "cycleView": "Skift visning"
+    "cycleView": "Skift visning",
+    "openAsList": "Åbn opgave som liste",
+    "up": "Gå et niveau op"
   },
   "history": {
     "undo": "Fortryd",
@@ -164,7 +166,15 @@
     "nestInto": "Underopgave til “{parent}”",
     "announceNested": "{text} er nu en underopgave til {parent}.",
     "announceUnnested": "{text} er nu en hovedopgave.",
-    "addTo": "Tilføj en opgave til {list}"
+    "addTo": "Tilføj en opgave til {list}",
+    "openSubtasks": "Åbn {text} som liste, {done} af {total} delopgaver færdige",
+    "addSubtaskTo": "Tilføj en delopgave til {parent}",
+    "emptySubtasks": "Ingen delopgaver endnu",
+    "emptySubtasksBody": "Tilføj det første trin ovenfor.",
+    "trail": "Opgavesti",
+    "trailUp": "Tilbage til {parent}",
+    "trailRoot": "Alle opgaver i {list}",
+    "trailMore": "Flere opgaver i stien"
   },
   "lists": {
     "defaultName": "Opgaver",
@@ -510,7 +520,8 @@
     "parent": "Tilbage til hovedopgaven",
     "mainTask": "Hovedopgave",
     "notSubtask": "Ikke en underopgave",
-    "created": "Tilføjet {date}"
+    "created": "Tilføjet {date}",
+    "openAsList": "Åbn som liste"
   },
   "share": {
     "open": "Del…",

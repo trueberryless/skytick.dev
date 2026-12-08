@@ -46,7 +46,9 @@
     "openTodo": "Kijelölt feladat megnyitása",
     "renameList": "Lista átnevezése",
     "shareList": "Lista megosztása",
-    "cycleView": "Nézet váltása"
+    "cycleView": "Nézet váltása",
+    "openAsList": "Feladat megnyitása listaként",
+    "up": "Egy szinttel feljebb"
   },
   "history": {
     "undo": "Visszavonás",
@@ -164,7 +166,15 @@
     "nestInto": "„{parent}” részfeladata",
     "announceNested": "{text} mostantól {parent} részfeladata.",
     "announceUnnested": "{text} mostantól fő feladat.",
-    "addTo": "Feladat hozzáadása: {list}"
+    "addTo": "Feladat hozzáadása: {list}",
+    "openSubtasks": "{text} megnyitása listaként, {total} részfeladatból {done} kész",
+    "addSubtaskTo": "Részfeladat hozzáadása ehhez: {parent}",
+    "emptySubtasks": "Még nincsenek részfeladatok",
+    "emptySubtasksBody": "Add hozzá fent az első lépést.",
+    "trail": "Feladat útvonala",
+    "trailUp": "Vissza ide: {parent}",
+    "trailRoot": "Minden feladat itt: {list}",
+    "trailMore": "További feladatok az útvonalon"
   },
   "lists": {
     "defaultName": "Feladatok",
@@ -510,7 +520,8 @@
     "parent": "Vissza a fő feladathoz",
     "mainTask": "Fő feladat",
     "notSubtask": "Nem részfeladat",
-    "created": "Hozzáadva: {date}"
+    "created": "Hozzáadva: {date}",
+    "openAsList": "Megnyitás listaként"
   },
   "share": {
     "open": "Megosztás…",

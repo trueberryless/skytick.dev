@@ -46,7 +46,9 @@
     "openTodo": "Buka tugasan yang dipilih",
     "renameList": "Namakan semula senarai",
     "shareList": "Kongsi senarai",
-    "cycleView": "Tukar paparan"
+    "cycleView": "Tukar paparan",
+    "openAsList": "Buka tugas sebagai senarai",
+    "up": "Naik satu tahap"
   },
   "history": {
     "undo": "Buat asal",
@@ -164,7 +166,15 @@
     "nestInto": "Subtugasan bagi “{parent}”",
     "announceNested": "{text} kini subtugasan bagi {parent}.",
     "announceUnnested": "{text} kini tugasan utama.",
-    "addTo": "Tambah tugasan ke {list}"
+    "addTo": "Tambah tugasan ke {list}",
+    "openSubtasks": "Buka {text} sebagai senarai, {done} daripada {total} subtugas selesai",
+    "addSubtaskTo": "Tambah subtugas pada {parent}",
+    "emptySubtasks": "Belum ada subtugas",
+    "emptySubtasksBody": "Tambah langkah pertama di atas.",
+    "trail": "Laluan tugas",
+    "trailUp": "Kembali ke {parent}",
+    "trailRoot": "Semua tugas dalam {list}",
+    "trailMore": "Lagi tugas dalam laluan"
   },
   "lists": {
     "defaultName": "Tugasan",
@@ -510,7 +520,8 @@
     "parent": "Kembali ke tugasan utama",
     "mainTask": "Tugasan utama",
     "notSubtask": "Bukan subtugasan",
-    "created": "Ditambah {date}"
+    "created": "Ditambah {date}",
+    "openAsList": "Buka sebagai senarai"
   },
   "share": {
     "open": "Kongsi…",

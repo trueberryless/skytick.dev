@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { scrollBehavior } from '~/utils/motion'
+
 const { activeListId, addList, items, setActiveList, starred } = useListNav()
 
 const scroller = ref<HTMLElement | null>(null)
@@ -15,7 +17,7 @@ watch(
     await nextTick()
     scroller.value
       ?.querySelector<HTMLElement>(`[data-list="${id}"]`)
-      ?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: scrollBehavior() })
   },
   { flush: 'post' },
 )

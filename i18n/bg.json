@@ -46,7 +46,9 @@
     "openTodo": "Отвори избраната задача",
     "renameList": "Преименувай списъка",
     "shareList": "Сподели списъка",
-    "cycleView": "Смяна на изгледа"
+    "cycleView": "Смяна на изгледа",
+    "openAsList": "Отвори задачата като списък",
+    "up": "Едно ниво нагоре"
   },
   "history": {
     "undo": "Отмяна",
@@ -164,7 +166,15 @@
     "nestInto": "Подзадача на „{parent}“",
     "announceNested": "{text} вече е подзадача на {parent}.",
     "announceUnnested": "{text} вече е основна задача.",
-    "addTo": "Добавяне на задача в {list}"
+    "addTo": "Добавяне на задача в {list}",
+    "openSubtasks": "Отвори {text} като списък, {done} от {total} подзадачи са готови",
+    "addSubtaskTo": "Добави подзадача към {parent}",
+    "emptySubtasks": "Все още няма подзадачи",
+    "emptySubtasksBody": "Добави първата стъпка отгоре.",
+    "trail": "Път до задачата",
+    "trailUp": "Назад към {parent}",
+    "trailRoot": "Всички задачи в {list}",
+    "trailMore": "Още задачи в пътя"
   },
   "lists": {
     "defaultName": "Задачи",
@@ -510,7 +520,8 @@
     "parent": "Обратно към основната задача",
     "mainTask": "Основна задача",
     "notSubtask": "Не е подзадача",
-    "created": "Добавено на {date}"
+    "created": "Добавено на {date}",
+    "openAsList": "Отвори като списък"
   },
   "share": {
     "open": "Сподели…",

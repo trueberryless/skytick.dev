@@ -46,7 +46,9 @@
     "openTodo": "کردنەوەی ئەرکی هەڵبژێردراو",
     "renameList": "گۆڕینی ناوی لیست",
     "shareList": "هاوبەشکردنی لیست",
-    "cycleView": "گۆڕینی پیشاندان"
+    "cycleView": "گۆڕینی پیشاندان",
+    "openAsList": "ئەرکەکە وەک لیست بکەرەوە",
+    "up": "یەک ئاست بەرەو سەرەوە"
   },
   "history": {
     "undo": "پاشگەزبوونەوە",
@@ -164,7 +166,15 @@
     "nestInto": "ژێرئەرکی “{parent}”",
     "announceNested": "{text} ئێستا ژێرئەرکی {parent}ە.",
     "announceUnnested": "{text} ئێستا ئەرکی سەرەکییە.",
-    "addTo": "زیادکردنی ئەرک بۆ {list}"
+    "addTo": "زیادکردنی ئەرک بۆ {list}",
+    "openSubtasks": "{text} وەک لیست بکەرەوە، {done} لە {total} ئەرکی لاوەکی تەواو بوون",
+    "addSubtaskTo": "ئەرکێکی لاوەکی بۆ {parent} زیاد بکە",
+    "emptySubtasks": "هێشتا هیچ ئەرکێکی لاوەکی نییە",
+    "emptySubtasksBody": "یەکەم هەنگاو لە سەرەوە زیاد بکە.",
+    "trail": "ڕێڕەوی ئەرک",
+    "trailUp": "گەڕانەوە بۆ {parent}",
+    "trailRoot": "هەموو ئەرکەکانی {list}",
+    "trailMore": "ئەرکی زیاتر لە ڕێڕەوەکەدا"
   },
   "lists": {
     "defaultName": "ئەرکەکان",
@@ -510,7 +520,8 @@
     "parent": "گەڕانەوە بۆ ئەرکی سەرەکی",
     "mainTask": "ئەرکی سەرەکی",
     "notSubtask": "ژێرئەرک نییە",
-    "created": "زیادکرا لە {date}"
+    "created": "زیادکرا لە {date}",
+    "openAsList": "وەک لیست بکەرەوە"
   },
   "share": {
     "open": "هاوبەشکردن…",

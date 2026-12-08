@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import en from '~~/i18n/en.json'
 import { HANDLE_FIELD } from '~~/shared/credits'
+import { scrollBehavior } from '~/utils/motion'
 import {
   CHECK_TEMPLATE,
   englishLanguageName,
@@ -287,7 +288,7 @@ async function confirm(section: ReviewSection) {
   progress.value.confirmed = [...progress.value.confirmed, section.id]
   await nextTick()
   const next = currentSection.value && sectionEls.value[currentSection.value.id]
-  next?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  next?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
 }
 
 function reopen(section: ReviewSection) {
@@ -311,7 +312,7 @@ const sent = useReviewSubmission(language, selection)
 const statusEl = ref<HTMLElement>()
 
 function showStatus() {
-  statusEl.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  statusEl.value?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' })
 }
 
 async function send(approve: boolean) {

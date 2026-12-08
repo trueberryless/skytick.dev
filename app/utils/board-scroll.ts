@@ -1,3 +1,5 @@
+import { scrollBehavior } from '~/utils/motion'
+
 export type BoardEdgeSide = 'left' | 'right'
 
 export interface BoardEdge {
@@ -72,7 +74,7 @@ export function createBoardScroller(scroller: HTMLElement, onEdge: (edge: BoardE
       const towardsEnd = isRtl ? next === 'left' : next === 'right'
       const room = towardsEnd ? endLimit() - fromStart : fromStart
       const width = Math.min((column?.offsetWidth ?? rect.width) + gap, Math.max(0, room))
-      scroller.scrollBy({ left: next === 'left' ? -width : width, behavior: 'smooth' })
+      scroller.scrollBy({ left: next === 'left' ? -width : width, behavior: scrollBehavior() })
       navigator.vibrate?.(8)
       side = null
       enter(next, now)

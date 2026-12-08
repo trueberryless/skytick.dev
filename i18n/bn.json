@@ -46,7 +46,9 @@
     "openTodo": "নির্বাচিত কাজটি খুলুন",
     "renameList": "তালিকার নাম বদলান",
     "shareList": "তালিকা শেয়ার করুন",
-    "cycleView": "ভিউ বদলান"
+    "cycleView": "ভিউ বদলান",
+    "openAsList": "কাজটি তালিকা হিসেবে খুলুন",
+    "up": "এক ধাপ উপরে যান"
   },
   "history": {
     "undo": "পূর্বাবস্থায়",
@@ -164,7 +166,15 @@
     "nestInto": "“{parent}”-এর উপকাজ",
     "announceNested": "{text} এখন {parent}-এর একটি উপকাজ।",
     "announceUnnested": "{text} এখন একটি মূল কাজ।",
-    "addTo": "{list}-এ কাজ যোগ করুন"
+    "addTo": "{list}-এ কাজ যোগ করুন",
+    "openSubtasks": "{text} তালিকা হিসেবে খুলুন, {total}টির মধ্যে {done}টি উপ-কাজ সম্পন্ন",
+    "addSubtaskTo": "{parent}-এ একটি উপ-কাজ যোগ করুন",
+    "emptySubtasks": "এখনো কোনো উপ-কাজ নেই",
+    "emptySubtasksBody": "উপরে প্রথম ধাপটি যোগ করুন।",
+    "trail": "কাজের পথ",
+    "trailUp": "{parent}-এ ফিরে যান",
+    "trailRoot": "{list}-এর সব কাজ",
+    "trailMore": "পথে আরও কাজ"
   },
   "lists": {
     "defaultName": "কাজ",
@@ -510,7 +520,8 @@
     "parent": "মূল কাজে ফিরে যান",
     "mainTask": "মূল কাজ",
     "notSubtask": "উপকাজ নয়",
-    "created": "{date}-এ যোগ করা হয়েছে"
+    "created": "{date}-এ যোগ করা হয়েছে",
+    "openAsList": "তালিকা হিসেবে খুলুন"
   },
   "share": {
     "open": "শেয়ার করুন…",

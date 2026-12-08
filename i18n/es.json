@@ -46,7 +46,9 @@
     "openTodo": "Abrir la tarea enfocada",
     "renameList": "Renombrar la lista",
     "shareList": "Compartir la lista",
-    "cycleView": "Cambiar la vista"
+    "cycleView": "Cambiar la vista",
+    "openAsList": "Abrir tarea como lista",
+    "up": "Subir un nivel"
   },
   "history": {
     "undo": "Deshacer",
@@ -164,7 +166,15 @@
     "nestInto": "Subtarea de «{parent}»",
     "announceNested": "{text} ahora es una subtarea de {parent}.",
     "announceUnnested": "{text} ahora es una tarea principal.",
-    "addTo": "Añadir una tarea a {list}"
+    "addTo": "Añadir una tarea a {list}",
+    "openSubtasks": "Abrir {text} como lista, {done} de {total} subtareas hechas",
+    "addSubtaskTo": "Añadir una subtarea a {parent}",
+    "emptySubtasks": "Aún no hay subtareas",
+    "emptySubtasksBody": "Añade el primer paso arriba.",
+    "trail": "Ruta de la tarea",
+    "trailUp": "Volver a {parent}",
+    "trailRoot": "Todas las tareas de {list}",
+    "trailMore": "Más tareas de la ruta"
   },
   "lists": {
     "defaultName": "Tareas",
@@ -510,7 +520,8 @@
     "parent": "Volver a la tarea principal",
     "mainTask": "Tarea principal",
     "notSubtask": "No es una subtarea",
-    "created": "Añadida el {date}"
+    "created": "Añadida el {date}",
+    "openAsList": "Abrir como lista"
   },
   "share": {
     "open": "Compartir…",

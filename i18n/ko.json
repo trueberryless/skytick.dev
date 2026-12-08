@@ -46,7 +46,9 @@
     "openTodo": "선택한 할 일 열기",
     "renameList": "목록 이름 바꾸기",
     "shareList": "목록 공유",
-    "cycleView": "보기 바꾸기"
+    "cycleView": "보기 바꾸기",
+    "openAsList": "작업을 목록으로 열기",
+    "up": "한 단계 위로"
   },
   "history": {
     "undo": "실행 취소",
@@ -164,7 +166,15 @@
     "nestInto": "“{parent}”의 하위 할 일",
     "announceNested": "{text}이(가) 이제 {parent}의 하위 할 일입니다.",
     "announceUnnested": "{text}이(가) 이제 기본 할 일입니다.",
-    "addTo": "{list}에 할 일 추가"
+    "addTo": "{list}에 할 일 추가",
+    "openSubtasks": "{text}을(를) 목록으로 열기, 하위 작업 {total}개 중 {done}개 완료",
+    "addSubtaskTo": "{parent}에 하위 작업 추가",
+    "emptySubtasks": "아직 하위 작업이 없어요",
+    "emptySubtasksBody": "위에서 첫 단계를 추가하세요.",
+    "trail": "작업 경로",
+    "trailUp": "{parent}(으)로 돌아가기",
+    "trailRoot": "{list}의 모든 작업",
+    "trailMore": "경로의 다른 작업"
   },
   "lists": {
     "defaultName": "할 일",
@@ -510,7 +520,8 @@
     "parent": "기본 할 일로 돌아가기",
     "mainTask": "기본 할 일",
     "notSubtask": "하위 할 일 아님",
-    "created": "{date}에 추가됨"
+    "created": "{date}에 추가됨",
+    "openAsList": "목록으로 열기"
   },
   "share": {
     "open": "공유…",

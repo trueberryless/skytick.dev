@@ -1,18 +1,35 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import type { RuleInput } from '~/composables/useTodos'
+import type { RuleInput, TodoRow } from '~/composables/useTodos'
 import { dayKey } from '~/utils/day'
 import { MAX_DESCRIPTION, MAX_LINK, normalizeLink, splitReminder, toReminderIso } from '~/utils/taskFields'
+import { ancestorsOf, depthOrder, foldTrail, isWithin, resolveParents } from '~/utils/tree'
+
+const PATH_SEPARATOR = ' › '
 
 const { t } = useI18n()
 const toast = useToast()
 const openRkey = useTaskDetails()
-const { todos, rules, activeLists, updateTodo, removeTodo, toggleTodo, addTodo, addRule, updateRule, setParent } =
-  useTodos()
+const {
+  todos,
+  rules,
+  activeLists,
+  activeListId,
+  updateTodo,
+  removeTodo,
+  toggleTodo,
+  addTodo,
+  addRule,
+  updateRule,
+  setParent,
+  setActiveList,
+} = useTodos()
 const { undo } = useHistory()
 const { current } = useLocale()
 const { permission, requestPermission } = useReminders()
 const isDesktop = useMediaQuery('(min-width: 48rem)')
+const { focusTask } = useFocusedTask()
+const { view } = useViewMode()
 
 const live = computed(() => todos.value.find((x) => x.rkey === openRkey.value) ?? null)
 const shown = shallowRef(live.value)
@@ -60,18 +77,42 @@ const children = computed(() =>
 const isSubtask = computed(() => Boolean(row.value?.value.parent))
 const parentItems = computed(() => {
   const task = row.value
-  if (!task || children.value.length) return []
+  if (!task) return []
   const { list, parent } = task.value
-  return todos.value
-    .filter((x) => x.value.list === list && !x.value.parent && x.rkey !== task.rkey)
-    .filter((x) => !x.value.done || x.rkey === parent)
+  const rows = todos.value
+    .filter((x) => x.value.list === list)
     .sort((a, b) => (a.value.order ?? 0) - (b.value.order ?? 0))
-    .map((x) => ({ label: t('todo.nestInto', { parent: x.value.text }), value: x.rkey }))
+  const byKey = new Map(rows.map((x) => [x.rkey, x]))
+  const parents = resolveParents(rows.map((x) => ({ list: x.value.list, parent: x.value.parent, rkey: x.rkey })))
+  return depthOrder(
+    parents,
+    rows.map((x) => x.rkey),
+  )
+    .map(({ rkey }) => byKey.get(rkey)!)
+    .filter((x) => !isWithin(parents, x.rkey, task.rkey))
+    .filter((x) => !x.value.done || x.rkey === parent)
+    .map((x) => ({ label: t('todo.nestInto', { parent: pathOf(parents, byKey, x) }), value: x.rkey }))
 })
 const parentModel = computed({
   get: () => row.value?.value.parent ?? '',
   set: (value: string) => row.value && void setParent(row.value.rkey, value || null),
 })
+function pathOf(parents: Map<string, string | null>, byKey: Map<string, TodoRow>, task: TodoRow): string {
+  const names = [...ancestorsOf(parents, task.rkey), task.rkey].map((rkey) => byKey.get(rkey)?.value.text ?? '')
+  return foldTrail(names, 2)
+    .map((name) => name ?? '…')
+    .join(PATH_SEPARATOR)
+}
+
+async function openAsList() {
+  const task = row.value
+  if (!task) return
+  openRkey.value = null
+  if (view.value !== 'board' && task.value.list !== activeListId.value) setActiveList(task.value.list)
+  await focusTask(task.rkey)
+  document.querySelector<HTMLElement>('[data-trail-current]')?.focus()
+}
+
 const createdLabel = computed(() =>
   row.value
     ? new Intl.DateTimeFormat(current.value, { dateStyle: 'medium' }).format(new Date(row.value.value.createdAt))
@@ -309,7 +350,7 @@ async function remove() {
           </select>
         </label>
 
-        <div v-if="!isSubtask" class="details-field">
+        <div class="details-field">
           <UIcon
             name="i-lucide-list-tree"
             class="details-icon"
@@ -350,6 +391,14 @@ async function remove() {
                 @keydown.enter.prevent="addSubtask"
               />
             </div>
+            <button type="button" class="details-open-list" @click="openAsList">
+              <span class="grid size-5 shrink-0 place-items-center" aria-hidden="true">
+                <UIcon name="i-lucide-arrow-up-right" class="size-4" />
+              </span>
+              <span class="flex min-w-0 items-center gap-1">
+                {{ $t('details.openAsList') }}
+              </span>
+            </button>
           </div>
         </div>
       </form>

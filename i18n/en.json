@@ -46,7 +46,9 @@
     "openTodo": "Open the focused task",
     "renameList": "Rename the list",
     "shareList": "Share the list",
-    "cycleView": "Switch the view"
+    "cycleView": "Switch the view",
+    "openAsList": "Open task as list",
+    "up": "Go up one level"
   },
   "history": {
     "undo": "Undo",
@@ -164,7 +166,15 @@
     "nestInto": "Subtask of “{parent}”",
     "announceNested": "{text} is now a subtask of {parent}.",
     "announceUnnested": "{text} is now a main task.",
-    "addTo": "Add a task to {list}"
+    "addTo": "Add a task to {list}",
+    "openSubtasks": "Open {text} as a list, {done} of {total} subtasks done",
+    "addSubtaskTo": "Add a subtask to {parent}",
+    "emptySubtasks": "No subtasks yet",
+    "emptySubtasksBody": "Add the first step above.",
+    "trail": "Task path",
+    "trailUp": "Back to {parent}",
+    "trailRoot": "All tasks in {list}",
+    "trailMore": "More tasks in the path"
   },
   "lists": {
     "defaultName": "Tasks",
@@ -510,7 +520,8 @@
     "parent": "Back to main task",
     "mainTask": "Main task",
     "notSubtask": "Not a subtask",
-    "created": "Added {date}"
+    "created": "Added {date}",
+    "openAsList": "Open as list"
   },
   "share": {
     "open": "Share…",

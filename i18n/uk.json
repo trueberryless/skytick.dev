@@ -46,7 +46,9 @@
     "openTodo": "Відкрити вибране завдання",
     "renameList": "Перейменувати список",
     "shareList": "Поділитися списком",
-    "cycleView": "Змінити вигляд"
+    "cycleView": "Змінити вигляд",
+    "openAsList": "Відкрити завдання як список",
+    "up": "На рівень вище"
   },
   "history": {
     "undo": "Скасувати",
@@ -164,7 +166,15 @@
     "nestInto": "Підзавдання «{parent}»",
     "announceNested": "{text} тепер підзавдання {parent}.",
     "announceUnnested": "{text} тепер основне завдання.",
-    "addTo": "Додати завдання до {list}"
+    "addTo": "Додати завдання до {list}",
+    "openSubtasks": "Відкрити «{text}» як список, виконано {done} з {total} підзавдань",
+    "addSubtaskTo": "Додати підзавдання до «{parent}»",
+    "emptySubtasks": "Підзавдань ще немає",
+    "emptySubtasksBody": "Додайте перший крок вище.",
+    "trail": "Шлях завдання",
+    "trailUp": "Назад до «{parent}»",
+    "trailRoot": "Усі завдання в «{list}»",
+    "trailMore": "Інші завдання в шляху"
   },
   "lists": {
     "defaultName": "Завдання",
@@ -510,7 +520,8 @@
     "parent": "Назад до основного завдання",
     "mainTask": "Основне завдання",
     "notSubtask": "Не підзавдання",
-    "created": "Додано {date}"
+    "created": "Додано {date}",
+    "openAsList": "Відкрити як список"
   },
   "share": {
     "open": "Поділитися…",

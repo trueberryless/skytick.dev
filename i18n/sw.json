@@ -46,7 +46,9 @@
     "openTodo": "Fungua kazi iliyochaguliwa",
     "renameList": "Badilisha jina la orodha",
     "shareList": "Shiriki orodha",
-    "cycleView": "Badilisha mwonekano"
+    "cycleView": "Badilisha mwonekano",
+    "openAsList": "Fungua kazi kama orodha",
+    "up": "Panda ngazi moja"
   },
   "history": {
     "undo": "Tendua",
@@ -164,7 +166,15 @@
     "nestInto": "Kazi ndogo ya “{parent}”",
     "announceNested": "{text} sasa ni kazi ndogo ya {parent}.",
     "announceUnnested": "{text} sasa ni kazi kuu.",
-    "addTo": "Ongeza kazi kwenye {list}"
+    "addTo": "Ongeza kazi kwenye {list}",
+    "openSubtasks": "Fungua {text} kama orodha, kazi ndogo {done} kati ya {total} zimekamilika",
+    "addSubtaskTo": "Ongeza kazi ndogo kwenye {parent}",
+    "emptySubtasks": "Bado hakuna kazi ndogo",
+    "emptySubtasksBody": "Ongeza hatua ya kwanza hapo juu.",
+    "trail": "Njia ya kazi",
+    "trailUp": "Rudi kwenye {parent}",
+    "trailRoot": "Kazi zote katika {list}",
+    "trailMore": "Kazi zaidi kwenye njia"
   },
   "lists": {
     "defaultName": "Kazi",
@@ -510,7 +520,8 @@
     "parent": "Rudi kwenye kazi kuu",
     "mainTask": "Kazi kuu",
     "notSubtask": "Si kazi ndogo",
-    "created": "Iliongezwa {date}"
+    "created": "Iliongezwa {date}",
+    "openAsList": "Fungua kama orodha"
   },
   "share": {
     "open": "Shiriki…",

@@ -46,7 +46,9 @@
     "openTodo": "Gefocuste taak openen",
     "renameList": "Lijst hernoemen",
     "shareList": "Lijst delen",
-    "cycleView": "Weergave wisselen"
+    "cycleView": "Weergave wisselen",
+    "openAsList": "Taak openen als lijst",
+    "up": "Eén niveau omhoog"
   },
   "history": {
     "undo": "Ongedaan maken",
@@ -164,7 +166,15 @@
     "nestInto": "Subtaak van “{parent}”",
     "announceNested": "{text} is nu een subtaak van {parent}.",
     "announceUnnested": "{text} is nu een hoofdtaak.",
-    "addTo": "Taak toevoegen aan {list}"
+    "addTo": "Taak toevoegen aan {list}",
+    "openSubtasks": "{text} openen als lijst, {done} van {total} subtaken klaar",
+    "addSubtaskTo": "Subtaak toevoegen aan {parent}",
+    "emptySubtasks": "Nog geen subtaken",
+    "emptySubtasksBody": "Voeg hierboven de eerste stap toe.",
+    "trail": "Takenpad",
+    "trailUp": "Terug naar {parent}",
+    "trailRoot": "Alle taken in {list}",
+    "trailMore": "Meer taken in het pad"
   },
   "lists": {
     "defaultName": "Taken",
@@ -510,7 +520,8 @@
     "parent": "Terug naar hoofdtaak",
     "mainTask": "Hoofdtaak",
     "notSubtask": "Geen subtaak",
-    "created": "Toegevoegd op {date}"
+    "created": "Toegevoegd op {date}",
+    "openAsList": "Openen als lijst"
   },
   "share": {
     "open": "Delen…",

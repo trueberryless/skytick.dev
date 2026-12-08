@@ -5,13 +5,16 @@ import type { TodoRow } from '~/composables/useTodos'
 import { STARRED_VIEW } from '~/composables/useTodos'
 import { createBoardScroller } from '~/utils/board-scroll'
 import { compareTasks } from '~/utils/due'
+import { resolveParents } from '~/utils/tree'
 import type { TreeDrop, TreeRow } from '~/utils/tree-drop'
 import { resolveTreeDrop } from '~/utils/tree-drop'
 
 const props = defineProps<{ board?: boolean; listId: string }>()
 
 const { t } = useI18n()
-const { todos, activeLists, toggleTodo, reorderTodo, transferTodo, setParent, placeTodo } = useTodos()
+const { todos, activeLists, toggleTodo, reorderTodo, transferTodo, setParent, placeTodo, setActiveList } = useTodos()
+const { focused, focusTask } = useFocusedTask()
+const zooming = useZooming()
 const boardDrop = useBoardDrop()
 const boardEdge = useBoardEdge()
 const landed = useLandedTask()
@@ -29,9 +32,10 @@ const PRESS_SLOP_PX = 8
 const SCROLL_EDGE_PX = 56
 const SCROLL_MAX_STEP_PX = 14
 const SWALLOW_CLICK_MS = 400
-const SWAP_AT = 0.25
 const LANDED_MS = 1400
 const ARRIVING_MS = 400
+const SWALLOW_MS = 280
+const CHIP_INSET_PX = 48
 const NEST_EDGE = 0.25
 const NEST_EDGE_MAX_PX = 20
 const OUTDENT_PX = 16
@@ -47,9 +51,12 @@ const pendingChildren = ref(new Map<string, string[]>())
 const nesting = ref<string | null>(null)
 const moving = ref<string | null>(null)
 const arriving = ref<string | null>(null)
+const swallowing = ref<string | null>(null)
 const childDrag = ref<{
   drop: TreeDrop
+  into: string | null
   offset: number
+  offsetX: number
   parent: string
   rkey: string
   settling: boolean
@@ -62,6 +69,7 @@ const drag = ref<{
   to: number
   offset: number
   offsetX: number
+  height: number
   nest: string | null
   span: number
   settling: boolean
@@ -94,19 +102,48 @@ function parentOf(row: TodoRow): string | undefined {
 }
 
 const byKey = computed(() => new Map(todos.value.map((x) => [x.rkey, x])))
+const parents = computed(() =>
+  resolveParents(todos.value.map((row) => ({ list: row.value.list, parent: parentOf(row), rkey: row.rkey }))),
+)
+const kids = computed(() => {
+  const map = new Map<string, TodoRow[]>()
+  for (const row of todos.value) {
+    const parent = parents.value.get(row.rkey)
+    if (parent) map.set(parent, [...(map.get(parent) ?? []), row])
+  }
+  return map
+})
+const root = computed(() => {
+  if (isStarred.value || !focused.value) return null
+  return byKey.value.get(focused.value)?.value.list === props.listId ? focused.value : null
+})
 
-function isTopLevel(row: TodoRow): boolean {
-  const parent = parentOf(row)
-  const main = parent ? byKey.value.get(parent) : undefined
-  if (!main || parentOf(main)) return true
-  return isStarred.value && !isNestedInStarred(row.value, starredRootKeys.value)
+function parentIn(row: TodoRow): string | null {
+  return parents.value.get(row.rkey) ?? null
 }
 
-const scope = computed(() =>
-  isStarred.value
-    ? todos.value.filter((x) => starredKeys.value.has(x.rkey) || isNestedInStarred(x.value, starredRootKeys.value))
-    : todos.value.filter((x) => x.value.list === props.listId),
-)
+function isTopLevel(row: TodoRow): boolean {
+  const parent = parentIn(row)
+  if (isStarred.value) return !parent || !isNestedInStarred(row.value, starredRootKeys.value)
+  return parent === root.value
+}
+
+function countsOf(rkey: string): { done: number; total: number } | undefined {
+  const rows = kids.value.get(rkey)
+  if (!rows?.length) return undefined
+  return { done: rows.filter((row) => row.value.done).length, total: rows.length }
+}
+
+const scope = computed(() => {
+  if (isStarred.value) {
+    return todos.value.filter((x) => starredKeys.value.has(x.rkey) || isNestedInStarred(x.value, starredRootKeys.value))
+  }
+  return todos.value.filter((x) => {
+    if (x.value.list !== props.listId || x.rkey === root.value) return false
+    const parent = parentIn(x)
+    return parent === root.value || (parent !== null && parents.value.get(parent) === root.value)
+  })
+})
 
 const openRows = computed(() =>
   scope.value
@@ -123,7 +160,7 @@ const completedRows = computed(() =>
 const childrenOf = computed(() => {
   const map = new Map<string, TodoRow[]>()
   for (const row of scope.value) {
-    const parent = parentOf(row)
+    const parent = parentIn(row)
     if (!parent || isTopLevel(row)) continue
     map.set(parent, [...(map.get(parent) ?? []), row])
   }
@@ -145,7 +182,7 @@ const completedOpen = computed({
 
 const storeOrder = computed(() =>
   todos.value
-    .filter((x) => x.value.list === props.listId && !x.value.done && !x.value.parent)
+    .filter((x) => x.value.list === props.listId && !x.value.done && (x.value.parent ?? null) === root.value)
     .sort((a, b) => compareTasks('manual', a.value, b.value))
     .map((x) => x.rkey),
 )
@@ -260,7 +297,7 @@ function childStyle(rkey: string) {
   const current = childDrag.value
   if (!current) return undefined
   if (rkey !== current.rkey) return slideStyle(current.shifts.get(rkey) ?? 0)
-  const translate = `0 ${current.offset}px`
+  const translate = `${current.offsetX}px ${current.offset}px`
   if (moving.value === rkey) return { translate }
   return {
     translate,
@@ -281,9 +318,13 @@ function isOutdented(rkey: string): boolean {
 function itemStyle(rkey: string, index: number) {
   const current = drag.value
   if (!current) return incomingStyle(index)
-  if (rkey === current.rkey && nesting.value === rkey) return { translate: `${current.offsetX}px ${current.offset}px` }
+  const height = `${current.height}px`
+  if (rkey === current.rkey && nesting.value === rkey) {
+    return { height, translate: `${current.offsetX}px ${current.offset}px` }
+  }
   if (rkey === current.rkey) {
     return {
+      height,
       translate: `${current.offsetX}px ${current.offset}px`,
       transition: current.settling ? `translate ${SETTLE_DRAG_MS}ms cubic-bezier(0.2, 0.8, 0.2, 1)` : 'none',
     }
@@ -299,8 +340,21 @@ function itemStyle(rkey: string, index: number) {
 
 function nestHint(rkey: string): string | undefined {
   const parent = drag.value?.rkey === rkey ? drag.value.nest : null
-  if (!parent) return undefined
-  return openRows.value.find((row) => row.rkey === parent)?.value.text
+  return parent ? byKey.value.get(parent)?.value.text : undefined
+}
+
+const nestTarget = computed(() => drag.value?.nest ?? childDrag.value?.into ?? null)
+const folding = computed(() => {
+  const current = drag.value
+  return current?.nest && kids.value.get(current.rkey)?.length ? current.rkey : null
+})
+
+async function zoomInto(rkey: string) {
+  const row = byKey.value.get(rkey)
+  if (!row) return
+  if (isStarred.value) setActiveList(row.value.list)
+  await focusTask(rkey)
+  document.querySelector<HTMLElement>('[data-trail-current]')?.focus()
 }
 
 function incomingStyle(index: number) {
@@ -422,9 +476,24 @@ function beginDrag(rkey: string, startX: number, startY: number): boolean {
   if (from < 0 || items.length !== openRows.value.length || lingering.value.size) return false
 
   const keys = openRows.value.map((row) => row.rkey)
-  const nestable = !todos.value.some((row) => row.value.parent === rkey)
   const rects = items.map((item) => item.getBoundingClientRect())
   const origin = rects[from]!
+  const firsts: DOMRect[] = []
+  const lasts: DOMRect[] = []
+  const bands: { rect: DOMRect; rkey: string }[] = []
+  for (const [index, item] of items.entries()) {
+    const key = keys[index]!
+    const own = item.querySelector(`[data-todo="${key}"]`)?.getBoundingClientRect() ?? rects[index]!
+    const subs = Array.from(item.querySelectorAll<HTMLElement>('.task-sublist > .task-item'))
+    firsts.push(own)
+    lasts.push(subs.at(-1)?.getBoundingClientRect() ?? own)
+    if (index === from) continue
+    bands.push({ rect: own, rkey: key })
+    for (const sub of subs) {
+      const subKey = sub.querySelector<HTMLElement>('[data-todo]')?.dataset.todo
+      if (subKey) bands.push({ rect: sub.getBoundingClientRect(), rkey: subKey })
+    }
+  }
   const gap = rects.length > 1 ? Math.abs(rects[1]!.top - rects[0]!.bottom) : 0
   const span = origin.height + gap
   const min = rects[0]!.top - origin.top
@@ -441,8 +510,9 @@ function beginDrag(rkey: string, startX: number, startY: number): boolean {
   let nest: string | null = null
   const pager = scroller ? createBoardScroller(scroller, (edge) => (boardEdge.value = edge)) : null
   let frame = requestAnimationFrame(autoScroll)
+  const height = origin.height
   dragging.value = true
-  drag.value = { rkey, from, to: from, offset: 0, offsetX: 0, nest, span, settling: false }
+  drag.value = { rkey, from, to: from, offset: 0, offsetX: 0, height, nest, span, settling: false }
 
   function slotOffset(to: number) {
     if (to === from) return 0
@@ -466,27 +536,18 @@ function beginDrag(rkey: string, startX: number, startY: number): boolean {
       dropAt = targetCenters.filter((center) => center - scrolled < pointerY).length
       setNest(null)
       setDrop({ index: dropAt, listId: target.dataset.boardColumn ?? null, rkey, span })
-      drag.value = { rkey, from, to: rects.length - 1, offset: delta, offsetX, nest, span, settling: false }
+      drag.value = { rkey, from, to: rects.length - 1, offset: delta, offsetX, height, nest, span, settling: false }
       return
     }
     setDrop(props.board ? { index: 0, listId: null, rkey, span } : null)
     const offset = Math.min(Math.max(delta, min), max)
-    const to = nestable ? slotByCenter(origin.top + origin.height / 2 + delta) : slotByEdges(delta)
-    drag.value = { rkey, from, to, offset, offsetX, nest, span, settling: false }
-  }
-  function slotByEdges(delta: number) {
-    const top = origin.top + delta
-    const bottom = origin.bottom + delta
-    const before = rects.filter((r, i) => i < from && top <= r.bottom - r.height * SWAP_AT).length
-    const after = rects.filter((r, i) => i > from && bottom >= r.top + r.height * SWAP_AT).length
-    return from - before + after
+    const to = slotByCenter(firsts[from]!.top + firsts[from]!.height / 2 + delta)
+    drag.value = { rkey, from, to, offset, offsetX, height, nest, span, settling: false }
   }
   function slotByCenter(center: number) {
-    const edge = (r: DOMRect) => Math.min(r.height * NEST_EDGE, NEST_EDGE_MAX_PX)
-    const before = rects.filter((r, i) => i < from && center < r.top + edge(r)).length
-    const after = rects.filter((r, i) => i > from && center > r.bottom - edge(r)).length
-    const into = rects.findIndex((r, i) => i !== from && center >= r.top + edge(r) && center <= r.bottom - edge(r))
-    setNest(into >= 0 ? (keys[into] ?? null) : null)
+    const before = rects.filter((r, i) => i < from && center < r.top + nestEdge(firsts[i]!)).length
+    const after = rects.filter((r, i) => i > from && center > r.bottom - nestEdge(lasts[i]!)).length
+    setNest(bandAt(bands, center))
     return from - before + after
   }
   function setNest(next: string | null) {
@@ -530,11 +591,12 @@ function beginDrag(rkey: string, startX: number, startY: number): boolean {
     boardDrop.value = null
     const into = commit && !target ? nest : null
     if (into && drag.value) {
-      settleNest(rkey, into)
+      if (keys.includes(into)) settleNest(rkey, into)
+      else swallowRoot(rkey, into, rects.length - 1)
       return
     }
     const to = commit ? (drag.value?.to ?? from) : from
-    drag.value = { rkey, from, to, offset: slotOffset(to), offsetX: 0, nest: null, span, settling: true }
+    drag.value = { rkey, from, to, offset: slotOffset(to), offsetX: 0, height, nest: null, span, settling: true }
     saveSettled = to === from ? null : () => void reorderTodo(rkey, to)
     settleTimer = setTimeout(async () => {
       settleTimer = undefined
@@ -586,6 +648,57 @@ function settleNest(rkey: string, parent: string) {
     dragging.value = false
     void nestUnder(rkey, parent)
   }, SETTLE_DRAG_MS)
+}
+
+function swallowRoot(rkey: string, parent: string, last: number) {
+  const current = drag.value
+  if (!current) return
+  const fly = flyTo(rkey, parent)
+  drag.value = {
+    ...current,
+    to: last,
+    offset: current.offset + fly.y,
+    offsetX: current.offsetX + fly.x,
+    settling: true,
+  }
+  nesting.value = rkey
+  moving.value = rkey
+  swallowing.value = rkey
+  saveSettled = () => void nestUnder(rkey, parent)
+  settleTimer = setTimeout(() => {
+    settleTimer = undefined
+    saveSettled = null
+    pendingParents.value = new Map(pendingParents.value).set(rkey, parent)
+    holdPendingParents()
+    drag.value = null
+    dragging.value = false
+    swallowing.value = null
+    void nestUnder(rkey, parent)
+  }, SWALLOW_MS)
+}
+
+function flyTo(rkey: string, target: string): { x: number; y: number } {
+  const card = listRef.value?.$el.querySelector(`[data-todo="${rkey}"]`)?.getBoundingClientRect()
+  const row = listRef.value?.$el.querySelector(`[data-todo="${target}"]`)
+  const chip = row?.querySelector('[data-task-depth]')?.getBoundingClientRect()
+  const box = row?.getBoundingClientRect()
+  if (!card || !box) return { x: 0, y: 0 }
+  const x = chip
+    ? chip.left + chip.width / 2
+    : dir.value === 'rtl'
+      ? box.left + CHIP_INSET_PX
+      : box.right - CHIP_INSET_PX
+  const y = chip ? chip.top + chip.height / 2 : box.top + box.height / 2
+  return { x: x - (card.left + card.width / 2), y: y - (card.top + card.height / 2) }
+}
+
+function nestEdge(rect: DOMRect): number {
+  return Math.min(rect.height * NEST_EDGE, NEST_EDGE_MAX_PX)
+}
+
+function bandAt(bands: { rect: DOMRect; rkey: string }[], center: number): string | null {
+  const band = bands.find(({ rect }) => center >= rect.top + nestEdge(rect) && center <= rect.bottom - nestEdge(rect))
+  return band?.rkey ?? null
 }
 
 async function nestUnder(rkey: string, parent: string) {
@@ -645,6 +758,7 @@ function beginChildDrag(rkey: string, startX: number, startY: number): boolean {
 
   const parent = origin.parent
   const rects = flat.map((row) => row.rect)
+  const bands = flat.filter((row) => row.rkey !== rkey && row.rkey !== parent)
   const span = origin.rect.height
   const min = rects[0]!.top - origin.rect.top
   const max = rects.at(-1)!.bottom - origin.rect.bottom
@@ -655,10 +769,11 @@ function beginChildDrag(rkey: string, startX: number, startY: number): boolean {
   let to = from
   let outdent = false
   let drop = stay
+  let into: string | null = null
   let shifts = new Map<string, number>()
   let frame = requestAnimationFrame(autoScroll)
   dragging.value = true
-  childDrag.value = { drop, offset: 0, parent, rkey, settling: false, shifts }
+  childDrag.value = { drop, into, offset: 0, offsetX: 0, parent, rkey, settling: false, shifts }
 
   function slotOffset(slot: number) {
     if (slot === from) return 0
@@ -672,22 +787,33 @@ function beginChildDrag(rkey: string, startX: number, startY: number): boolean {
     }
     return next
   }
+  function groupEnd(key: string) {
+    return flat.findLastIndex((row, index) => index !== from && (row.rkey === key || row.parent === key))
+  }
+  function landingOf(key: string) {
+    const end = groupEnd(key)
+    return end > from ? end : end + 1
+  }
+  function intoDrop(key: string): TreeDrop {
+    return { index: flat.filter((row, index) => index !== from && row.parent === key).length, parent: key }
+  }
   function update() {
     const delta = pointerY - startY + window.scrollY - startScroll
     const dx = (pointerX - startX) * (dir.value === 'rtl' ? -1 : 1)
     outdent = dx < -(outdent ? OUTDENT_KEEP_PX : OUTDENT_PX)
-    const top = origin!.rect.top + delta
-    const bottom = origin!.rect.bottom + delta
-    const before = rects.filter((r, i) => i < from && top <= r.bottom - r.height * SWAP_AT).length
-    const after = rects.filter((r, i) => i > from && bottom >= r.top + r.height * SWAP_AT).length
+    const center = origin!.rect.top + origin!.rect.height / 2 + delta
+    const before = rects.filter((r, i) => i < from && center < r.top + nestEdge(r)).length
+    const after = rects.filter((r, i) => i > from && center > r.bottom - nestEdge(r)).length
     const slot = from - before + after
     if (slot !== to) shifts = shiftsFor(slot)
     to = slot
-    const next = resolveTreeDrop(flat, from, to, outdent)
-    if (next.parent !== drop.parent) navigator.vibrate?.(8)
+    const target = outdent ? null : bandAt(bands, center)
+    const next = target ? intoDrop(target) : resolveTreeDrop(flat, from, to, outdent)
+    if (next.parent !== drop.parent || target !== into) navigator.vibrate?.(8)
     drop = next
+    into = target
     const offset = Math.min(Math.max(delta, min), max)
-    childDrag.value = { drop, offset, parent, rkey, settling: false, shifts }
+    childDrag.value = { drop, into, offset, offsetX: 0, parent, rkey, settling: false, shifts }
   }
   function autoScroll() {
     if (edgeScroll(pointerY)) update()
@@ -710,17 +836,24 @@ function beginChildDrag(rkey: string, startX: number, startY: number): boolean {
     stop()
     cancelDrag = null
     swallowClicksUntil = Date.now() + SWALLOW_CLICK_MS
-    const slot = commit ? to : from
+    const target = commit ? into : null
+    if (target && !openRows.value.some((row) => row.rkey === target)) {
+      swallowChild(rkey, parent, target, shiftsFor(flat.length - 1))
+      return
+    }
+    const slot = target ? landingOf(target) : commit ? to : from
     const final = commit ? drop : stay
     const changed = final.parent !== parent || final.index !== stay.index
     if (final.parent !== parent) moving.value = rkey
     childDrag.value = {
       drop: final,
+      into: null,
       offset: slotOffset(slot),
+      offsetX: 0,
       parent,
       rkey,
       settling: true,
-      shifts: commit ? shifts : new Map(),
+      shifts: commit ? shiftsFor(slot) : new Map(),
     }
     saveSettled = changed ? () => void place(rkey, parent, final) : null
     settleTimer = setTimeout(async () => {
@@ -760,10 +893,46 @@ function beginChildDrag(rkey: string, startX: number, startY: number): boolean {
   return true
 }
 
+function swallowChild(rkey: string, parent: string, target: string, shifts: Map<string, number>) {
+  const current = childDrag.value
+  if (!current) return
+  const fly = flyTo(rkey, target)
+  const final: TreeDrop = { index: kids.value.get(target)?.length ?? 0, parent: target }
+  childDrag.value = {
+    ...current,
+    drop: final,
+    into: null,
+    offset: current.offset + fly.y,
+    offsetX: fly.x,
+    settling: true,
+    shifts,
+  }
+  nesting.value = rkey
+  moving.value = rkey
+  swallowing.value = rkey
+  saveSettled = () => void place(rkey, parent, final)
+  settleTimer = setTimeout(async () => {
+    settleTimer = undefined
+    saveSettled = null
+    pendingParents.value = new Map(pendingParents.value).set(rkey, target)
+    holdPendingParents()
+    childDrag.value = null
+    swallowing.value = null
+    await nextTick()
+    dragging.value = false
+    try {
+      await place(rkey, parent, final)
+    } finally {
+      nesting.value = null
+      moving.value = null
+    }
+  }, SWALLOW_MS)
+}
+
 function holdPlacement(rkey: string, drop: TreeDrop, flat: TreeRow[], from: number, slot: number) {
   const moved: TreeRow[] = flat.filter((_, index) => index !== from)
   moved.splice(slot, 0, { parent: drop.parent, rkey })
-  pendingParents.value = new Map(pendingParents.value).set(rkey, drop.parent)
+  pendingParents.value = new Map(pendingParents.value).set(rkey, drop.parent ?? root.value)
   arrive(rkey)
   if (drop.parent) {
     const order = moved.filter((row) => row.parent === drop.parent).map((row) => row.rkey)
@@ -778,9 +947,10 @@ function holdPlacement(rkey: string, drop: TreeDrop, flat: TreeRow[], from: numb
 
 async function place(rkey: string, from: string, drop: TreeDrop) {
   const row = todos.value.find((x) => x.rkey === rkey)
+  const parent = drop.parent ?? root.value
   let placed = false
   try {
-    placed = await placeTodo(rkey, drop.parent, drop.index)
+    placed = await placeTodo(rkey, parent, drop.index, drop.parent === null)
   } finally {
     if (!placed) forgetPlacement(rkey)
   }
@@ -794,7 +964,7 @@ async function place(rkey: string, from: string, drop: TreeDrop) {
     return
   }
   land(rkey)
-  const main = drop.parent ? todos.value.find((x) => x.rkey === drop.parent) : undefined
+  const main = parent ? todos.value.find((x) => x.rkey === parent) : undefined
   announcement.value = main
     ? t('todo.announceNested', { text: row.value.text, parent: main.value.text })
     : t('todo.announceUnnested', { text: row.value.text })
@@ -834,7 +1004,8 @@ function setPendingOrder(rkey: string, index: number) {
 async function transfer(rkey: string, listId: string, index: number) {
   const row = todos.value.find((x) => x.rkey === rkey)
   const list = activeLists.value.find((l) => l.rkey === listId)
-  await transferTodo(rkey, listId, index)
+  const zoomed = focused.value ? byKey.value.get(focused.value) : undefined
+  await transferTodo(rkey, listId, index, zoomed?.value.list === listId ? zoomed.rkey : undefined)
   land(rkey)
   if (row && list) announcement.value = t('todo.announceMovedTo', { text: row.value.text, list: list.value.name })
 }
@@ -879,6 +1050,7 @@ defineExpose({ toggle })
         ref="listRef"
         tag="ul"
         name="task"
+        :css="!zooming"
         :move-class="dragging ? 'task-still' : 'task-move'"
         class="task-list"
         :class="{ 'is-dragging': drag || childDrag }"
@@ -897,16 +1069,19 @@ defineExpose({ toggle })
             'task-item-nested': nesting === row.rkey,
             'task-item-moving': moving === row.rkey,
             'task-item-arrived': arriving === row.rkey,
+            'task-item-folded': folding === row.rkey,
+            'task-item-swallowed': swallowing === row.rkey,
           }"
           @pointerdown="pressRow($event, row.rkey)"
         >
-          <div class="task-item-inner" :class="{ 'task-nest-target': drag?.nest === row.rkey }">
+          <div class="task-item-inner" :class="{ 'task-nest-target': nestTarget === row.rkey }">
             <TaskRow
               :row="row"
               :checked="shownDone(row)"
               :draggable="canDrag && !shownDone(row)"
               :lifted="drag?.rkey === row.rkey"
               :nest-into="nestHint(row.rkey)"
+              :nested="folding === row.rkey ? countsOf(row.rkey) : undefined"
               :style="rowStyle(row.rkey)"
               :list-name="isStarred ? listNames.get(row.value.list) : undefined"
               :list-icon="isStarred ? listIcons.get(row.value.list) : undefined"
@@ -921,6 +1096,7 @@ defineExpose({ toggle })
               v-if="childrenOf.get(row.rkey)?.length"
               tag="ul"
               name="task"
+              :css="!zooming"
               move-class="task-still"
               role="list"
               class="task-sublist"
@@ -933,11 +1109,13 @@ defineExpose({ toggle })
                   'task-item-arrived': arriving === child.rkey,
                   'task-item-lifted': childDrag?.rkey === child.rkey,
                   'task-item-moving': moving === child.rkey,
+                  'task-item-nested': nesting === child.rkey,
+                  'task-item-swallowed': swallowing === child.rkey,
                 }"
                 :style="childStyle(child.rkey)"
                 @pointerdown="pressRow($event, child.rkey)"
               >
-                <div class="task-item-inner">
+                <div class="task-item-inner" :class="{ 'task-nest-target': nestTarget === child.rkey }">
                   <TaskRow
                     subtask
                     :row="child"
@@ -946,10 +1124,12 @@ defineExpose({ toggle })
                     :lifted="childDrag?.rkey === child.rkey"
                     :outdent="isOutdented(child.rkey)"
                     :nest-into="childHint(child.rkey)"
+                    :nested="countsOf(child.rkey)"
                     @drag="startDrag($event, child.rkey)"
                     @nudge="nudgeChild(child.rkey, row.rkey, $event)"
                     @toggle="toggle(child.rkey)"
                     @open="openDetails(child.rkey)"
+                    @zoom="zoomInto(child.rkey)"
                   />
                 </div>
               </li>
@@ -964,6 +1144,11 @@ defineExpose({ toggle })
           <p class="font-medium">{{ $t('todo.allDone') }}</p>
           <p class="text-muted text-sm">{{ $t('todo.allDoneBody') }}</p>
         </template>
+        <template v-else-if="root">
+          <UIcon name="i-lucide-list-tree" class="text-dimmed size-8" aria-hidden="true" />
+          <p class="font-medium">{{ $t('todo.emptySubtasks') }}</p>
+          <p class="text-muted text-sm">{{ $t('todo.emptySubtasksBody') }}</p>
+        </template>
         <template v-else>
           <UIcon
             :name="isStarred ? 'i-lucide-star' : 'i-lucide-list-checks'"
@@ -977,7 +1162,7 @@ defineExpose({ toggle })
     </div>
 
     <div class="space-y-1">
-      <RepeatingSection v-if="!isStarred" :list-id="listId" />
+      <RepeatingSection v-if="!isStarred && !root" :list-id="listId" />
 
       <section v-if="completedRows.length && !hideDone" :aria-label="$t('todo.completed', completedRows.length)">
         <button
@@ -992,7 +1177,7 @@ defineExpose({ toggle })
         </button>
         <div :id="`completed-${listId}`" class="collapse-panel" :data-open="completedOpen">
           <div class="collapse-inner">
-            <TransitionGroup tag="ul" name="task" role="list" class="task-list pt-1">
+            <TransitionGroup tag="ul" name="task" :css="!zooming" role="list" class="task-list pt-1">
               <li v-for="row in completedRows" :key="row.rkey" class="task-item">
                 <div class="task-item-inner">
                   <TaskRow
@@ -1007,6 +1192,7 @@ defineExpose({ toggle })
                     v-if="childrenOf.get(row.rkey)?.length"
                     tag="ul"
                     name="task"
+                    :css="!zooming"
                     move-class="task-still"
                     role="list"
                     class="task-sublist"
@@ -1017,8 +1203,10 @@ defineExpose({ toggle })
                           subtask
                           :row="child"
                           :checked="child.value.done"
+                          :nested="countsOf(child.rkey)"
                           @toggle="toggle(child.rkey)"
                           @open="openDetails(child.rkey)"
+                          @zoom="zoomInto(child.rkey)"
                         />
                       </div>
                     </li>

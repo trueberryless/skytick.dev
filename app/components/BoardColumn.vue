@@ -63,6 +63,7 @@ defineExpose({
         </span>
       </template>
     </ListHeader>
+    <TaskTrail :list-id="listId" />
     <TaskComposer ref="composer" :list-id="listId" compact />
     <TaskList ref="list" board :list-id="listId" />
   </section>

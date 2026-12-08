@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest'
+import { ancestorsOf, depthOrder, foldTrail, isWithin, resolveParents } from '~/utils/tree'
+
+const node = (rkey: string, parent?: string, list = 'inbox') => ({ list, parent, rkey })
+
+describe('resolveParents', () => {
+  it('keeps parents in the same list', () => {
+    const parents = resolveParents([node('trip'), node('packing', 'trip'), node('socks', 'packing')])
+    expect([...parents]).toEqual([
+      ['trip', null],
+      ['packing', 'trip'],
+      ['socks', 'packing'],
+    ])
+  })
+
+  it('treats missing parents, parents in other lists and self parents as top level', () => {
+    const parents = resolveParents([node('a', 'gone'), node('b', 'c'), node('c', undefined, 'other'), node('d', 'd')])
+    expect([parents.get('a'), parents.get('b'), parents.get('d')]).toEqual([null, null, null])
+  })
+
+  it('breaks a loop at its smallest key so every task stays reachable', () => {
+    const parents = resolveParents([node('c', 'a'), node('a', 'b'), node('b', 'c'), node('d', 'b')])
+    expect(parents.get('a')).toBeNull()
+    expect([parents.get('b'), parents.get('c'), parents.get('d')]).toEqual(['c', 'a', 'b'])
+  })
+})
+
+describe('ancestorsOf', () => {
+  it('lists the ancestors from the top down', () => {
+    const parents = resolveParents([node('trip'), node('packing', 'trip'), node('socks', 'packing')])
+    expect(ancestorsOf(parents, 'socks')).toEqual(['trip', 'packing'])
+    expect(ancestorsOf(parents, 'trip')).toEqual([])
+  })
+})
+
+describe('isWithin', () => {
+  it('tells whether a task is the given task or below it', () => {
+    const parents = resolveParents([node('trip'), node('packing', 'trip'), node('milk')])
+    expect([isWithin(parents, 'packing', 'trip'), isWithin(parents, 'trip', 'trip')]).toEqual([true, true])
+    expect(isWithin(parents, 'milk', 'trip')).toBe(false)
+  })
+})
+
+describe('depthOrder', () => {
+  it('walks the tree depth first in the given order', () => {
+    const parents = resolveParents([node('trip'), node('milk'), node('packing', 'trip'), node('socks', 'packing')])
+    expect(depthOrder(parents, ['trip', 'milk', 'packing', 'socks'])).toEqual([
+      { depth: 0, rkey: 'trip' },
+      { depth: 1, rkey: 'packing' },
+      { depth: 2, rkey: 'socks' },
+      { depth: 0, rkey: 'milk' },
+    ])
+  })
+})
+
+describe('foldTrail', () => {
+  it('keeps short trails whole', () => {
+    expect(foldTrail(['a', 'b', 'c'])).toEqual(['a', 'b', 'c'])
+  })
+
+  it('folds the middle of a long trail into one gap', () => {
+    expect(foldTrail(['a', 'b', 'c', 'd', 'e'])).toEqual(['a', null, 'd', 'e'])
+  })
+
+  it('can fold everything before the last items', () => {
+    expect(foldTrail(['a', 'b', 'c'], 1, 0)).toEqual([null, 'c'])
+    expect(foldTrail(['a'], 1, 0)).toEqual(['a'])
+  })
+})

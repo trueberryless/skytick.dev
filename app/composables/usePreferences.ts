@@ -1,11 +1,13 @@
 import type { Preferences, PreferencesMeta, PreferenceValues } from '~/utils/preferences'
-import { decideSync, normalizePreferences, serializePreferences } from '~/utils/preferences'
+import { decideSync, mergePreferences, normalizePreferences, serializePreferences } from '~/utils/preferences'
 import { stamp } from '~/utils/records'
 
-const META_KEY = 'skytick-preferences'
+const PREFERENCES_META_KEY = 'skytick-preferences'
+
+let pushQueue: Promise<void> = Promise.resolve()
 
 export function usePreferencesMeta() {
-  return useLocalStorage<PreferencesMeta>(META_KEY, { synced: false }, { mergeDefaults: true })
+  return useLocalStorage<PreferencesMeta>(PREFERENCES_META_KEY, { synced: false }, { mergeDefaults: true })
 }
 
 export function usePreferences() {
@@ -41,14 +43,17 @@ export function usePreferences() {
     return serializePreferences(values())
   }
 
-  async function apply(prefs: Preferences) {
+  async function apply(prefs: Preferences): Promise<boolean> {
+    const expected = serializePreferences(mergePreferences(values(), prefs, isSupportedLocale))
     applying.value = true
     try {
       await applyValues(prefs)
     } finally {
-      lastApplied.value = signature()
       applying.value = false
     }
+    const edited = signature() !== expected
+    lastApplied.value = edited ? expected : signature()
+    return edited
   }
 
   async function applyValues(prefs: Preferences) {
@@ -81,13 +86,21 @@ export function usePreferences() {
     return loggedIn.value && online.value && supported.value !== false && Boolean(useAirspace())
   }
 
-  async function push() {
+  function push(): Promise<void> {
+    const run = pushQueue.then(pushNow)
+    pushQueue = run.catch(() => undefined)
+    return run
+  }
+
+  async function pushNow() {
     const airspace = useAirspace()
     if (!airspace || !canSync()) return
-    const updatedAt = meta.value.updatedAt ?? stamp()
+    const revision = meta.value.updatedAt
+    const updatedAt = revision ?? stamp()
+    const snapshot = values()
     await airspace.vault.manage.ensure()
-    await airspace.vault.preferences.put({ ...values(), updatedAt })
-    meta.value = { synced: true, updatedAt }
+    await airspace.vault.preferences.put({ ...snapshot, updatedAt })
+    if (meta.value.updatedAt === revision) meta.value = { synced: true, updatedAt }
   }
 
   async function sync() {
@@ -98,8 +111,9 @@ export function usePreferences() {
       const remote = normalizePreferences(record?.value)
       const decision = decideSync(remote, meta.value)
       if (decision === 'apply' && remote) {
-        await apply(remote)
+        const edited = await apply(remote)
         meta.value = { synced: true, updatedAt: remote.updatedAt }
+        if (edited && touch()) await push()
       } else if (decision === 'push') {
         await push()
       }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { decideSync, normalizePreferences, serializePreferences } from '~/utils/preferences'
+import { decideSync, mergePreferences, normalizePreferences, serializePreferences } from '~/utils/preferences'
 
 const AT = '2026-12-07T12:00:00.000Z'
 
@@ -67,5 +67,25 @@ describe('decideSync', () => {
 
   it('does nothing when both sides agree', () => {
     expect(decideSync(remote, { synced: true, updatedAt: AT })).toBe('none')
+  })
+})
+
+describe('mergePreferences', () => {
+  it('takes the remote values the app can use and keeps the rest', () => {
+    const base = { accent: '#000000', dateSortedLists: [], hideDone: false, locale: 'en', theme: 'system' as const }
+    expect(
+      mergePreferences(
+        base,
+        { dateSortedLists: ['b', 'a'], hideDone: true, locale: 'xx', updatedAt: AT },
+        (code) => code === 'de',
+      ),
+    ).toEqual({
+      ...base,
+      dateSortedLists: ['a', 'b'],
+      hideDone: true,
+      singleKey: undefined,
+      viewCompact: undefined,
+      viewWide: undefined,
+    })
   })
 })

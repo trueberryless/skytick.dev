@@ -12,7 +12,7 @@ function scroller(snap: boolean) {
   Object.defineProperty(element, 'scrollWidth', { value: 1000 })
   Object.defineProperty(element, 'clientWidth', { value: 300 })
   Object.defineProperty(column, 'offsetWidth', { value: 280 })
-  vi.spyOn(column, 'getBoundingClientRect').mockReturnValue({ left: 700, right: 980, width: 280 } as DOMRect)
+  Object.defineProperty(column, 'offsetLeft', { value: 700 })
   vi.spyOn(element, 'getBoundingClientRect').mockReturnValue({ left: 0, right: 300 } as DOMRect)
   element.scrollBy = vi.fn() as never
   return element
@@ -57,12 +57,21 @@ describe('createBoardScroller', () => {
 
   it('never pages past the last list on phones', () => {
     const element = scroller(true)
-    element.scrollLeft = 700
+    Object.defineProperty(element, 'scrollLeft', { value: 700 })
     const onEdge = vi.fn()
     const pager = createBoardScroller(element, onEdge)
     pager.step(300 - EDGE_PX / 2, 0)
     pager.step(300 - EDGE_PX / 2, DWELL_MS * 2)
     expect(onEdge).not.toHaveBeenCalled()
     expect(element.scrollBy).not.toHaveBeenCalled()
+  })
+
+  it('stops paging exactly at the last list', () => {
+    const element = scroller(true)
+    Object.defineProperty(element, 'scrollLeft', { value: 500 })
+    const pager = createBoardScroller(element, vi.fn())
+    pager.step(300 - EDGE_PX / 2, 0)
+    pager.step(300 - EDGE_PX / 2, DWELL_MS)
+    expect(element.scrollBy).toHaveBeenCalledWith({ left: 200, behavior: 'smooth' })
   })
 })

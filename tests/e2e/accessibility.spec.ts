@@ -36,8 +36,9 @@ for (const view of ['focus', 'board'] as const) {
       localStorage.setItem('skytick-view', JSON.stringify({ compact: value, wide: value }))
     }, view)
     await page.goto('/')
-    await expect(page.getByRole('heading', { name: 'Tasks' }).first()).toBeVisible()
-    await page.waitForTimeout(300)
+    const ready =
+      view === 'board' ? page.locator('[data-board-column]').first() : page.getByRole('button', { name: 'Switch list' })
+    await expect(ready).toBeVisible()
     expect(await seriousViolations(page)).toEqual([])
   })
 }

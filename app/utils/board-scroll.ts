@@ -33,19 +33,17 @@ export function createBoardScroller(scroller: HTMLElement, onEdge: (edge: BoardE
   function canScroll(towards: BoardEdgeSide): boolean {
     const fromStart = isRtl ? -scroller.scrollLeft : scroller.scrollLeft
     const towardsStart = isRtl ? towards === 'right' : towards === 'left'
-    return towardsStart ? fromStart > 1 : fromStart < endLimit(fromStart) - 1
+    return towardsStart ? fromStart > 1 : fromStart < endLimit() - 1
   }
 
-  function endLimit(fromStart: number): number {
+  function endLimit(): number {
     const max = scroller.scrollWidth - scroller.clientWidth
     const columns = scroller.querySelectorAll<HTMLElement>('[data-board-column]')
     const last = columns[columns.length - 1]
     if (!last) return max
-    const rect = scroller.getBoundingClientRect()
-    const lastRect = last.getBoundingClientRect()
-    const start = (isRtl ? rect.right - lastRect.right : lastRect.left - rect.left) + fromStart
+    const start = isRtl ? scroller.clientWidth - last.offsetLeft - last.offsetWidth : last.offsetLeft
     const padding = Number.parseFloat(style.scrollPaddingInlineStart) || 0
-    const limit = isPaged ? start - padding : start + lastRect.width + padding - scroller.clientWidth
+    const limit = isPaged ? start - padding : start + last.offsetWidth + padding - scroller.clientWidth
     return Math.min(max, Math.max(0, limit))
   }
 
@@ -61,7 +59,7 @@ export function createBoardScroller(scroller: HTMLElement, onEdge: (edge: BoardE
         const overshoot = next === 'left' ? pointerX - rect.left - EDGE_PX : pointerX - rect.right + EDGE_PX
         const step = Math.max(-MAX_STEP_PX, Math.min(MAX_STEP_PX, overshoot / 4))
         const towardsEnd = isRtl ? step < 0 : step > 0
-        const room = towardsEnd ? endLimit(fromStart) - fromStart : fromStart
+        const room = towardsEnd ? endLimit() - fromStart : fromStart
         scroller.scrollBy({ left: Math.sign(step) * Math.min(Math.abs(step), Math.max(0, room)) })
         return
       }
@@ -70,7 +68,10 @@ export function createBoardScroller(scroller: HTMLElement, onEdge: (edge: BoardE
       if (!next || now - since < DWELL_MS) return
       const column = scroller.querySelector<HTMLElement>('[data-board-column]')
       const gap = Number.parseFloat(style.columnGap) || 0
-      const width = (column?.offsetWidth ?? rect.width) + gap
+      const fromStart = isRtl ? -scroller.scrollLeft : scroller.scrollLeft
+      const towardsEnd = isRtl ? next === 'left' : next === 'right'
+      const room = towardsEnd ? endLimit() - fromStart : fromStart
+      const width = Math.min((column?.offsetWidth ?? rect.width) + gap, Math.max(0, room))
       scroller.scrollBy({ left: next === 'left' ? -width : width, behavior: 'smooth' })
       navigator.vibrate?.(8)
       side = null

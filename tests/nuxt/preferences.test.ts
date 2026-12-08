@@ -121,4 +121,43 @@ describe('usePreferences', () => {
     await preferences.sync()
     expect(meta.value.synced).toBe(false)
   })
+
+  it('keeps edits made while the account settings are being applied', async () => {
+    const { airspace, preferences, hideDone, meta, locale } = await setup()
+    airspace.vault.preferences.value = { locale: 'de', updatedAt: '2020-01-01T00:00:00.000Z' }
+    const applied = preferences.sync()
+    hideDone.value = true
+    await applied
+    await vi.waitFor(() => expect(airspace.vault.preferences.put).toHaveBeenCalled())
+    expect(airspace.vault.preferences.value).toMatchObject({ hideDone: true, locale: 'de' })
+    await nextTick()
+    expect(meta.value.updatedAt! > '2020-01-01T00:00:00.000Z').toBe(true)
+    await locale.applyLocale('en')
+  })
+
+  it('only marks the saved revision as synced', async () => {
+    const { airspace, preferences, hideDone, meta } = await setup()
+    let release!: () => void
+    airspace.vault.preferences.put.mockImplementationOnce(
+      (value: unknown) =>
+        new Promise((resolve) => {
+          release = () => resolve({ value } as never)
+        }),
+    )
+    hideDone.value = true
+    await nextTick()
+    preferences.touch()
+    const first = preferences.push()
+    await vi.waitFor(() => expect(airspace.vault.preferences.put).toHaveBeenCalledTimes(1))
+    hideDone.value = false
+    await nextTick()
+    preferences.touch()
+    const second = preferences.push()
+    release()
+    await first
+    expect(meta.value.synced).toBe(false)
+    await second
+    expect(airspace.vault.preferences.put).toHaveBeenCalledTimes(2)
+    expect(meta.value.synced).toBe(true)
+  })
 })

@@ -434,7 +434,8 @@ async function moveToNeighbour(rkey: string, delta: number) {
   if (!target) return
   await transfer(rkey, target, 0)
   await nextTick()
-  document.querySelector<HTMLElement>(`[data-todo="${rkey}"] [data-drag-handle]`)?.focus()
+  const row = document.querySelector<HTMLElement>(`[data-todo="${rkey}"]`)
+  ;(row?.querySelector<HTMLElement>('[data-drag-handle]') ?? row?.querySelector<HTMLElement>('.task-title'))?.focus()
 }
 
 async function nudge(rkey: string, delta: number) {

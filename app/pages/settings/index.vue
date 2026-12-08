@@ -9,6 +9,8 @@ useHead(() => ({ title: `${t('settings.title')} · Skytick` }))
 const colorMode = useColorMode()
 const { accent } = useAccent()
 const loggedIn = useIsLoggedIn()
+const { supported: spacesSupported } = useSpacesSupport()
+const syncsSettings = computed(() => loggedIn.value && spacesSupported.value !== false)
 const toast = useToast()
 const shortcutsEnabled = useShortcutsEnabled()
 const shortcutHelp = useShortcutHelp()
@@ -84,11 +86,11 @@ async function deleteLocal() {
     <ClientOnly>
       <p class="text-muted -mt-6 flex items-center gap-1.5 text-sm">
         <UIcon
-          :name="loggedIn ? 'i-lucide-cloud-check' : 'i-lucide-hard-drive'"
+          :name="syncsSettings ? 'i-lucide-cloud-check' : 'i-lucide-hard-drive'"
           class="size-4 shrink-0"
           aria-hidden="true"
         />
-        {{ loggedIn ? $t('settings.syncedNote') : $t('settings.localNote') }}
+        {{ syncsSettings ? $t('settings.syncedNote') : $t('settings.localNote') }}
       </p>
       <template #fallback>
         <p class="-mt-6 h-5" aria-hidden="true" />

@@ -58,6 +58,22 @@ describe('board actions', () => {
   })
 })
 
+describe('adding to a list while the starred view is open', () => {
+  it('stars only tasks added to the starred view', async () => {
+    const s = await store()
+    const list = s.activeListId.value
+    s.setActiveList('starred')
+    await s.addTodo('Plain', { listId: list })
+    await s.addTodo('Special', { listId: 'starred' })
+    expect(s.todos.value.map((t) => [t.value.text, t.value.starred ?? false])).toEqual(
+      expect.arrayContaining([
+        ['Plain', false],
+        ['Special', true],
+      ]),
+    )
+  })
+})
+
 describe('useViewMode', () => {
   it('starts in the lists view', async () => {
     const { view } = await inSetup(() => useViewMode())

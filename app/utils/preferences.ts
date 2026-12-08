@@ -52,6 +52,23 @@ export function serializePreferences(values: PreferenceValues): string {
   )
 }
 
+export function mergePreferences(
+  base: PreferenceValues,
+  prefs: Preferences,
+  isLocale: (code: string) => boolean,
+): PreferenceValues {
+  return {
+    accent: prefs.accent ?? base.accent,
+    dateSortedLists: prefs.dateSortedLists ? [...prefs.dateSortedLists].sort() : base.dateSortedLists,
+    hideDone: prefs.hideDone ?? base.hideDone,
+    locale: prefs.locale && isLocale(prefs.locale) ? prefs.locale : base.locale,
+    singleKey: prefs.singleKey ?? base.singleKey,
+    theme: prefs.theme ?? base.theme,
+    viewCompact: prefs.viewCompact ?? base.viewCompact,
+    viewWide: prefs.viewWide ?? base.viewWide,
+  }
+}
+
 export type SyncDecision = 'apply' | 'push' | 'none'
 
 export function decideSync(remote: Preferences | null, meta: PreferencesMeta): SyncDecision {

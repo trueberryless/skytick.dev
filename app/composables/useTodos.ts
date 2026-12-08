@@ -221,7 +221,7 @@ export function useTodos() {
       order: options.parent ? nextBottomOrder(listId, options.parent) : nextTopOrder(listId),
       ...(options.parent ? { parent: options.parent } : {}),
       ...(options.dueOn ? { dueOn: options.dueOn } : {}),
-      ...(options.starred || activeListId.value === STARRED_VIEW ? { starred: true } : {}),
+      ...(options.starred || (options.listId ?? activeListId.value) === STARRED_VIEW ? { starred: true } : {}),
       createdAt: stamp(),
     }
     await reopenParentOf(value, value.createdAt)

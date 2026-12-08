@@ -18,7 +18,17 @@ watch(
   },
 )
 
+const header = useTemplateRef<{ startRename: () => void }>('header')
+const composer = useTemplateRef<{ focus: () => void }>('composer')
+const list = useTemplateRef<{ toggle: (rkey: string) => void }>('list')
+
 onBeforeUnmount(() => clearTimeout(bumpTimer))
+
+defineExpose({
+  focusComposer: () => composer.value?.focus(),
+  startRename: () => header.value?.startRename(),
+  toggle: (rkey: string) => list.value?.toggle(rkey),
+})
 </script>
 
 <template>
@@ -28,7 +38,7 @@ onBeforeUnmount(() => clearTimeout(bumpTimer))
     :data-board-column="listId"
     :aria-label="name"
   >
-    <ListHeader compact :list-id="listId">
+    <ListHeader ref="header" compact :list-id="listId">
       <template #handle>
         <button
           type="button"
@@ -53,7 +63,7 @@ onBeforeUnmount(() => clearTimeout(bumpTimer))
         </span>
       </template>
     </ListHeader>
-    <TaskComposer :list-id="listId" compact />
-    <TaskList board :list-id="listId" />
+    <TaskComposer ref="composer" :list-id="listId" compact />
+    <TaskList ref="list" board :list-id="listId" />
   </section>
 </template>

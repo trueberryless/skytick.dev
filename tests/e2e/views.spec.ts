@@ -121,13 +121,38 @@ test('opens a gap where a dragged task will land and highlights it afterwards', 
   await page.mouse.up()
 
   await expect(later.locator('[data-open-tasks] > .task-item')).toHaveCount(3)
-  const order = await later
-    .locator('[data-open-tasks] > .task-item [role="checkbox"]')
-    .evaluateAll((boxes) => boxes.map((b) => b.getAttribute('aria-label')))
-  expect(order.map((label) => /“(.+)”/.exec(label ?? '')?.[1])).toEqual(['Top later', 'Plan the trip', 'First later'])
+  await expect
+    .poll(async () => {
+      const labels = await later
+        .locator('[data-open-tasks] > .task-item [role="checkbox"]')
+        .evaluateAll((boxes) => boxes.map((b) => b.getAttribute('aria-label')))
+      return labels.map((label) => /“(.+)”/.exec(label ?? '')?.[1])
+    })
+    .toEqual(['Top later', 'Plan the trip', 'First later'])
   await expect(later.locator('.task-landed')).toHaveCount(1)
   await expect(tasks.getByRole('checkbox')).toHaveCount(0)
   await expect(page.locator('.board')).not.toHaveClass(/board-dragging/)
+})
+
+test('supports the task shortcuts on the board', async ({ page }) => {
+  await chooseView(page, 'Board')
+  await page.goto('/')
+  const tasks = column(page, 'Tasks')
+  await expect(tasks).toBeVisible()
+
+  await page.locator('body').press('n')
+  const field = tasks.getByRole('textbox', { name: 'Add a task to Tasks' })
+  await expect(field).toBeFocused()
+  await field.fill('Shortcut task')
+  await field.press('Enter')
+  await field.press('Escape')
+
+  await tasks.getByRole('button', { name: 'Open details for “Shortcut task”' }).focus()
+  await page.keyboard.press('x')
+  await expect(tasks.getByRole('checkbox', { name: /“Shortcut task”/ })).toHaveAttribute('aria-checked', 'true')
+
+  await page.locator('body').press('r')
+  await expect(page.locator('[data-board-column]').first().getByRole('textbox', { name: 'Rename list' })).toBeFocused()
 })
 
 test('cycles through the view combinations with the v key and remembers it', async ({ page }) => {

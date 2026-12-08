@@ -16,7 +16,13 @@ const { choice, device, view } = useViewMode()
 const { setPref } = useHistory()
 const layoutHint = useLayoutHint()
 const sidebar = ref<{ startAdd: () => void } | null>(null)
-const board = ref<{ startAdd: () => void } | null>(null)
+const board = ref<{
+  focusComposer: () => void
+  focusedListId: () => string | undefined
+  startAdd: () => void
+  startRename: () => void
+  toggle: (rkey: string) => void
+} | null>(null)
 const chips = ref<{ startAdd: () => void } | null>(null)
 const composer = ref<{ focus: () => void } | null>(null)
 const list = ref<{ toggle: (rkey: string) => void } | null>(null)
@@ -88,13 +94,17 @@ useShortcuts(
   'todos',
   () => t('shortcuts.groups.todos'),
   () => [
-    { keys: ['n', '/'], label: t('shortcuts.newTodo'), run: () => composer.value?.focus() },
+    {
+      keys: ['n', '/'],
+      label: t('shortcuts.newTodo'),
+      run: () => (view.value === 'board' ? board.value?.focusComposer() : composer.value?.focus()),
+    },
     { keys: ['j'], label: t('shortcuts.nextTodo'), run: () => move(1) },
     { keys: ['k'], label: t('shortcuts.previousTodo'), run: () => move(-1) },
     {
       keys: ['x'],
       label: t('shortcuts.toggleTodo'),
-      run: () => withFocused((rkey) => list.value?.toggle(rkey)),
+      run: () => withFocused((rkey) => (view.value === 'board' ? board.value?.toggle(rkey) : list.value?.toggle(rkey))),
       when: () => todos.value.length > 0,
     },
     {
@@ -110,8 +120,17 @@ useShortcuts(
       when: () => todos.value.length > 0,
     },
     { keys: ['l'], label: t('shortcuts.newList'), run: startAddList },
-    { keys: ['r'], label: t('shortcuts.renameList'), run: () => header.value?.startRename() },
-    { keys: ['shift+s'], label: t('shortcuts.shareList'), run: () => (shareDialog.value = activeListId.value) },
+    {
+      keys: ['r'],
+      label: t('shortcuts.renameList'),
+      run: () => (view.value === 'board' ? board.value?.startRename() : header.value?.startRename()),
+    },
+    {
+      keys: ['shift+s'],
+      label: t('shortcuts.shareList'),
+      run: () =>
+        (shareDialog.value = (view.value === 'board' ? board.value?.focusedListId() : undefined) ?? activeListId.value),
+    },
     { keys: ['v'], label: t('shortcuts.cycleView'), run: cycleView },
     { keys: [']'], label: t('shortcuts.nextList'), run: () => cycleList(1), when: () => view.value !== 'board' },
     {

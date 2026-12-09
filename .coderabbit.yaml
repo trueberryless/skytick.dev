@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+tone_instructions: Be brief. Only comment on problems a real person can run into while using Skytick normally, or on problems this pull request makes worse. Skip theoretical failure modes.
+reviews:
+  profile: quiet
+  poem: false
+  in_progress_fortune: false
+  path_instructions:
+    - path: '**'
+      instructions: |
+        Skytick is a local-first to-do app. Each person mostly uses it alone, on one or a few devices. Data lives in IndexedDB and syncs to ATproto through an outbox.
+
+        Report a problem only if it meets one of these:
+        - A person can trigger it in normal use: clicking, typing, dragging, undo and redo, going offline and back online, or signing in and out.
+        - This pull request introduces it or makes it worse than the base branch.
+
+        Do not report:
+        - IndexedDB or outbox writes failing halfway through an operation, such as a full disk, a quota error, or the tab closing between two awaits.
+        - Races between devices or between editors of a shared list that need edits within the same few milliseconds or seconds.
+        - Undo restoring an older snapshot after another device changed the same task.
+        - Problems that already exist in the same form in code this pull request does not change.

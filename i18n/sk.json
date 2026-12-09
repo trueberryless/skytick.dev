@@ -164,6 +164,7 @@
     "nestInto": "Čiastková úloha úlohy „{parent}“",
     "announceNested": "{text} je teraz čiastkovou úlohou úlohy {parent}.",
     "announceUnnested": "{text} je teraz hlavná úloha.",
+    "moveFailed": "{text} sa nepodarilo presunúť. Skúste to znova.",
     "addTo": "Pridať úlohu do {list}"
   },
   "lists": {

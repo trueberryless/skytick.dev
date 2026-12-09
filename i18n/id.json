@@ -164,6 +164,7 @@
     "nestInto": "Subtugas dari “{parent}”",
     "announceNested": "{text} sekarang menjadi subtugas dari {parent}.",
     "announceUnnested": "{text} sekarang menjadi tugas utama.",
+    "moveFailed": "Tidak dapat memindahkan {text}. Coba lagi.",
     "addTo": "Tambahkan tugas ke {list}"
   },
   "lists": {

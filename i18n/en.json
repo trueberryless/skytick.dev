@@ -164,6 +164,7 @@
     "nestInto": "Subtask of “{parent}”",
     "announceNested": "{text} is now a subtask of {parent}.",
     "announceUnnested": "{text} is now a main task.",
+    "moveFailed": "Couldn't move {text}. Try again.",
     "addTo": "Add a task to {list}"
   },
   "lists": {

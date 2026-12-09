@@ -164,6 +164,7 @@
     "nestInto": "Dílčí úkol úkolu „{parent}“",
     "announceNested": "{text} je teď dílčím úkolem úkolu {parent}.",
     "announceUnnested": "{text} je teď hlavní úkol.",
+    "moveFailed": "{text} se nepodařilo přesunout. Zkuste to znovu.",
     "addTo": "Přidat úkol do {list}"
   },
   "lists": {

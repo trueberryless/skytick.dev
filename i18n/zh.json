@@ -164,6 +164,7 @@
     "nestInto": "“{parent}”的子任务",
     "announceNested": "{text} 现在是 {parent} 的子任务。",
     "announceUnnested": "{text} 现在是主任务。",
+    "moveFailed": "无法移动“{text}”。请重试。",
     "addTo": "向 {list} 添加任务"
   },
   "lists": {

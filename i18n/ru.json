@@ -164,6 +164,7 @@
     "nestInto": "Подзадача «{parent}»",
     "announceNested": "{text} теперь подзадача {parent}.",
     "announceUnnested": "{text} теперь основная задача.",
+    "moveFailed": "Не удалось переместить «{text}». Попробуйте ещё раз.",
     "addTo": "Добавить задачу в {list}"
   },
   "lists": {

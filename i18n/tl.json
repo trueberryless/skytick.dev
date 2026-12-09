@@ -164,6 +164,7 @@
     "nestInto": "Subtask ng “{parent}”",
     "announceNested": "Subtask na ng {parent} ang {text}.",
     "announceUnnested": "Pangunahing gawain na ang {text}.",
+    "moveFailed": "Hindi mailipat ang {text}. Subukan ulit.",
     "addTo": "Magdagdag ng gawain sa {list}"
   },
   "lists": {

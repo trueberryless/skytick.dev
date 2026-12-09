@@ -164,6 +164,7 @@
     "nestInto": "「{parent}」のサブタスク",
     "announceNested": "{text} を {parent} のサブタスクにしました。",
     "announceUnnested": "{text} をメインのタスクにしました。",
+    "moveFailed": "{text}を移動できませんでした。もう一度お試しください。",
     "addTo": "{list} にタスクを追加"
   },
   "lists": {

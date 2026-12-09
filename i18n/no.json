@@ -164,6 +164,7 @@
     "nestInto": "Deloppgave av «{parent}»",
     "announceNested": "{text} er nå en deloppgave av {parent}.",
     "announceUnnested": "{text} er nå en hovedoppgave.",
+    "moveFailed": "Kunne ikke flytte {text}. Prøv igjen.",
     "addTo": "Legg til en oppgave i {list}"
   },
   "lists": {

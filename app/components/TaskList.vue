@@ -18,6 +18,7 @@ const landed = useLandedTask()
 const { dir } = useLocale()
 const { sortOf } = useSortModes()
 const details = useTaskDetails()
+const toast = useToast()
 const collapsed = useCollapsed()
 const hideDone = useHideDone()
 
@@ -535,7 +536,7 @@ function beginDrag(rkey: string, startX: number, startY: number): boolean {
     }
     const to = commit ? (drag.value?.to ?? from) : from
     drag.value = { rkey, from, to, offset: slotOffset(to), offsetX: 0, nest: null, span, settling: true }
-    saveSettled = to === from ? null : () => void reorderTodo(rkey, to)
+    saveSettled = to === from ? null : () => void reorder(rkey, to)
     settleTimer = setTimeout(async () => {
       settleTimer = undefined
       saveSettled = null
@@ -543,7 +544,7 @@ function beginDrag(rkey: string, startX: number, startY: number): boolean {
       drag.value = null
       await nextTick()
       dragging.value = false
-      if (to !== from) await reorderTodo(rkey, to)
+      if (to !== from) await reorder(rkey, to)
     }, SETTLE_DRAG_MS)
   }
   function up() {
@@ -594,6 +595,8 @@ async function nestUnder(rkey: string, parent: string) {
   let nested = false
   try {
     nested = await setParent(rkey, parent)
+  } catch {
+    failMove(rkey)
   } finally {
     nesting.value = null
     moving.value = null
@@ -604,14 +607,31 @@ async function nestUnder(rkey: string, parent: string) {
   if (row && main) announcement.value = t('todo.announceNested', { text: row.value.text, parent: main.value.text })
 }
 
-function forgetPlacement(rkey: string) {
-  const parent = pendingParents.value.get(rkey)
+function failMove(rkey: string) {
+  const row = todos.value.find((x) => x.rkey === rkey)
+  toast.add({
+    title: t('todo.moveFailed', { text: row?.value.text ?? '' }),
+    color: 'error',
+    icon: 'i-lucide-circle-alert',
+  })
+}
+
+async function reorder(rkey: string, to: number) {
+  try {
+    await reorderTodo(rkey, to)
+  } catch {
+    clearPending()
+    failMove(rkey)
+  }
+}
+
+function forgetPlacement(rkey: string, parent = pendingParents.value.get(rkey)) {
   if (pendingParents.value.has(rkey)) {
     const next = new Map(pendingParents.value)
     next.delete(rkey)
     pendingParents.value = next
   }
-  if (parent && pendingChildren.value.has(parent)) {
+  if (parent && pendingChildren.value.get(parent)?.includes(rkey)) {
     const next = new Map(pendingChildren.value)
     next.delete(parent)
     pendingChildren.value = next
@@ -641,7 +661,7 @@ function beginChildDrag(rkey: string, startX: number, startY: number): boolean {
   }
   const from = flat.findIndex((row) => row.rkey === rkey)
   const origin = flat[from]
-  if (!origin?.parent) return false
+  if (!origin?.parent || todos.value.find((x) => x.rkey === rkey)?.value.done) return false
 
   const parent = origin.parent
   const rects = flat.map((row) => row.rect)
@@ -781,8 +801,10 @@ async function place(rkey: string, from: string, drop: TreeDrop) {
   let placed = false
   try {
     placed = await placeTodo(rkey, drop.parent, drop.index)
+  } catch {
+    failMove(rkey)
   } finally {
-    if (!placed) forgetPlacement(rkey)
+    if (!placed) forgetPlacement(rkey, drop.parent ?? undefined)
   }
   if (!row || !placed) return
   if (drop.parent === from) {
@@ -854,7 +876,7 @@ async function nudge(rkey: string, delta: number) {
   const to = from + delta
   if (from < 0 || to < 0 || to >= openRows.value.length || lingering.value.size) return
   setPendingOrder(rkey, to)
-  await reorderTodo(rkey, to)
+  await reorder(rkey, to)
   await nextTick()
   document.querySelector<HTMLElement>(`[data-todo="${rkey}"] [data-drag-handle]`)?.focus()
 }

@@ -319,9 +319,10 @@ export function useTodos() {
   async function doRemoveTodo(rkey: string) {
     const row = todos.value.find((x) => x.rkey === rkey)
     if (!row) return
-    for (const child of todos.value.filter((x) => x.value.parent === rkey)) await doRemoveTodo(child.rkey)
-    todos.value = todos.value.filter((x) => x.rkey !== rkey)
-    await drop('todo', rkey, row.value)
+    for (const doomed of [row, ...descendantsOf(rkey)].toReversed()) {
+      todos.value = todos.value.filter((x) => x.rkey !== doomed.rkey)
+      await drop('todo', doomed.rkey, doomed.value)
+    }
   }
 
   async function doMoveTodo(rkey: string, listId: string, base?: TodoValue) {
@@ -383,6 +384,11 @@ export function useTodos() {
     const row = todos.value.find((x) => x.rkey === rkey)
     if (!row) return false
     if ((row.value.parent ?? null) === parent) return true
+    return withRollback(row.value.list, () => setParentOf(row, parent))
+  }
+
+  async function setParentOf(row: TodoRow, parent: string | null): Promise<boolean> {
+    const rkey = row.rkey
     const former = row.value.parent
     if (!(await reparent(row, parent))) return false
     if (parent) return true
@@ -397,6 +403,11 @@ export function useTodos() {
   async function doPlaceTodo(rkey: string, parent: string | null, targetIndex: number): Promise<boolean> {
     const row = todos.value.find((x) => x.rkey === rkey)
     if (!row) return false
+    return withRollback(row.value.list, () => placeAt(row, parent, targetIndex))
+  }
+
+  async function placeAt(row: TodoRow, parent: string | null, targetIndex: number): Promise<boolean> {
+    const rkey = row.rkey
     if ((row.value.parent ?? null) !== parent && !(await reparent(row, parent))) return false
     if (!parent) {
       await doReorderTodo(rkey, targetIndex)
@@ -430,16 +441,24 @@ export function useTodos() {
       : { ...rest, order: nextTopOrder(row.value.list), updatedAt: now }
     if (parent && !value.done) await reopenParentOf(value, now)
     setTodo(row.rkey, value)
+    await save('todo', row.rkey, value)
+    return true
+  }
+
+  async function withRollback<T>(listId: string, job: () => Promise<T>): Promise<T> {
+    const before = new Map(todos.value.filter((x) => x.value.list === listId).map((x) => [x.rkey, x.value]))
     try {
-      await save('todo', row.rkey, value)
+      return await job()
     } catch (error) {
-      const stored = await getDb()
-        .todos.get(row.rkey)
-        .catch(() => undefined)
-      setTodo(row.rkey, stored?.value ?? row.value)
+      const now = stamp()
+      for (const [rkey, value] of before) {
+        if (todos.value.find((x) => x.rkey === rkey)?.value === value) continue
+        const restored: TodoValue = { ...value, updatedAt: now }
+        setTodo(rkey, restored)
+        await save('todo', rkey, restored).catch(() => {})
+      }
       throw error
     }
-    return true
   }
 
   function canNest(row: TodoRow, main: TodoRow | undefined): main is TodoRow {

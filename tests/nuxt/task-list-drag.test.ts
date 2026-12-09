@@ -1,10 +1,11 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import Dexie from 'dexie'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import TaskList from '~/components/TaskList.vue'
 import { inSetup } from '../support/nuxt'
 import { signIn } from '../support/session'
-import { getDb } from '~/utils/db'
 import '../support/reset'
+import { getDb } from '~/utils/db'
 
 const ROW_PX = 40
 
@@ -37,6 +38,19 @@ async function dragHandle(
   await handle.trigger('pointerdown', { button: 0, clientX: from.x, clientY: from.y, pointerType: 'mouse' })
   window.dispatchEvent(new PointerEvent('pointermove', { clientX: to.x, clientY: to.y }))
   window.dispatchEvent(new PointerEvent('pointerup', { clientX: to.x, clientY: to.y }))
+}
+
+function storedRoot(todos: ReturnType<typeof useTodos>, text: string) {
+  const row = todos.todos.value.find((t) => t.value.text === text)
+  return Boolean(row) && !row?.value.parent
+}
+
+function rejectPutsOf(rkey: string) {
+  const table = getDb().todos
+  const put = table.put.bind(table)
+  return vi
+    .spyOn(table, 'put')
+    .mockImplementation((row) => (row.rkey === rkey ? Dexie.Promise.reject(new Error('disk full')) : put(row)))
 }
 
 function parentOf(todos: ReturnType<typeof useTodos>, text: string) {
@@ -191,7 +205,7 @@ describe('TaskList', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
 
     await vi.waitFor(() => expect(wrapper.find('.task-item-lifted').exists()).toBe(false))
-    expect(parentOf(todos, 'Tickets')).toBeNull()
+    expect(storedRoot(todos, 'Tickets')).toBe(true)
   })
 
   it('does not nest a task that has subtasks of its own', async () => {
@@ -212,7 +226,7 @@ describe('TaskList', () => {
     window.dispatchEvent(new PointerEvent('pointerup', { clientX: 10, clientY: rowCenter(0) }))
 
     await vi.waitFor(() => expect(wrapper.find('.task-item-lifted').exists()).toBe(false))
-    expect(parentOf(todos, 'Bags')).toBeNull()
+    expect(storedRoot(todos, 'Bags')).toBe(true)
   })
 
   it('turns a subtask into a main task when it is pulled to the side', async () => {
@@ -269,5 +283,71 @@ describe('TaskList', () => {
     })
     await vi.waitFor(() => expect(document.activeElement?.getAttribute('aria-label')).toBe('Reorder Tickets'))
     wrapper.unmount()
+  })
+
+  it('tells the user and puts the task back when saving a drop fails', async () => {
+    signIn()
+    const todos = await inSetup(() => useTodos())
+    await todos.load()
+    const tickets = (await todos.addTodo('Tickets'))!
+    await todos.addTodo('Trip')
+    const wrapper = await mountSuspended(TaskList, { props: { listId: todos.activeListId.value } })
+    stackRows()
+    const spy = rejectPutsOf(tickets)
+
+    const handles = wrapper.findAll('[data-drag-handle]')
+    await dragHandle(handles[1]!, { x: 10, y: rowCenter(1) }, { x: 10, y: rowCenter(0) })
+
+    await vi.waitFor(() =>
+      expect(useToast().toasts.value.map((toast) => toast.title)).toContain("Couldn't move Tickets. Try again."),
+    )
+    spy.mockRestore()
+    expect(storedRoot(todos, 'Tickets')).toBe(true)
+    await vi.waitFor(() => expect(wrapper.find('.task-sublist').exists()).toBe(false))
+    expect(wrapper.find('[role="status"]').text()).not.toContain('subtask')
+  })
+
+  it('removes the preview of a keyboard move of a subtask when saving it fails', async () => {
+    signIn()
+    const todos = await inSetup(() => useTodos())
+    await todos.load()
+    const trip = (await todos.addTodo('Trip'))!
+    await todos.addTodo('Passport', { parent: trip })
+    const tickets = (await todos.addTodo('Tickets', { parent: trip }))!
+    const wrapper = await mountSuspended(TaskList, { props: { listId: todos.activeListId.value } })
+    const spy = rejectPutsOf(tickets)
+
+    await wrapper.findAll('.task-subtask [data-drag-handle]')[1]!.trigger('keydown', { key: 'ArrowUp' })
+
+    await vi.waitFor(() =>
+      expect(useToast().toasts.value.map((toast) => toast.title)).toContain("Couldn't move Tickets. Try again."),
+    )
+    spy.mockRestore()
+    await vi.waitFor(() =>
+      expect(wrapper.findAll('.task-sublist .todo-text').map((node) => node.text())).toEqual(['Passport', 'Tickets']),
+    )
+  })
+
+  it('does not lift a completed subtask on a long press', async () => {
+    signIn()
+    const todos = await inSetup(() => useTodos())
+    await todos.load()
+    const trip = (await todos.addTodo('Trip'))!
+    const passport = (await todos.addTodo('Passport', { parent: trip }))!
+    await todos.toggleTodo(passport)
+    const wrapper = await mountSuspended(TaskList, { props: { listId: todos.activeListId.value } })
+    stackRows()
+
+    vi.useFakeTimers()
+    try {
+      await wrapper
+        .find('.task-sublist > .task-item')
+        .trigger('pointerdown', { clientX: 100, clientY: rowCenter(1), pointerId: 1, pointerType: 'touch' })
+      vi.advanceTimersByTime(500)
+    } finally {
+      vi.useRealTimers()
+    }
+    await nextTick()
+    expect(wrapper.find('.task-item-lifted').exists()).toBe(false)
   })
 })

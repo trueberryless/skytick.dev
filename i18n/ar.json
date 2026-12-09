@@ -164,6 +164,7 @@
     "nestInto": "مهمة فرعية من «{parent}»",
     "announceNested": "أصبحت {text} مهمة فرعية من {parent}.",
     "announceUnnested": "أصبحت {text} مهمة رئيسية.",
+    "moveFailed": "تعذّر نقل {text}. حاول مرة أخرى.",
     "addTo": "إضافة مهمة إلى {list}"
   },
   "lists": {

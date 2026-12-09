@@ -164,6 +164,7 @@
     "nestInto": "תת־משימה של “{parent}”",
     "announceNested": "{text} היא עכשיו תת־משימה של {parent}.",
     "announceUnnested": "{text} היא עכשיו משימה ראשית.",
+    "moveFailed": "לא ניתן היה להעביר את {text}. נסו שוב.",
     "addTo": "הוספת משימה אל {list}"
   },
   "lists": {

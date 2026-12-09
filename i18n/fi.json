@@ -164,6 +164,7 @@
     "nestInto": "Tehtävän ”{parent}” alitehtävä",
     "announceNested": "{text} on nyt tehtävän {parent} alitehtävä.",
     "announceUnnested": "{text} on nyt päätehtävä.",
+    "moveFailed": "Kohdetta {text} ei voitu siirtää. Yritä uudelleen.",
     "addTo": "Lisää tehtävä listaan {list}"
   },
   "lists": {

@@ -164,6 +164,7 @@
     "nestInto": "“{parent}” کا ذیلی کام",
     "announceNested": "{text} اب {parent} کا ذیلی کام ہے۔",
     "announceUnnested": "{text} اب ایک مرکزی کام ہے۔",
+    "moveFailed": "{text} منتقل نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
     "addTo": "{list} میں کام شامل کریں"
   },
   "lists": {

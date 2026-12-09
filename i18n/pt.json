@@ -164,6 +164,7 @@
     "nestInto": "Subtarefa de “{parent}”",
     "announceNested": "{text} agora é uma subtarefa de {parent}.",
     "announceUnnested": "{text} agora é uma tarefa principal.",
+    "moveFailed": "Não foi possível mover {text}. Tente de novo.",
     "addTo": "Adicionar uma tarefa a {list}"
   },
   "lists": {

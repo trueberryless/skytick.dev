@@ -164,6 +164,7 @@
     "nestInto": "“{parent}” görevinin alt görevi",
     "announceNested": "{text} artık {parent} görevinin alt görevi.",
     "announceUnnested": "{text} artık bir ana görev.",
+    "moveFailed": "{text} taşınamadı. Tekrar dene.",
     "addTo": "{list} listesine görev ekle"
   },
   "lists": {

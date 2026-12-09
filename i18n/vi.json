@@ -164,6 +164,7 @@
     "nestInto": "Công việc con của “{parent}”",
     "announceNested": "{text} giờ là công việc con của {parent}.",
     "announceUnnested": "{text} giờ là công việc chính.",
+    "moveFailed": "Không thể chuyển {text}. Hãy thử lại.",
     "addTo": "Thêm công việc vào {list}"
   },
   "lists": {

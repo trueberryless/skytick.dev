@@ -164,6 +164,7 @@
     "nestInto": "Subtaak van “{parent}”",
     "announceNested": "{text} is nu een subtaak van {parent}.",
     "announceUnnested": "{text} is nu een hoofdtaak.",
+    "moveFailed": "{text} kon niet worden verplaatst. Probeer het opnieuw.",
     "addTo": "Taak toevoegen aan {list}"
   },
   "lists": {

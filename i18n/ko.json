@@ -164,6 +164,7 @@
     "nestInto": "“{parent}”의 하위 할 일",
     "announceNested": "{text}이(가) 이제 {parent}의 하위 할 일입니다.",
     "announceUnnested": "{text}이(가) 이제 기본 할 일입니다.",
+    "moveFailed": "{text}을(를) 옮기지 못했어요. 다시 시도하세요.",
     "addTo": "{list}에 할 일 추가"
   },
   "lists": {

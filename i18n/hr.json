@@ -164,6 +164,7 @@
     "nestInto": "Podzadatak zadatka „{parent}“",
     "announceNested": "{text} sada je podzadatak zadatka {parent}.",
     "announceUnnested": "{text} sada je glavni zadatak.",
+    "moveFailed": "{text} nije moguće premjestiti. Pokušaj ponovno.",
     "addTo": "Dodaj zadatak u {list}"
   },
   "lists": {

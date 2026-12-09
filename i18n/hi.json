@@ -164,6 +164,7 @@
     "nestInto": "“{parent}” का उप-कार्य",
     "announceNested": "{text} अब {parent} का उप-कार्य है।",
     "announceUnnested": "{text} अब एक मुख्य कार्य है।",
+    "moveFailed": "{text} को नहीं हटाया जा सका। फिर से कोशिश करें।",
     "addTo": "{list} में काम जोड़ें"
   },
   "lists": {

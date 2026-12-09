@@ -164,6 +164,7 @@
     "nestInto": "ژێرئەرکی “{parent}”",
     "announceNested": "{text} ئێستا ژێرئەرکی {parent}ە.",
     "announceUnnested": "{text} ئێستا ئەرکی سەرەکییە.",
+    "moveFailed": "نەتوانرا {text} بگوازرێتەوە. دووبارە هەوڵ بدەرەوە.",
     "addTo": "زیادکردنی ئەرک بۆ {list}"
   },
   "lists": {

@@ -302,6 +302,33 @@ describe('stars, subtasks and the starred view', () => {
     expect([doneOf('old-parent'), doneOf('old-child')]).toEqual([false, true])
   })
 
+  it('keeps every finished main task finished when saving a new subtask fails', async () => {
+    signIn()
+    const s = await store()
+    const trip = (await s.addTodo('Trip'))!
+    const packing = (await s.addTodo('Packing', { parent: trip }))!
+    await s.toggleTodo(trip)
+    const table = getDb().todos
+    const put = table.put.bind(table)
+    const spy = vi
+      .spyOn(table, 'put')
+      .mockImplementation((row) =>
+        row.value.text === 'Socks' ? Dexie.Promise.reject(new Error('disk full')) : put(row),
+      )
+    try {
+      await expect(s.addTodo('Socks', { parent: packing })).rejects.toThrow('disk full')
+    } finally {
+      spy.mockRestore()
+    }
+    const doneOf = (rows: { rkey: string; value: { done: boolean } }[], rkey: string) =>
+      rows.find((t) => t.rkey === rkey)?.value.done
+    expect([doneOf(s.todos.value, trip), doneOf(s.todos.value, packing)]).toEqual([true, true])
+    const stored = await table.toArray()
+    expect([doneOf(stored, trip), doneOf(stored, packing)]).toEqual([true, true])
+    expect(s.todos.value.map((t) => t.value.text).toSorted()).toEqual(['Packing', 'Trip'])
+    expect(stored.map((t) => t.value.text).toSorted()).toEqual(['Packing', 'Trip'])
+  })
+
   it('adds nothing and keeps the parent finished when it cannot be reopened', async () => {
     signIn()
     const s = await store()

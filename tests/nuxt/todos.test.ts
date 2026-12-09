@@ -527,6 +527,20 @@ describe('moving tasks in and out of main tasks', () => {
     expect(s.todos.value.find((t) => t.rkey === milk)?.value.list).toBe(other)
   })
 
+  it('moves a task to the chosen place in another list when the task it should join is gone', async () => {
+    const s = await store()
+    const home = s.activeListId.value
+    const other = (await s.addList('Errands'))!
+    await s.addTodo('Cheese', { listId: other })
+    await s.addTodo('Bread', { listId: other })
+    const milk = (await s.addTodo('Milk', { listId: home }))!
+    await s.transferTodo(milk, other, 1, 'gone')
+    const moved = s.todos.value.find((t) => t.rkey === milk)?.value
+    expect(moved?.list).toBe(other)
+    expect(moved).not.toHaveProperty('parent')
+    expect(textsUnder(s, undefined)).toEqual(['Bread', 'Milk', 'Cheese'])
+  })
+
   it('keeps the stored main task when saving a new one fails, so a retry saves it', async () => {
     const s = await store()
     const trip = (await s.addTodo('Trip'))!
@@ -603,6 +617,72 @@ describe('moving tasks in and out of main tasks', () => {
     expect(new Map(s.todos.value.map((t) => [t.rkey, [t.value.order, t.value.done, t.value.parent]]))).toEqual(before)
     const stored = await table.toArray()
     expect(stored.find((t) => t.rkey === trip)?.value.done).toBe(true)
+  })
+
+  it('only rolls back the tasks a failed placement wrote', async () => {
+    const s = await store()
+    const trip = (await s.addTodo('Trip'))!
+    const bread = (await s.addTodo('Bread'))!
+    const tickets = (await s.addTodo('Tickets'))!
+    const table = getDb().todos
+    const put = table.put.bind(table)
+    let refreshed = false
+    const spy = vi.spyOn(table, 'put').mockImplementation((row) => {
+      if (row.rkey !== tickets) return put(row)
+      if (!refreshed) {
+        refreshed = true
+        s.todos.value = s.todos.value.map((t) =>
+          t.rkey === bread ? { ...t, value: { ...t.value, text: 'Rye bread' } } : t,
+        )
+      }
+      return Dexie.Promise.reject(new Error('disk full'))
+    })
+    try {
+      await expect(s.placeTodo(tickets, trip, 0)).rejects.toThrow('disk full')
+    } finally {
+      spy.mockRestore()
+    }
+    expect(s.todos.value.find((t) => t.rkey === bread)?.value.text).toBe('Rye bread')
+    expect(s.todos.value.find((t) => t.rkey === tickets)?.value).not.toHaveProperty('parent')
+  })
+
+  it('shows what is stored when undoing a failed placement fails too', async () => {
+    const s = await store()
+    const trip = (await s.addTodo('Trip'))!
+    await s.addTodo('Passport', { parent: trip })
+    const tickets = (await s.addTodo('Tickets'))!
+    const table = getDb().todos
+    const put = table.put.bind(table)
+    let writes = 0
+    const spy = vi.spyOn(table, 'put').mockImplementation((row) => {
+      if (row.rkey === tickets && ++writes > 1) return Dexie.Promise.reject(new Error('disk full'))
+      return put(row)
+    })
+    try {
+      await expect(s.placeTodo(tickets, trip, 0)).rejects.toThrow('disk full')
+    } finally {
+      spy.mockRestore()
+    }
+    const stored = await table.get(tickets)
+    expect(s.todos.value.find((t) => t.rkey === tickets)?.value).toEqual(stored?.value)
+  })
+
+  it('leaves tasks of other lists alone when a task with a stale link to them moves or is deleted', async () => {
+    const s = await store()
+    const home = s.activeListId.value
+    const trip = (await s.addTodo('Trip', { listId: home }))!
+    const other = (await s.addList('Errands'))!
+    const shop = (await s.addList('Shop'))!
+    await getDb().todos.put({
+      rkey: 'stray',
+      value: { list: other, text: 'Stray', done: false, parent: trip, order: 0, createdAt: new Date(0).toISOString() },
+      synced: true,
+    })
+    await s.refresh()
+    await s.moveTodo(trip, shop)
+    expect(s.todos.value.find((t) => t.rkey === 'stray')?.value.list).toBe(other)
+    await s.removeTodo(trip)
+    expect(s.todos.value.map((t) => t.value.text)).toEqual(['Stray'])
   })
 
   it('removes tasks that point at each other after a sync without looping', async () => {

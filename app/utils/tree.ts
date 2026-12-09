@@ -50,7 +50,9 @@ export function depthOrder(parents: Map<string, string | null>, keys: string[]):
   const children = new Map<string | null, string[]>()
   for (const rkey of keys) {
     const parent = parents.get(rkey) ?? null
-    children.set(parent, [...(children.get(parent) ?? []), rkey])
+    const bucket = children.get(parent)
+    if (bucket) bucket.push(rkey)
+    else children.set(parent, [rkey])
   }
   const ordered: { depth: number; rkey: string }[] = []
   const stack = (children.get(null) ?? []).toReversed().map((rkey) => ({ depth: 0, rkey }))

@@ -65,6 +65,20 @@ describe('depthOrder with a very deep chain', () => {
   })
 })
 
+describe('depthOrder with a very wide list', () => {
+  it('orders many main tasks in linear time', () => {
+    const roots = Array.from({ length: 200_000 }, (_, index) => node(`t${index}`))
+    const started = performance.now()
+    const ordered = depthOrder(
+      resolveParents(roots),
+      roots.map((row) => row.rkey),
+    )
+    expect(performance.now() - started).toBeLessThan(2000)
+    expect(ordered.map((row) => row.rkey).slice(0, 3)).toEqual(['t0', 't1', 't2'])
+    expect(ordered.at(-1)).toEqual({ depth: 0, rkey: 't199999' })
+  })
+})
+
 describe('foldTrail', () => {
   it('keeps short trails whole', () => {
     expect(foldTrail(['a', 'b', 'c'])).toEqual(['a', 'b', 'c'])

@@ -348,6 +348,26 @@ describe('TaskList', () => {
     expect(wrapper.find('[role="status"]').text()).not.toContain('subtask')
   })
 
+  it('tells the user and keeps the order when reordering a main task fails', async () => {
+    signIn()
+    const todos = await inSetup(() => useTodos())
+    await todos.load()
+    const second = (await todos.addTodo('Second'))!
+    await todos.addTodo('First')
+    const wrapper = await mountSuspended(TaskList, { props: { listId: todos.activeListId.value } })
+    const spy = rejectPutsOf(second)
+
+    await wrapper.findAll('[data-drag-handle]')[1]!.trigger('keydown', { key: 'ArrowUp' })
+
+    await vi.waitFor(() =>
+      expect(useToast().toasts.value.map((toast) => toast.title)).toContain("Couldn't move Second. Try again."),
+    )
+    spy.mockRestore()
+    await vi.waitFor(() =>
+      expect(wrapper.findAll('.todo-text').map((node) => node.text())).toEqual(['First', 'Second']),
+    )
+  })
+
   it('removes the preview of a keyboard move of a subtask when saving it fails', async () => {
     signIn()
     const todos = await inSetup(() => useTodos())

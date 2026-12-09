@@ -5,7 +5,7 @@ const isLoggedIn = useIsLoggedIn()
 
 <template>
   <header class="border-default sticky top-0 z-40 border-b bg-(--ui-bg)/80 pt-[env(safe-area-inset-top)] backdrop-blur">
-    <div class="mx-auto flex h-14 max-w-5xl items-center gap-2 px-4">
+    <div class="page-width flex h-14 items-center gap-2">
       <NuxtLink to="/" class="flex items-center gap-2 rounded-md font-semibold tracking-tight">
         <Logo :size="26" decorative />
         <span>Skytick</span>

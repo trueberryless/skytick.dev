@@ -185,3 +185,61 @@ test('offers three views with a preview each', async ({ page }) => {
   await expect(group.getByRole('radio', { name: 'Focus', exact: true })).toBeChecked()
   await expect(page.getByText('Your settings are saved on this device.', { exact: false })).toBeVisible()
 })
+
+async function boxOf(page: Page, selector: string) {
+  return (await page.locator(selector).first().boundingBox())!
+}
+
+test('lets the board use the width of large screens and keeps the logo on the first column', async ({ page }) => {
+  await chooseView(page, 'Focus')
+  await page.goto('/')
+  await addList(page, 'Work')
+  await addList(page, 'Life goals')
+  await chooseView(page, 'Board')
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  await page.goto('/')
+  await expect(page.locator('[data-board-column]')).toHaveCount(3)
+
+  const [logo, firstColumn, main] = await Promise.all([
+    boxOf(page, 'header a'),
+    boxOf(page, '[data-board-column]'),
+    boxOf(page, '#main-content > div'),
+  ])
+  expect(Math.abs(logo.x - firstColumn.x)).toBeLessThan(1)
+  expect(main.width).toBeGreaterThan(1800)
+  const widths = await page
+    .locator('[data-board-column]')
+    .evaluateAll((columns) => columns.map((board) => board.getBoundingClientRect().width))
+  expect(widths).toEqual([384, 384, 384])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+
+  await page.setViewportSize({ width: 1024, height: 768 })
+  const narrow = await page
+    .locator('[data-board-column]')
+    .evaluateAll((columns) => columns.map((board) => board.getBoundingClientRect().width))
+  expect(narrow).toEqual([288, 288, 288])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  expect(Math.abs((await boxOf(page, 'header a')).x - (await boxOf(page, '[data-board-column]')).x)).toBeLessThan(1)
+})
+
+test('gives the lists view more room on large screens and keeps focus and settings at reading width', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  await page.goto('/')
+  await expect(page.getByRole('complementary', { name: 'Lists' })).toBeVisible()
+  const lists = await boxOf(page, '#main-content > div')
+  expect(lists.width).toBe(1120)
+  expect(Math.abs((await boxOf(page, 'header a')).x - lists.x)).toBeLessThan(1)
+
+  await chooseView(page, 'Focus')
+  await page.goto('/')
+  await expect(page.getByRole('textbox', { name: 'Add a task…' })).toBeVisible()
+  expect((await boxOf(page, '#main-content > div')).width).toBe(992)
+
+  await page.goto('/settings')
+  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible()
+  const settings = await boxOf(page, '#main-content > div')
+  expect(settings.width).toBe(992)
+  expect(Math.abs((await boxOf(page, 'header a')).x - settings.x)).toBeLessThan(1)
+})

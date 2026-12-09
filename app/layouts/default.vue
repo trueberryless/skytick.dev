@@ -3,6 +3,9 @@ import { useI18n } from 'vue-i18n'
 
 const route = useRoute()
 const centered = computed(() => route.meta.centered === true)
+const layoutHint = useLayoutHint()
+const { visited } = useVisited()
+const width = computed(() => (route.path === '/' && visited.value ? layoutHint.value : 'page'))
 
 const main = ref<HTMLElement | null>(null)
 
@@ -34,6 +37,7 @@ onMounted(() => {
 
 <template>
   <div
+    :data-width="width"
     class="bg-default isolate flex min-h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-neutral-900 dark:text-neutral-100"
   >
     <a href="#main-content" class="skip-link" @click="skipToContent">{{ $t('a11y.skipToContent') }}</a>
@@ -45,7 +49,7 @@ onMounted(() => {
       id="main-content"
       ref="main"
       tabindex="-1"
-      class="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-6 pb-[calc(var(--bottom-nav-height)+1.5rem)] focus:outline-none md:pb-12"
+      class="page-width flex flex-1 flex-col pt-6 pb-[calc(var(--bottom-nav-height)+1.5rem)] focus:outline-none md:pb-12"
     >
       <div :class="centered ? 'my-auto w-full' : 'w-full'">
         <slot />

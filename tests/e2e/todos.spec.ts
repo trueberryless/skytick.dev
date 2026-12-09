@@ -670,6 +670,8 @@ async function nestChain(page: Page, names: string[]) {
     await select.selectOption({ label: `Subtask of “${names[index - 1]}”` })
     await page.keyboard.press('Escape')
     await expect(details(page)).toBeHidden()
+    await expect.poll(() => subtaskNames(page, names[index - 1]!)).toContain(names[index])
+    await expect(page.getByRole('button', { name: `Open details for “${names[index]}”` })).toHaveCount(1)
   }
 }
 
@@ -729,14 +731,40 @@ test('keeps the task path on the grid and inside a narrow board column', async (
 })
 
 test('marks the list name as a link back home without needing hover', async ({ page }) => {
+  await nestChain(page, ['Trip', 'Bags', 'Socks'])
+  await page.getByRole('button', { name: /^Open Bags as a list/ }).click()
+  await expect(openedTask(page, 'Bags')).toBeVisible()
+  await page.getByRole('button', { name: 'Open details for “Socks”' }).click()
+  await details(page).getByRole('button', { name: 'Open as list' }).click()
+  await expect(openedTask(page, 'Socks')).toBeFocused()
+  const home = page.getByRole('link', { name: 'All tasks in Tasks' })
+  await expect(home).toHaveCSS('text-decoration-line', 'underline')
+  await home.focus()
+  await page.keyboard.press('Enter')
+  await expect(page).not.toHaveURL(/\?task=/)
+  await expect(home).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Open details for “Bags”' })).toBeFocused()
+})
+
+test('opens a link to a task even when another list is selected', async ({ page }) => {
   await nestChain(page, ['Trip', 'Bags'])
   await page.getByRole('button', { name: 'Open details for “Trip”' }).click()
   await details(page).getByRole('button', { name: 'Open as list' }).click()
-  const home = page.getByRole('link', { name: 'All tasks in Tasks' })
-  await expect(home).toHaveCSS('text-decoration-line', 'underline')
-  await home.click()
+  await expect(openedTask(page, 'Trip')).toBeVisible()
+  const link = page.url()
+
+  const nav = page.getByRole('navigation', { name: 'Lists' })
+  await nav.getByRole('button', { name: 'New list' }).click()
+  const name = nav.getByRole('textbox', { name: 'List name' })
+  await name.fill('Work')
+  await name.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Work', level: 1 })).toBeVisible()
   await expect(page).not.toHaveURL(/\?task=/)
-  await expect(home).toHaveCount(0)
+
+  await page.goto(link)
+  await expect(openedTask(page, 'Trip')).toBeVisible()
+  await expect(page).toHaveURL(/\?task=/)
+  await expect(page.getByRole('heading', { name: 'Tasks', level: 1 })).toBeVisible()
 })
 
 test('keeps a long main task inside the details panel', async ({ page }) => {

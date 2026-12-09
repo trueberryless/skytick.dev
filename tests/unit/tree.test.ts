@@ -53,6 +53,18 @@ describe('depthOrder', () => {
   })
 })
 
+describe('depthOrder with a very deep chain', () => {
+  it('walks a chain deeper than the call stack allows', () => {
+    const chain = Array.from({ length: 50_000 }, (_, index) => node(`t${index}`, index ? `t${index - 1}` : undefined))
+    const ordered = depthOrder(
+      resolveParents(chain),
+      chain.map((row) => row.rkey),
+    )
+    expect(ordered).toHaveLength(50_000)
+    expect(ordered.at(-1)).toEqual({ depth: 49_999, rkey: 't49999' })
+  })
+})
+
 describe('foldTrail', () => {
   it('keeps short trails whole', () => {
     expect(foldTrail(['a', 'b', 'c'])).toEqual(['a', 'b', 'c'])

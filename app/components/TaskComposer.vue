@@ -30,6 +30,9 @@ const label = computed(() => {
   const list = props.compact ? activeLists.value.find((l) => l.rkey === props.listId) : undefined
   return list ? t('todo.addTo', { list: list.value.name }) : t('todo.add')
 })
+watch(parent, (task) => {
+  if (task) rule.value = null
+})
 const summary = computed(() => (rule.value ? describeRule(rule.value, t, current.value) : ''))
 const dueText = computed(() => {
   if (!dueOn.value) return ''

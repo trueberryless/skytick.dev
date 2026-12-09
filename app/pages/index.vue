@@ -7,7 +7,7 @@ useHead(() => ({ title: 'Skytick' }))
 const { visited } = useVisited()
 
 const { ready, activeListId, activeLists, addList, setActiveList, todos, toggleStar } = useTodos()
-const { focused, focusTask } = useFocusedTask()
+const { focused, focusNear, focusTask } = useFocusedTask()
 const toast = useToast()
 const { flags, dismiss } = useAdaptive()
 const details = useTaskDetails()
@@ -42,14 +42,21 @@ watch(
 const focusedRow = computed(() => (focused.value ? todos.value.find((x) => x.rkey === focused.value) : undefined))
 
 watch(
-  [focused, focusedRow, activeListId, view, ready],
+  [focusedRow, view, ready],
   () => {
     if (!ready.value || !focused.value) return
     const row = focusedRow.value
-    if (!row || (view.value !== 'board' && row.value.list !== activeListId.value)) void focusTask(null, false)
+    if (!row) return void focusTask(null, false)
+    if (view.value !== 'board' && row.value.list !== activeListId.value) setActiveList(row.value.list)
   },
   { immediate: true },
 )
+
+watch(activeListId, (listId, previous) => {
+  const row = focusedRow.value
+  if (!previous || !row || view.value === 'board') return
+  if (row.value.list !== listId) void focusTask(null, false)
+})
 
 function zoomFocused() {
   withFocused(async (rkey) => {
@@ -68,7 +75,7 @@ async function zoomOut() {
     row.value.parent && todos.value.some((x) => x.rkey === row.value.parent) ? row.value.parent : null,
     false,
   )
-  document.querySelector<HTMLElement>(`[data-todo="${row.rkey}"] .task-title`)?.focus()
+  focusNear(row.rkey)
 }
 
 watch(shortcutHelp, (open) => {

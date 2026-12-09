@@ -166,6 +166,7 @@
     "nestInto": "Unteraufgabe von „{parent}“",
     "announceNested": "{text} ist jetzt eine Unteraufgabe von {parent}.",
     "announceUnnested": "{text} ist jetzt eine Hauptaufgabe.",
+    "moveFailed": "{text} konnte nicht verschoben werden. Versuch es noch einmal.",
     "addTo": "Aufgabe zu {list} hinzufügen",
     "openSubtasks": "{text} als Liste öffnen, {done} von {total} Unteraufgaben erledigt",
     "addSubtaskTo": "Unteraufgabe zu {parent} hinzufügen",

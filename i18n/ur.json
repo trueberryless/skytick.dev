@@ -166,6 +166,7 @@
     "nestInto": "“{parent}” کا ذیلی کام",
     "announceNested": "{text} اب {parent} کا ذیلی کام ہے۔",
     "announceUnnested": "{text} اب ایک مرکزی کام ہے۔",
+    "moveFailed": "{text} منتقل نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
     "addTo": "{list} میں کام شامل کریں",
     "openSubtasks": "{text} کو فہرست کے طور پر کھولیں، {total} میں سے {done} ذیلی کام مکمل",
     "addSubtaskTo": "{parent} میں ذیلی کام شامل کریں",

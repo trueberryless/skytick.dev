@@ -166,6 +166,7 @@
     "nestInto": "Subtarefa de “{parent}”",
     "announceNested": "{text} agora é uma subtarefa de {parent}.",
     "announceUnnested": "{text} agora é uma tarefa principal.",
+    "moveFailed": "Não foi possível mover {text}. Tente de novo.",
     "addTo": "Adicionar uma tarefa a {list}",
     "openSubtasks": "Abrir {text} como lista, {done} de {total} subtarefas feitas",
     "addSubtaskTo": "Adicionar uma subtarefa a {parent}",

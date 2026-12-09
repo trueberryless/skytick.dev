@@ -68,6 +68,7 @@ export function useZooming() {
 export function useFocusedTask() {
   const router = useRouter()
   const zooming = useZooming()
+  const { todos } = useTodos()
   const route = computed(() => router.currentRoute.value)
   const focused = computed(() => {
     const value = route.value.query[FOCUS_QUERY]
@@ -118,5 +119,20 @@ export function useFocusedTask() {
     })
   }
 
-  return { focusTask, focused, hrefFor }
+  function focusNear(rkey: string | null) {
+    const seen = new Set<string>()
+    let key = rkey
+    while (key && !seen.has(key)) {
+      seen.add(key)
+      const title = document.querySelector<HTMLElement>(`[data-todo="${key}"] .task-title`)
+      if (title) return title.focus()
+      key = todos.value.find((x) => x.rkey === key)?.value.parent ?? null
+    }
+    const fallback =
+      document.querySelector<HTMLElement>('[data-trail-current]') ??
+      document.querySelector<HTMLElement>('#add-todo, .composer input')
+    fallback?.focus()
+  }
+
+  return { focusNear, focusTask, focused, hrefFor }
 }

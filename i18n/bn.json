@@ -166,6 +166,7 @@
     "nestInto": "“{parent}”-এর উপকাজ",
     "announceNested": "{text} এখন {parent}-এর একটি উপকাজ।",
     "announceUnnested": "{text} এখন একটি মূল কাজ।",
+    "moveFailed": "{text} সরানো যায়নি। আবার চেষ্টা করুন।",
     "addTo": "{list}-এ কাজ যোগ করুন",
     "openSubtasks": "{text} তালিকা হিসেবে খুলুন, {total}টির মধ্যে {done}টি উপ-কাজ সম্পন্ন",
     "addSubtaskTo": "{parent}-এ একটি উপ-কাজ যোগ করুন",

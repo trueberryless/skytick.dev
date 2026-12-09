@@ -166,6 +166,7 @@
     "nestInto": "„{parent}” részfeladata",
     "announceNested": "{text} mostantól {parent} részfeladata.",
     "announceUnnested": "{text} mostantól fő feladat.",
+    "moveFailed": "Nem sikerült áthelyezni: {text}. Próbáld újra.",
     "addTo": "Feladat hozzáadása: {list}",
     "openSubtasks": "{text} megnyitása listaként, {total} részfeladatból {done} kész",
     "addSubtaskTo": "Részfeladat hozzáadása ehhez: {parent}",

@@ -25,6 +25,19 @@ async function chain<const T extends string[]>(
   return keys as { [K in keyof T]: string }
 }
 
+function stackRows() {
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    let root = this as Element
+    while (root.parentElement) root = root.parentElement
+    const all = Array.from(root.querySelectorAll('[data-todo]'))
+    const own = this.matches('[data-todo]') ? [this] : Array.from(this.querySelectorAll('[data-todo]'))
+    const indexes = own.map((row) => all.indexOf(row)).filter((index) => index >= 0)
+    if (!indexes.length) return new DOMRect(0, 0, 0, 0)
+    const top = Math.min(...indexes) * 40
+    return new DOMRect(0, top, 300, (Math.max(...indexes) + 1) * 40 - top)
+  })
+}
+
 function textsOf(wrapper: { findAll: (selector: string) => { text: () => string }[] }, selector: string) {
   return wrapper.findAll(selector).map((node) => node.text())
 }
@@ -98,6 +111,45 @@ describe('a task opened as a list', () => {
         .toSorted((a, b) => a.value.order! - b.value.order!)
       expect(children.map((t) => t.value.text)).toEqual(['Tickets', 'Passport'])
     })
+  })
+
+  it('drops a repeat that was picked before a task was opened', async () => {
+    const { todos, router } = await setup()
+    const trip = (await todos.addTodo('Trip'))!
+    const wrapper = await mountSuspended(TaskComposer, { props: { listId: todos.activeListId.value } })
+    wrapper
+      .findComponent({ name: 'RecurrencePicker' })
+      .vm.$emit('update:modelValue', { freq: 'daily', interval: 1, startOn: '2026-12-09' })
+    await nextTick()
+    expect(wrapper.find('.list-hint').exists()).toBe(true)
+
+    await router.push({ query: { task: trip } })
+    await vi.waitFor(() => expect(wrapper.findComponent({ name: 'RecurrencePicker' }).exists()).toBe(false))
+    expect(wrapper.find('.list-hint').exists()).toBe(false)
+    await wrapper.find('input[type="text"]').setValue('Tickets')
+    await wrapper.find('form').trigger('submit')
+
+    await vi.waitFor(() => expect(todos.todos.value.find((t) => t.value.text === 'Tickets')?.value.parent).toBe(trip))
+    expect(todos.rules.value).toHaveLength(0)
+  })
+
+  it('saves a pulled-out subtask under the task that was open when the drag started', async () => {
+    const { todos, router } = await setup()
+    const [, packing, clothes, socks] = await chain(todos, ['Trip', 'Packing', 'Clothes', 'Socks'])
+    const wrapper = await mountSuspended(TaskList, {
+      props: { listId: todos.activeListId.value },
+      route: `/?task=${packing}`,
+    })
+    stackRows()
+
+    const handle = wrapper.find(`[data-todo="${socks}"] [data-drag-handle]`)
+    await handle.trigger('pointerdown', { button: 0, clientX: 100, clientY: 60, pointerType: 'mouse' })
+    window.dispatchEvent(new PointerEvent('pointermove', { clientX: 60, clientY: 60 }))
+    window.dispatchEvent(new PointerEvent('pointerup', { clientX: 60, clientY: 60 }))
+    await router.replace({ query: {} })
+
+    await vi.waitFor(() => expect(todos.todos.value.find((t) => t.rkey === socks)?.value.parent).toBe(packing))
+    expect(clothes).toBeTruthy()
   })
 
   it('adds new tasks first inside the opened task', async () => {

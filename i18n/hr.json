@@ -166,6 +166,7 @@
     "nestInto": "Podzadatak zadatka „{parent}“",
     "announceNested": "{text} sada je podzadatak zadatka {parent}.",
     "announceUnnested": "{text} sada je glavni zadatak.",
+    "moveFailed": "{text} nije moguće premjestiti. Pokušaj ponovno.",
     "addTo": "Dodaj zadatak u {list}",
     "openSubtasks": "Otvori {text} kao popis, gotovo {done} od {total} podzadataka",
     "addSubtaskTo": "Dodaj podzadatak u {parent}",

@@ -166,6 +166,7 @@
     "nestInto": "Kazi ndogo ya “{parent}”",
     "announceNested": "{text} sasa ni kazi ndogo ya {parent}.",
     "announceUnnested": "{text} sasa ni kazi kuu.",
+    "moveFailed": "Imeshindikana kuhamisha {text}. Jaribu tena.",
     "addTo": "Ongeza kazi kwenye {list}",
     "openSubtasks": "Fungua {text} kama orodha, kazi ndogo {done} kati ya {total} zimekamilika",
     "addSubtaskTo": "Ongeza kazi ndogo kwenye {parent}",

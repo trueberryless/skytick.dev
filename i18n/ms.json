@@ -166,6 +166,7 @@
     "nestInto": "Subtugasan bagi “{parent}”",
     "announceNested": "{text} kini subtugasan bagi {parent}.",
     "announceUnnested": "{text} kini tugasan utama.",
+    "moveFailed": "Tidak dapat memindahkan {text}. Cuba lagi.",
     "addTo": "Tambah tugasan ke {list}",
     "openSubtasks": "Buka {text} sebagai senarai, {done} daripada {total} subtugas selesai",
     "addSubtaskTo": "Tambah subtugas pada {parent}",

@@ -11,19 +11,21 @@ export function resolveParents(nodes: TreeNode[]): Map<string, string | null> {
     const main = node.parent ? byKey.get(node.parent) : undefined
     parents.set(node.rkey, main && main.list === node.list && main.rkey !== node.rkey ? main.rkey : null)
   }
+  const settled = new Set<string>()
   for (const node of nodes) {
     const path: string[] = []
     const onPath = new Set<string>()
     let current: string | null = node.rkey
-    while (current && !onPath.has(current)) {
+    while (current && !settled.has(current) && !onPath.has(current)) {
       path.push(current)
       onPath.add(current)
       current = parents.get(current) ?? null
     }
-    if (!current) continue
-    const loop = path.slice(path.indexOf(current))
-    const root = loop.toSorted()[0]
-    if (root) parents.set(root, null)
+    if (current && onPath.has(current)) {
+      const root = path.slice(path.indexOf(current)).toSorted()[0]
+      if (root) parents.set(root, null)
+    }
+    for (const key of path) settled.add(key)
   }
   return parents
 }
@@ -51,13 +53,12 @@ export function depthOrder(parents: Map<string, string | null>, keys: string[]):
     children.set(parent, [...(children.get(parent) ?? []), rkey])
   }
   const ordered: { depth: number; rkey: string }[] = []
-  const visit = (parent: string | null, depth: number) => {
-    for (const rkey of children.get(parent) ?? []) {
-      ordered.push({ depth, rkey })
-      visit(rkey, depth + 1)
-    }
+  const stack = (children.get(null) ?? []).toReversed().map((rkey) => ({ depth: 0, rkey }))
+  while (stack.length) {
+    const next = stack.pop()!
+    ordered.push(next)
+    for (const rkey of (children.get(next.rkey) ?? []).toReversed()) stack.push({ depth: next.depth + 1, rkey })
   }
-  visit(null, 0)
   return ordered
 }
 

@@ -166,6 +166,7 @@
     "nestInto": "Subsarcină a „{parent}”",
     "announceNested": "{text} este acum o subsarcină a {parent}.",
     "announceUnnested": "{text} este acum o sarcină principală.",
+    "moveFailed": "{text} nu a putut fi mutat. Încearcă din nou.",
     "addTo": "Adaugă o sarcină în {list}",
     "openSubtasks": "Deschide {text} ca listă, {done} din {total} subsarcini gata",
     "addSubtaskTo": "Adaugă o subsarcină la {parent}",

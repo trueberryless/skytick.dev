@@ -166,6 +166,7 @@
     "nestInto": "งานย่อยของ “{parent}”",
     "announceNested": "{text} เป็นงานย่อยของ {parent} แล้ว",
     "announceUnnested": "{text} เป็นงานหลักแล้ว",
+    "moveFailed": "ย้าย {text} ไม่สำเร็จ ลองอีกครั้ง",
     "addTo": "เพิ่มงานใน {list}",
     "openSubtasks": "เปิด {text} เป็นรายการ งานย่อยเสร็จแล้ว {done} จาก {total}",
     "addSubtaskTo": "เพิ่มงานย่อยใน {parent}",

@@ -15,7 +15,7 @@ const { canUndo, canRedo, undo, redo } = useHistory()
 const { sortOf, setSort } = useSortModes()
 const shareDialog = useShareDialog()
 const { items: navItems, starred: navStarred, setActiveList } = useListNav()
-const { focused, focusTask, hrefFor } = useFocusedTask()
+const { focused, focusNear, focusTask, hrefFor } = useFocusedTask()
 
 const renaming = ref(false)
 const draft = ref('')
@@ -56,7 +56,7 @@ async function goHome(event: MouseEvent) {
   event.preventDefault()
   const from = focused.value
   await focusTask(null, false)
-  document.querySelector<HTMLElement>(`[data-todo="${from}"] .task-title`)?.focus()
+  focusNear(from)
 }
 
 async function startRename() {

@@ -166,6 +166,7 @@
     "nestInto": "Deluppgift till ”{parent}”",
     "announceNested": "{text} är nu en deluppgift till {parent}.",
     "announceUnnested": "{text} är nu en huvuduppgift.",
+    "moveFailed": "Det gick inte att flytta {text}. Försök igen.",
     "addTo": "Lägg till en uppgift i {list}",
     "openSubtasks": "Öppna {text} som lista, {done} av {total} deluppgifter klara",
     "addSubtaskTo": "Lägg till en deluppgift i {parent}",

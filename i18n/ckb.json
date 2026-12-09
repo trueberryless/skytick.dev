@@ -166,6 +166,7 @@
     "nestInto": "ژێرئەرکی “{parent}”",
     "announceNested": "{text} ئێستا ژێرئەرکی {parent}ە.",
     "announceUnnested": "{text} ئێستا ئەرکی سەرەکییە.",
+    "moveFailed": "نەتوانرا {text} بگوازرێتەوە. دووبارە هەوڵ بدەرەوە.",
     "addTo": "زیادکردنی ئەرک بۆ {list}",
     "openSubtasks": "{text} وەک لیست بکەرەوە، {done} لە {total} ئەرکی لاوەکی تەواو بوون",
     "addSubtaskTo": "ئەرکێکی لاوەکی بۆ {parent} زیاد بکە",

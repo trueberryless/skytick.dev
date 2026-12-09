@@ -166,6 +166,7 @@
     "nestInto": "Underopgave til “{parent}”",
     "announceNested": "{text} er nu en underopgave til {parent}.",
     "announceUnnested": "{text} er nu en hovedopgave.",
+    "moveFailed": "{text} kunne ikke flyttes. Prøv igen.",
     "addTo": "Tilføj en opgave til {list}",
     "openSubtasks": "Åbn {text} som liste, {done} af {total} delopgaver færdige",
     "addSubtaskTo": "Tilføj en delopgave til {parent}",

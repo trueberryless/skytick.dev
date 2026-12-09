@@ -517,12 +517,14 @@ describe('moving tasks in and out of main tasks', () => {
 
   it('moves a task into a task of another list', async () => {
     const s = await store()
+    const home = s.activeListId.value
     const other = (await s.addList('Errands'))!
     const shop = (await s.addTodo('Shop', { listId: other }))!
     await s.addTodo('Bread', { listId: other, parent: shop })
-    const milk = (await s.addTodo('Milk'))!
+    const milk = (await s.addTodo('Milk', { listId: home }))!
     await s.transferTodo(milk, other, 0, shop)
     expect(textsUnder(s, shop)).toEqual(['Milk', 'Bread'])
+    expect(s.todos.value.find((t) => t.rkey === milk)?.value.list).toBe(other)
   })
 
   it('keeps the stored main task when saving a new one fails, so a retry saves it', async () => {
@@ -579,6 +581,42 @@ describe('moving tasks in and out of main tasks', () => {
     await s.placeTodo(tickets, null, 2)
     expect(textsUnder(s, undefined)).toEqual(['Trip', 'Milk', 'Tickets'])
     expect(textsUnder(s, trip)).toEqual(['Passport'])
+  })
+
+  it('puts orders back and keeps a finished main task finished when a placement fails', async () => {
+    const s = await store()
+    const trip = (await s.addTodo('Trip'))!
+    await s.addTodo('Passport', { parent: trip })
+    await s.toggleTodo(trip)
+    const tickets = (await s.addTodo('Tickets'))!
+    const before = new Map(s.todos.value.map((t) => [t.rkey, [t.value.order, t.value.done, t.value.parent]]))
+    const table = getDb().todos
+    const put = table.put.bind(table)
+    const spy = vi
+      .spyOn(table, 'put')
+      .mockImplementation((row) => (row.rkey === tickets ? Dexie.Promise.reject(new Error('disk full')) : put(row)))
+    try {
+      await expect(s.placeTodo(tickets, trip, 0)).rejects.toThrow('disk full')
+    } finally {
+      spy.mockRestore()
+    }
+    expect(new Map(s.todos.value.map((t) => [t.rkey, [t.value.order, t.value.done, t.value.parent]]))).toEqual(before)
+    const stored = await table.toArray()
+    expect(stored.find((t) => t.rkey === trip)?.value.done).toBe(true)
+  })
+
+  it('removes tasks that point at each other after a sync without looping', async () => {
+    const s = await store()
+    const list = s.activeListId.value
+    const task = (rkey: string, parent: string) => ({
+      rkey,
+      value: { list, text: rkey, done: false, parent, order: 0, createdAt: new Date(0).toISOString() },
+      synced: true,
+    })
+    await getDb().todos.bulkPut([task('a', 'b'), task('b', 'a')])
+    await s.refresh()
+    await s.removeTodo('a')
+    expect(s.todos.value).toEqual([])
   })
 
   it('undoes a move into a main task in one step', async () => {

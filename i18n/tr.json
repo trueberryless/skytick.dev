@@ -166,6 +166,7 @@
     "nestInto": "“{parent}” görevinin alt görevi",
     "announceNested": "{text} artık {parent} görevinin alt görevi.",
     "announceUnnested": "{text} artık bir ana görev.",
+    "moveFailed": "{text} taşınamadı. Tekrar dene.",
     "addTo": "{list} listesine görev ekle",
     "openSubtasks": "{text} öğesini liste olarak aç, {total} alt görevden {done} tanesi bitti",
     "addSubtaskTo": "{parent} öğesine alt görev ekle",

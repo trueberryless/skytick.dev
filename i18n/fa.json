@@ -166,6 +166,7 @@
     "nestInto": "زیرکارِ «{parent}»",
     "announceNested": "{text} اکنون زیرکارِ {parent} است.",
     "announceUnnested": "{text} اکنون یک کار اصلی است.",
+    "moveFailed": "جابه‌جا کردن {text} ممکن نشد. دوباره تلاش کنید.",
     "addTo": "افزودن کار به {list}",
     "openSubtasks": "باز کردن {text} به‌صورت فهرست، {done} از {total} زیرکار انجام شده",
     "addSubtaskTo": "افزودن زیرکار به {parent}",

@@ -8,7 +8,7 @@ const ROOMY_PX = 448
 const props = defineProps<{ listId: string }>()
 
 const { todos, activeLists } = useTodos()
-const { focused, focusTask, hrefFor } = useFocusedTask()
+const { focused, focusNear, focusTask, hrefFor } = useFocusedTask()
 const details = useTaskDetails()
 const nav = useTemplateRef<HTMLElement>('nav')
 const { width } = useElementSize(nav)
@@ -40,8 +40,7 @@ const upName = computed(
 async function go(rkey: string | null) {
   const from = current.value?.rkey
   await focusTask(rkey, false)
-  const row = from ? document.querySelector<HTMLElement>(`[data-todo="${from}"] .task-title`) : null
-  ;(row ?? document.querySelector<HTMLElement>('[data-trail-current]'))?.focus()
+  focusNear(from ?? null)
 }
 
 function follow(event: MouseEvent, rkey: string) {

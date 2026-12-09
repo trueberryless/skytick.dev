@@ -166,6 +166,7 @@
     "nestInto": "Dílčí úkol úkolu „{parent}“",
     "announceNested": "{text} je teď dílčím úkolem úkolu {parent}.",
     "announceUnnested": "{text} je teď hlavní úkol.",
+    "moveFailed": "{text} se nepodařilo přesunout. Zkuste to znovu.",
     "addTo": "Přidat úkol do {list}",
     "openSubtasks": "Otevřít {text} jako seznam, hotovo {done} z {total} podúkolů",
     "addSubtaskTo": "Přidat podúkol k {parent}",

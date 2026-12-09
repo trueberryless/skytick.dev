@@ -166,6 +166,7 @@
     "nestInto": "Subtasca de «{parent}»",
     "announceNested": "{text} ara és una subtasca de {parent}.",
     "announceUnnested": "{text} ara és una tasca principal.",
+    "moveFailed": "No s'ha pogut moure {text}. Torna-ho a provar.",
     "addTo": "Afegeix una tasca a {list}",
     "openSubtasks": "Obre {text} com a llista, {done} de {total} subtasques fetes",
     "addSubtaskTo": "Afegeix una subtasca a {parent}",

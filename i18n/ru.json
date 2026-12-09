@@ -166,6 +166,7 @@
     "nestInto": "Подзадача «{parent}»",
     "announceNested": "{text} теперь подзадача {parent}.",
     "announceUnnested": "{text} теперь основная задача.",
+    "moveFailed": "Не удалось переместить «{text}». Попробуйте ещё раз.",
     "addTo": "Добавить задачу в {list}",
     "openSubtasks": "Открыть «{text}» как список, выполнено {done} из {total} подзадач",
     "addSubtaskTo": "Добавить подзадачу в «{parent}»",

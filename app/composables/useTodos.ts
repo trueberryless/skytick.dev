@@ -231,9 +231,11 @@ export function useTodos() {
       ...(options.starred || (options.listId ?? activeListId.value) === STARRED_VIEW ? { starred: true } : {}),
       createdAt: stamp(),
     }
-    await reopenParentOf(value, value.createdAt)
-    setTodo(rkey, value)
-    await save('todo', rkey, value)
+    await withRollback(listId, async () => {
+      await reopenParentOf(value, value.createdAt)
+      setTodo(rkey, value)
+      await save('todo', rkey, value)
+    })
     await bumpCreated()
     return rkey
   }
@@ -486,7 +488,13 @@ export function useTodos() {
       const now = stamp()
       for (const rkey of touched) {
         const value = before.get(rkey)
-        if (!value) continue
+        if (!value) {
+          todos.value = todos.value.filter((x) => x.rkey !== rkey)
+          await getDb()
+            .todos.delete(rkey)
+            .catch(() => {})
+          continue
+        }
         const restored: TodoValue = { ...value, updatedAt: now }
         setTodo(rkey, restored)
         try {

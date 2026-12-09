@@ -46,7 +46,9 @@
     "openTodo": "Fokussierte Aufgabe öffnen",
     "renameList": "Liste umbenennen",
     "shareList": "Liste teilen",
-    "cycleView": "Ansicht wechseln"
+    "cycleView": "Ansicht wechseln",
+    "openAsList": "Aufgabe als Liste öffnen",
+    "up": "Eine Ebene nach oben"
   },
   "history": {
     "undo": "Rückgängig",
@@ -165,7 +167,15 @@
     "announceNested": "{text} ist jetzt eine Unteraufgabe von {parent}.",
     "announceUnnested": "{text} ist jetzt eine Hauptaufgabe.",
     "moveFailed": "{text} konnte nicht verschoben werden. Versuch es noch einmal.",
-    "addTo": "Aufgabe zu {list} hinzufügen"
+    "addTo": "Aufgabe zu {list} hinzufügen",
+    "openSubtasks": "{text} als Liste öffnen, {done} von {total} Unteraufgaben erledigt",
+    "addSubtaskTo": "Unteraufgabe zu {parent} hinzufügen",
+    "emptySubtasks": "Noch keine Unteraufgaben",
+    "emptySubtasksBody": "Füge oben den ersten Schritt hinzu.",
+    "trail": "Aufgabenpfad",
+    "trailUp": "Zurück zu {parent}",
+    "trailRoot": "Alle Aufgaben in {list}",
+    "trailMore": "Weitere Aufgaben im Pfad"
   },
   "lists": {
     "defaultName": "Aufgaben",
@@ -514,7 +524,8 @@
     "parent": "Zurück zur Hauptaufgabe",
     "mainTask": "Hauptaufgabe",
     "notSubtask": "Keine Unteraufgabe",
-    "created": "Hinzugefügt am {date}"
+    "created": "Hinzugefügt am {date}",
+    "openAsList": "Als Liste öffnen"
   },
   "share": {
     "open": "Teilen…",

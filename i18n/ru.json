@@ -46,7 +46,9 @@
     "openTodo": "Открыть выбранную задачу",
     "renameList": "Переименовать список",
     "shareList": "Поделиться списком",
-    "cycleView": "Сменить вид"
+    "cycleView": "Сменить вид",
+    "openAsList": "Открыть задачу как список",
+    "up": "На уровень выше"
   },
   "history": {
     "undo": "Отменить",
@@ -165,7 +167,15 @@
     "announceNested": "{text} теперь подзадача {parent}.",
     "announceUnnested": "{text} теперь основная задача.",
     "moveFailed": "Не удалось переместить «{text}». Попробуйте ещё раз.",
-    "addTo": "Добавить задачу в {list}"
+    "addTo": "Добавить задачу в {list}",
+    "openSubtasks": "Открыть «{text}» как список, выполнено {done} из {total} подзадач",
+    "addSubtaskTo": "Добавить подзадачу в «{parent}»",
+    "emptySubtasks": "Подзадач пока нет",
+    "emptySubtasksBody": "Добавьте первый шаг выше.",
+    "trail": "Путь задачи",
+    "trailUp": "Назад к «{parent}»",
+    "trailRoot": "Все задачи в «{list}»",
+    "trailMore": "Другие задачи в пути"
   },
   "lists": {
     "defaultName": "Задачи",
@@ -514,7 +524,8 @@
     "parent": "Назад к основной задаче",
     "mainTask": "Основная задача",
     "notSubtask": "Не подзадача",
-    "created": "Добавлено {date}"
+    "created": "Добавлено {date}",
+    "openAsList": "Открыть как список"
   },
   "share": {
     "open": "Поделиться…",

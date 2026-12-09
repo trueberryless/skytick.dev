@@ -46,7 +46,9 @@
     "openTodo": "Buksan ang napiling gawain",
     "renameList": "Palitan ang pangalan ng listahan",
     "shareList": "Ibahagi ang listahan",
-    "cycleView": "Palitan ang view"
+    "cycleView": "Palitan ang view",
+    "openAsList": "Buksan ang gawain bilang listahan",
+    "up": "Umakyat ng isang antas"
   },
   "history": {
     "undo": "I-undo",
@@ -165,7 +167,15 @@
     "announceNested": "Subtask na ng {parent} ang {text}.",
     "announceUnnested": "Pangunahing gawain na ang {text}.",
     "moveFailed": "Hindi mailipat ang {text}. Subukan ulit.",
-    "addTo": "Magdagdag ng gawain sa {list}"
+    "addTo": "Magdagdag ng gawain sa {list}",
+    "openSubtasks": "Buksan ang {text} bilang listahan, {done} sa {total} subtask ang tapos",
+    "addSubtaskTo": "Magdagdag ng subtask sa {parent}",
+    "emptySubtasks": "Wala pang subtask",
+    "emptySubtasksBody": "Idagdag ang unang hakbang sa itaas.",
+    "trail": "Daanan ng gawain",
+    "trailUp": "Bumalik sa {parent}",
+    "trailRoot": "Lahat ng gawain sa {list}",
+    "trailMore": "Iba pang gawain sa daanan"
   },
   "lists": {
     "defaultName": "Mga gawain",
@@ -514,7 +524,8 @@
     "parent": "Bumalik sa pangunahing gawain",
     "mainTask": "Pangunahing gawain",
     "notSubtask": "Hindi subtask",
-    "created": "Idinagdag noong {date}"
+    "created": "Idinagdag noong {date}",
+    "openAsList": "Buksan bilang listahan"
   },
   "share": {
     "open": "Ibahagi…",

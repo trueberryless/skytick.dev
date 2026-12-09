@@ -46,7 +46,9 @@
     "openTodo": "Obre la tasca seleccionada",
     "renameList": "Canvia el nom de la llista",
     "shareList": "Comparteix la llista",
-    "cycleView": "Canvia la vista"
+    "cycleView": "Canvia la vista",
+    "openAsList": "Obre la tasca com a llista",
+    "up": "Puja un nivell"
   },
   "history": {
     "undo": "Desfés",
@@ -165,7 +167,15 @@
     "announceNested": "{text} ara és una subtasca de {parent}.",
     "announceUnnested": "{text} ara és una tasca principal.",
     "moveFailed": "No s'ha pogut moure {text}. Torna-ho a provar.",
-    "addTo": "Afegeix una tasca a {list}"
+    "addTo": "Afegeix una tasca a {list}",
+    "openSubtasks": "Obre {text} com a llista, {done} de {total} subtasques fetes",
+    "addSubtaskTo": "Afegeix una subtasca a {parent}",
+    "emptySubtasks": "Encara no hi ha subtasques",
+    "emptySubtasksBody": "Afegeix el primer pas a dalt.",
+    "trail": "Camí de la tasca",
+    "trailUp": "Torna a {parent}",
+    "trailRoot": "Totes les tasques de {list}",
+    "trailMore": "Més tasques del camí"
   },
   "lists": {
     "defaultName": "Tasques",
@@ -514,7 +524,8 @@
     "parent": "Torna a la tasca principal",
     "mainTask": "Tasca principal",
     "notSubtask": "No és una subtasca",
-    "created": "Afegida el {date}"
+    "created": "Afegida el {date}",
+    "openAsList": "Obre com a llista"
   },
   "share": {
     "open": "Comparteix…",

@@ -46,7 +46,9 @@
     "openTodo": "Seçili görevi aç",
     "renameList": "Listeyi yeniden adlandır",
     "shareList": "Listeyi paylaş",
-    "cycleView": "Görünümü değiştir"
+    "cycleView": "Görünümü değiştir",
+    "openAsList": "Görevi liste olarak aç",
+    "up": "Bir seviye yukarı"
   },
   "history": {
     "undo": "Geri al",
@@ -165,7 +167,15 @@
     "announceNested": "{text} artık {parent} görevinin alt görevi.",
     "announceUnnested": "{text} artık bir ana görev.",
     "moveFailed": "{text} taşınamadı. Tekrar dene.",
-    "addTo": "{list} listesine görev ekle"
+    "addTo": "{list} listesine görev ekle",
+    "openSubtasks": "{text} öğesini liste olarak aç, {total} alt görevden {done} tanesi bitti",
+    "addSubtaskTo": "{parent} öğesine alt görev ekle",
+    "emptySubtasks": "Henüz alt görev yok",
+    "emptySubtasksBody": "İlk adımı yukarıdan ekle.",
+    "trail": "Görev yolu",
+    "trailUp": "{parent} öğesine dön",
+    "trailRoot": "{list} içindeki tüm görevler",
+    "trailMore": "Yoldaki diğer görevler"
   },
   "lists": {
     "defaultName": "Görevler",
@@ -514,7 +524,8 @@
     "parent": "Ana göreve dön",
     "mainTask": "Ana görev",
     "notSubtask": "Alt görev değil",
-    "created": "Eklenme: {date}"
+    "created": "Eklenme: {date}",
+    "openAsList": "Liste olarak aç"
   },
   "share": {
     "open": "Paylaş…",

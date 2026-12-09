@@ -128,19 +128,19 @@ describe('TaskList', () => {
     await vi.waitFor(() => expect(wrapper.find('[role="status"]').text()).toBe('Tickets is now a subtask of Trip.'))
   })
 
-  it('puts a task back and announces nothing when its target becomes a subtask during the drop', async () => {
+  it('puts a task back and announces nothing when its target moves into it during the drop', async () => {
     signIn()
     const todos = await inSetup(() => useTodos())
     await todos.load()
-    const home = (await todos.addTodo('Home'))!
-    await todos.addTodo('Tickets')
+    await todos.addTodo('Home')
+    const tickets = (await todos.addTodo('Tickets'))!
     const trip = (await todos.addTodo('Trip'))!
     const wrapper = await mountSuspended(TaskList, { props: { listId: todos.activeListId.value } })
     stackRows()
 
     const handles = wrapper.findAll('[data-drag-handle]')
     await dragHandle(handles[1]!, { x: 10, y: rowCenter(1) }, { x: 10, y: rowCenter(0) })
-    await todos.setParent(trip, home)
+    await todos.setParent(trip, tickets)
 
     await vi.waitFor(() => expect(wrapper.find('.task-item-nested').exists()).toBe(false))
     await vi.waitFor(() => {
@@ -208,12 +208,13 @@ describe('TaskList', () => {
     expect(storedRoot(todos, 'Tickets')).toBe(true)
   })
 
-  it('does not nest a task that has subtasks of its own', async () => {
+  it('folds the subtasks of a dragged task into a counter while it hovers over another task', async () => {
     signIn()
     const todos = await inSetup(() => useTodos())
     await todos.load()
     const bags = (await todos.addTodo('Bags'))!
     await todos.addTodo('Socks', { parent: bags })
+    await todos.addTodo('Shirts', { parent: bags })
     await todos.addTodo('Trip')
     const wrapper = await mountSuspended(TaskList, { props: { listId: todos.activeListId.value } })
     stackRows()
@@ -222,11 +223,51 @@ describe('TaskList', () => {
     await handle.trigger('pointerdown', { button: 0, clientX: 10, clientY: rowCenter(1), pointerType: 'mouse' })
     window.dispatchEvent(new PointerEvent('pointermove', { clientX: 10, clientY: rowCenter(0) }))
     await nextTick()
-    expect(wrapper.find('.task-nest-badge').exists()).toBe(false)
+    expect(wrapper.find('.task-item-folded').exists()).toBe(true)
+    expect(wrapper.find('.task-item-folded [data-task-depth]').attributes('aria-label')).toBe(
+      'Open Bags as a list, 0 of 2 subtasks done',
+    )
     window.dispatchEvent(new PointerEvent('pointerup', { clientX: 10, clientY: rowCenter(0) }))
 
-    await vi.waitFor(() => expect(wrapper.find('.task-item-lifted').exists()).toBe(false))
-    expect(storedRoot(todos, 'Bags')).toBe(true)
+    await vi.waitFor(() => expect(parentOf(todos, 'Bags')).toBe('Trip'))
+    expect(parentOf(todos, 'Socks')).toBe('Bags')
+    await vi.waitFor(() => expect(wrapper.find('[data-todo] [data-task-depth]').text()).toBe('0/2'))
+  })
+
+  it('drops a task into a subtask so it disappears into the counter of that subtask', async () => {
+    signIn()
+    const todos = await inSetup(() => useTodos())
+    await todos.load()
+    await todos.addTodo('Socks')
+    const trip = (await todos.addTodo('Trip'))!
+    await todos.addTodo('Bags', { parent: trip })
+    const wrapper = await mountSuspended(TaskList, { props: { listId: todos.activeListId.value } })
+    stackRows()
+
+    const handle = wrapper.findAll('[data-drag-handle]').at(-1)!
+    await dragHandle(handle, { x: 10, y: rowCenter(2) }, { x: 10, y: rowCenter(1) })
+
+    await vi.waitFor(() => expect(parentOf(todos, 'Socks')).toBe('Bags'))
+    await vi.waitFor(() => expect(wrapper.find('[role="status"]').text()).toBe('Socks is now a subtask of Bags.'))
+    expect(wrapper.findAll('.todo-text').map((node) => node.text())).toEqual(['Trip', 'Bags'])
+    expect(wrapper.find('[data-task-depth]').text()).toBe('0/1')
+  })
+
+  it('moves a subtask into another subtask by dropping it onto its middle', async () => {
+    signIn()
+    const todos = await inSetup(() => useTodos())
+    await todos.load()
+    const trip = (await todos.addTodo('Trip'))!
+    await todos.addTodo('Bags', { parent: trip })
+    await todos.addTodo('Socks', { parent: trip })
+    const wrapper = await mountSuspended(TaskList, { props: { listId: todos.activeListId.value } })
+    stackRows()
+
+    const handle = wrapper.findAll('.task-subtask [data-drag-handle]')[1]!
+    await dragHandle(handle, { x: 100, y: rowCenter(2) }, { x: 100, y: rowCenter(1) })
+
+    await vi.waitFor(() => expect(parentOf(todos, 'Socks')).toBe('Bags'))
+    expect(wrapper.findAll('.todo-text').map((node) => node.text())).toEqual(['Trip', 'Bags'])
   })
 
   it('turns a subtask into a main task when it is pulled to the side', async () => {

@@ -46,7 +46,9 @@
     "openTodo": "Otvori odabrani zadatak",
     "renameList": "Preimenuj popis",
     "shareList": "Podijeli popis",
-    "cycleView": "Promijeni prikaz"
+    "cycleView": "Promijeni prikaz",
+    "openAsList": "Otvori zadatak kao popis",
+    "up": "Jednu razinu gore"
   },
   "history": {
     "undo": "Poništi",
@@ -165,7 +167,15 @@
     "announceNested": "{text} sada je podzadatak zadatka {parent}.",
     "announceUnnested": "{text} sada je glavni zadatak.",
     "moveFailed": "{text} nije moguće premjestiti. Pokušaj ponovno.",
-    "addTo": "Dodaj zadatak u {list}"
+    "addTo": "Dodaj zadatak u {list}",
+    "openSubtasks": "Otvori {text} kao popis, gotovo {done} od {total} podzadataka",
+    "addSubtaskTo": "Dodaj podzadatak u {parent}",
+    "emptySubtasks": "Još nema podzadataka",
+    "emptySubtasksBody": "Dodaj prvi korak iznad.",
+    "trail": "Putanja zadatka",
+    "trailUp": "Natrag na {parent}",
+    "trailRoot": "Svi zadaci u {list}",
+    "trailMore": "Još zadataka na putanji"
   },
   "lists": {
     "defaultName": "Zadaci",
@@ -514,7 +524,8 @@
     "parent": "Natrag na glavni zadatak",
     "mainTask": "Glavni zadatak",
     "notSubtask": "Nije podzadatak",
-    "created": "Dodano {date}"
+    "created": "Dodano {date}",
+    "openAsList": "Otvori kao popis"
   },
   "share": {
     "open": "Podijeli…",

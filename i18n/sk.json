@@ -46,7 +46,9 @@
     "openTodo": "Otvoriť vybranú úlohu",
     "renameList": "Premenovať zoznam",
     "shareList": "Zdieľať zoznam",
-    "cycleView": "Prepnúť zobrazenie"
+    "cycleView": "Prepnúť zobrazenie",
+    "openAsList": "Otvoriť úlohu ako zoznam",
+    "up": "O úroveň vyššie"
   },
   "history": {
     "undo": "Späť",
@@ -165,7 +167,15 @@
     "announceNested": "{text} je teraz čiastkovou úlohou úlohy {parent}.",
     "announceUnnested": "{text} je teraz hlavná úloha.",
     "moveFailed": "{text} sa nepodarilo presunúť. Skúste to znova.",
-    "addTo": "Pridať úlohu do {list}"
+    "addTo": "Pridať úlohu do {list}",
+    "openSubtasks": "Otvoriť {text} ako zoznam, hotové {done} z {total} podúloh",
+    "addSubtaskTo": "Pridať podúlohu k {parent}",
+    "emptySubtasks": "Zatiaľ žiadne podúlohy",
+    "emptySubtasksBody": "Pridajte prvý krok vyššie.",
+    "trail": "Cesta k úlohe",
+    "trailUp": "Späť na {parent}",
+    "trailRoot": "Všetky úlohy v {list}",
+    "trailMore": "Ďalšie úlohy v ceste"
   },
   "lists": {
     "defaultName": "Úlohy",
@@ -514,7 +524,8 @@
     "parent": "Späť na hlavnú úlohu",
     "mainTask": "Hlavná úloha",
     "notSubtask": "Nie je čiastková úloha",
-    "created": "Pridané {date}"
+    "created": "Pridané {date}",
+    "openAsList": "Otvoriť ako zoznam"
   },
   "share": {
     "open": "Zdieľať…",

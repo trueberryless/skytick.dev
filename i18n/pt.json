@@ -46,7 +46,9 @@
     "openTodo": "Abrir a tarefa selecionada",
     "renameList": "Mudar o nome da lista",
     "shareList": "Partilhar a lista",
-    "cycleView": "Trocar a visualização"
+    "cycleView": "Trocar a visualização",
+    "openAsList": "Abrir tarefa como lista",
+    "up": "Subir um nível"
   },
   "history": {
     "undo": "Desfazer",
@@ -165,7 +167,15 @@
     "announceNested": "{text} agora é uma subtarefa de {parent}.",
     "announceUnnested": "{text} agora é uma tarefa principal.",
     "moveFailed": "Não foi possível mover {text}. Tente de novo.",
-    "addTo": "Adicionar uma tarefa a {list}"
+    "addTo": "Adicionar uma tarefa a {list}",
+    "openSubtasks": "Abrir {text} como lista, {done} de {total} subtarefas feitas",
+    "addSubtaskTo": "Adicionar uma subtarefa a {parent}",
+    "emptySubtasks": "Ainda não há subtarefas",
+    "emptySubtasksBody": "Adicione o primeiro passo acima.",
+    "trail": "Caminho da tarefa",
+    "trailUp": "Voltar para {parent}",
+    "trailRoot": "Todas as tarefas em {list}",
+    "trailMore": "Mais tarefas no caminho"
   },
   "lists": {
     "defaultName": "Tarefas",
@@ -514,7 +524,8 @@
     "parent": "Voltar à tarefa principal",
     "mainTask": "Tarefa principal",
     "notSubtask": "Não é uma subtarefa",
-    "created": "Adicionada a {date}"
+    "created": "Adicionada a {date}",
+    "openAsList": "Abrir como lista"
   },
   "share": {
     "open": "Partilhar…",

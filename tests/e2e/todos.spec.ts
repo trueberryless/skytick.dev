@@ -12,6 +12,14 @@ function details(page: Page) {
   return page.getByRole('dialog', { name: 'Task details' })
 }
 
+function taskPath(page: Page) {
+  return page.getByRole('navigation', { name: 'Task path' })
+}
+
+function openedTask(page: Page, name: string) {
+  return taskPath(page).getByRole('button', { name: `Open details for “${name}”` })
+}
+
 function taskNames(page: Page) {
   return page
     .getByRole('main')
@@ -552,6 +560,244 @@ test('moves a task in and out of a main task from the details panel', async ({ p
   await select.selectOption({ label: 'Not a subtask' })
   await expect.poll(() => subtaskNames(page, 'Trip')).toEqual([])
   await expect(page.getByRole('checkbox', { name: /“Tickets”/ })).toBeVisible()
+})
+
+test('nests a task with its subtasks and opens it as a list', async ({ page }) => {
+  await addTask(page, 'Socks')
+  await addTask(page, 'Bags')
+  await addTask(page, 'Trip')
+  await page.getByRole('button', { name: 'Open details for “Socks”' }).click()
+  await details(page).getByRole('combobox', { name: 'Main task' }).selectOption({ label: 'Subtask of “Bags”' })
+  await page.keyboard.press('Escape')
+  await expect.poll(() => subtaskNames(page, 'Bags')).toEqual(['Socks'])
+
+  await dragBy(page, 'Bags', 0, await rowCenterOffset(page, 'Bags', 'Trip'))
+  await expect.poll(() => subtaskNames(page, 'Trip')).toEqual(['Bags'])
+  const counter = page.getByRole('button', { name: 'Open Bags as a list, 0 of 1 subtasks done' })
+  await expect(counter).toBeVisible()
+
+  await expect(async () => {
+    await counter.click()
+    await expect(page).toHaveURL(/\?task=/, { timeout: 500 })
+  }).toPass()
+  await expect(openedTask(page, 'Bags')).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Back to Trip' })).toBeVisible()
+  await expect.poll(() => taskNames(page)).toEqual([expect.stringContaining('“Socks”')])
+
+  await page.reload()
+  await expect(openedTask(page, 'Bags')).toBeVisible()
+  const field = page.getByRole('textbox', { name: 'Add a subtask to Bags' })
+  await field.fill('Shirts')
+  await field.press('Enter')
+  await expect
+    .poll(() => taskNames(page))
+    .toEqual([expect.stringContaining('“Shirts”'), expect.stringContaining('“Socks”')])
+
+  await page.goBack()
+  await expect(page).not.toHaveURL(/\?task=/)
+  await expect(page.getByRole('button', { name: 'Open Bags as a list, 0 of 2 subtasks done' })).toBeVisible()
+})
+
+test('lifts a task and its subtasks as one solid card while dragging', async ({ page }) => {
+  await addTask(page, 'Socks')
+  await addTask(page, 'Bags')
+  await page.getByRole('button', { name: 'Open details for “Socks”' }).click()
+  await details(page).getByRole('combobox', { name: 'Main task' }).selectOption({ label: 'Subtask of “Bags”' })
+  await page.keyboard.press('Escape')
+  await expect.poll(() => subtaskNames(page, 'Bags')).toEqual(['Socks'])
+  await expect(page.locator('.task-enter-active')).toHaveCount(0)
+
+  await page.getByText('Bags', { exact: true }).hover()
+  const box = (await page.getByRole('button', { name: 'Reorder Bags' }).boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 30, { steps: 6 })
+
+  const card = page.locator('.task-item-lifted > .task-item-inner')
+  await expect(card).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  const [cardBox, subtaskBox] = await Promise.all([
+    card.boundingBox(),
+    page.getByRole('button', { name: 'Open details for “Socks”' }).boundingBox(),
+  ])
+  expect(subtaskBox!.y + subtaskBox!.height).toBeLessThanOrEqual(cardBox!.y + cardBox!.height)
+  await page.mouse.up()
+})
+
+test('walks up the task path with the back button and the keyboard', async ({ page }) => {
+  await addTask(page, 'Shirts')
+  await addTask(page, 'Bags')
+  await addTask(page, 'Trip')
+  for (const [task, parent] of [
+    ['Bags', 'Trip'],
+    ['Shirts', 'Trip › Bags'],
+  ]) {
+    await page.getByRole('button', { name: `Open details for “${task}”` }).click()
+    await details(page)
+      .getByRole('combobox', { name: 'Main task' })
+      .selectOption({ label: `Subtask of “${parent}”` })
+    await page.keyboard.press('Escape')
+  }
+
+  await page.getByRole('button', { name: 'Open details for “Bags”' }).click()
+  await details(page).getByRole('button', { name: 'Open as list' }).click()
+  await expect(details(page)).toBeHidden()
+  await expect(openedTask(page, 'Bags')).toBeFocused()
+
+  await page.getByRole('button', { name: 'Back to Trip' }).click()
+  await expect(openedTask(page, 'Trip')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Open details for “Bags”' })).toBeFocused()
+
+  await page.locator('body').click({ position: { x: 5, y: 300 } })
+  await page.keyboard.press('u')
+  await expect(openedTask(page, 'Trip')).toBeHidden()
+  await expect(page).not.toHaveURL(/\?task=/)
+
+  await page.getByRole('button', { name: 'Open details for “Bags”' }).click()
+  await details(page).getByRole('button', { name: 'Open as list' }).click()
+  const home = page.getByRole('link', { name: 'All tasks in Tasks' })
+  await expect(home).toHaveText('Tasks')
+  await home.click()
+  await expect(page).not.toHaveURL(/\?task=/)
+  await expect(home).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'Tasks', level: 1 })).toBeVisible()
+})
+
+async function nestChain(page: Page, names: string[]) {
+  for (const name of names.toReversed()) await addTask(page, name)
+  for (let index = names.length - 1; index > 0; index--) {
+    await page.getByRole('button', { name: `Open details for “${names[index]}”` }).click()
+    const select = details(page).getByRole('combobox', { name: 'Main task' })
+    await select.selectOption({ label: `Subtask of “${names[index - 1]}”` })
+    await page.keyboard.press('Escape')
+    await expect(details(page)).toBeHidden()
+    await expect.poll(() => subtaskNames(page, names[index - 1]!)).toContain(names[index])
+    await expect(page.getByRole('button', { name: `Open details for “${names[index]}”` })).toHaveCount(1)
+  }
+}
+
+function centerX(box: { x: number; width: number } | null) {
+  return box!.x + box!.width / 2
+}
+
+test('keeps the task path on the grid and inside a narrow board column', async ({ page }) => {
+  const names = [
+    'Starlight PDF View Mode for printing the whole documentation site',
+    'Research how other docs sites print',
+    'investigate changesets and how releases should work',
+    'Read the Chromium print docs',
+    'Try page breaks',
+  ]
+  await nestChain(page, names)
+  await page.getByRole('button', { name: /^Open Research how other docs sites print as a list/ }).click()
+  await page.getByRole('button', { name: /^Open Read the Chromium print docs as a list/ }).click()
+  await page.getByRole('button', { name: 'Open details for “Try page breaks”' }).click()
+  await details(page).getByRole('button', { name: 'Open as list' }).click()
+  const path = taskPath(page)
+  await expect(openedTask(page, 'Try page breaks')).toBeVisible()
+  await expect(path.getByRole('link', { name: names[0] })).toBeVisible()
+  await expect(path.getByRole('link', { name: /^All tasks in/ })).toHaveCount(0)
+  await page.getByRole('textbox', { name: 'Add a subtask to Try page breaks' }).fill('Margins')
+  await page.keyboard.press('Enter')
+
+  const back = (await path.getByRole('button', { name: /^Back to/ }).boundingBox())!
+  expect(Math.min(back.width, back.height)).toBeGreaterThanOrEqual(32)
+  const listIcon = centerX(await page.getByRole('button', { name: /^Change icon of/ }).boundingBox())
+  const plus = centerX(await page.locator('.composer-icon').boundingBox())
+  expect(Math.abs(centerX(back) - listIcon)).toBeLessThan(1)
+  expect(Math.abs(centerX(back) - plus)).toBeLessThan(1)
+  const [firstCrumb, rowText] = await Promise.all([
+    path.locator('.task-trail-text').first().boundingBox(),
+    page.getByText('Margins', { exact: true }).boundingBox(),
+  ])
+  expect(Math.abs(firstCrumb!.x - rowText!.x)).toBeLessThan(1)
+
+  const more = path.getByRole('button', { name: 'More tasks in the path' })
+  const moreBox = (await more.boundingBox())!
+  const dotsBox = (await more.locator('.iconify, svg').first().boundingBox())!
+  expect(Math.abs(dotsBox.y + dotsBox.height / 2 - (moreBox.y + moreBox.height / 2))).toBeLessThan(1)
+
+  await page.evaluate(() => localStorage.setItem('skytick-view', 'board'))
+  await page.reload()
+  await expect(path).toBeVisible()
+  const [columnBox, pathBox, currentBox] = await Promise.all([
+    page.locator('[data-board-column]').first().boundingBox(),
+    path.boundingBox(),
+    openedTask(page, 'Try page breaks').boundingBox(),
+  ])
+  expect(pathBox!.x + pathBox!.width).toBeLessThanOrEqual(columnBox!.x + columnBox!.width + 0.5)
+  expect(currentBox!.x + currentBox!.width).toBeLessThanOrEqual(pathBox!.x + pathBox!.width + 0.5)
+  expect(currentBox!.width).toBeGreaterThanOrEqual(56)
+  expect(await path.evaluate((nav) => nav.scrollWidth - nav.clientWidth)).toBe(0)
+})
+
+test('marks the list name as a link back home without needing hover', async ({ page }) => {
+  await nestChain(page, ['Trip', 'Bags', 'Socks'])
+  await page.getByRole('button', { name: /^Open Bags as a list/ }).click()
+  await expect(openedTask(page, 'Bags')).toBeVisible()
+  await page.getByRole('button', { name: 'Open details for “Socks”' }).click()
+  await details(page).getByRole('button', { name: 'Open as list' }).click()
+  await expect(openedTask(page, 'Socks')).toBeFocused()
+  const home = page.getByRole('link', { name: 'All tasks in Tasks' })
+  await expect(home).toHaveCSS('text-decoration-line', 'underline')
+  await home.focus()
+  await page.keyboard.press('Enter')
+  await expect(page).not.toHaveURL(/\?task=/)
+  await expect(home).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Open details for “Bags”' })).toBeFocused()
+})
+
+test('opens a link to a task even when another list is selected', async ({ page }) => {
+  await nestChain(page, ['Trip', 'Bags'])
+  await page.getByRole('button', { name: 'Open details for “Trip”' }).click()
+  await details(page).getByRole('button', { name: 'Open as list' }).click()
+  await expect(openedTask(page, 'Trip')).toBeVisible()
+  const link = page.url()
+
+  const nav = page.getByRole('navigation', { name: 'Lists' })
+  await nav.getByRole('button', { name: 'New list' }).click()
+  const name = nav.getByRole('textbox', { name: 'List name' })
+  await name.fill('Work')
+  await name.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Work', level: 1 })).toBeVisible()
+  await expect(page).not.toHaveURL(/\?task=/)
+
+  await page.goto(link)
+  await expect(openedTask(page, 'Trip')).toBeVisible()
+  await expect(page).toHaveURL(/\?task=/)
+  await expect(page.getByRole('heading', { name: 'Tasks', level: 1 })).toBeVisible()
+})
+
+test('keeps a long main task inside the details panel', async ({ page }) => {
+  await nestChain(page, ['Starlight PDF View Mode for printing the whole documentation site', 'Research'])
+  await page.getByRole('button', { name: 'Open details for “Research”' }).click()
+  const panel = (await details(page).boundingBox())!
+  const select = (await details(page).getByRole('combobox', { name: 'Main task' }).boundingBox())!
+  expect(select.x + select.width).toBeLessThanOrEqual(panel.x + panel.width)
+})
+
+test('opens a task as a list without any motion when reduced motion is on', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await addTask(page, 'Socks')
+  await addTask(page, 'Bags')
+  await page.getByRole('button', { name: 'Open details for “Socks”' }).click()
+  await details(page).getByRole('combobox', { name: 'Main task' }).selectOption({ label: 'Subtask of “Bags”' })
+  await page.keyboard.press('Escape')
+
+  const row = page.locator('.task-row').first()
+  const durations = await row.evaluate((el) => getComputedStyle(el).transitionDuration.split(',').map(parseFloat))
+  expect(Math.max(...durations)).toBeLessThan(0.01)
+
+  await page.evaluate(() => {
+    const seen: string[] = []
+    new MutationObserver(() => {
+      if (document.documentElement.dataset.transition) seen.push(document.documentElement.dataset.transition)
+    }).observe(document.documentElement, { attributes: true })
+    ;(window as unknown as { seenTransitions: string[] }).seenTransitions = seen
+  })
+  await page.getByRole('button', { name: 'Open details for “Bags”' }).click()
+  await details(page).getByRole('button', { name: 'Open as list' }).click()
+  await expect(openedTask(page, 'Bags')).toBeVisible()
+  expect(await page.evaluate(() => (window as unknown as { seenTransitions: string[] }).seenTransitions)).toEqual([])
 })
 
 test('keeps the whole drag handle clear of the checkbox next to it', async ({ page }) => {

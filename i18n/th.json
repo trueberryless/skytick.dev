@@ -46,7 +46,9 @@
     "openTodo": "เปิดงานที่เลือก",
     "renameList": "เปลี่ยนชื่อรายการ",
     "shareList": "แชร์รายการ",
-    "cycleView": "สลับมุมมอง"
+    "cycleView": "สลับมุมมอง",
+    "openAsList": "เปิดงานเป็นรายการ",
+    "up": "ขึ้นไปหนึ่งระดับ"
   },
   "history": {
     "undo": "เลิกทำ",
@@ -165,7 +167,15 @@
     "announceNested": "{text} เป็นงานย่อยของ {parent} แล้ว",
     "announceUnnested": "{text} เป็นงานหลักแล้ว",
     "moveFailed": "ย้าย {text} ไม่สำเร็จ ลองอีกครั้ง",
-    "addTo": "เพิ่มงานใน {list}"
+    "addTo": "เพิ่มงานใน {list}",
+    "openSubtasks": "เปิด {text} เป็นรายการ งานย่อยเสร็จแล้ว {done} จาก {total}",
+    "addSubtaskTo": "เพิ่มงานย่อยใน {parent}",
+    "emptySubtasks": "ยังไม่มีงานย่อย",
+    "emptySubtasksBody": "เพิ่มขั้นตอนแรกด้านบน",
+    "trail": "เส้นทางของงาน",
+    "trailUp": "กลับไปที่ {parent}",
+    "trailRoot": "งานทั้งหมดใน {list}",
+    "trailMore": "งานอื่นในเส้นทาง"
   },
   "lists": {
     "defaultName": "งาน",
@@ -514,7 +524,8 @@
     "parent": "กลับไปที่งานหลัก",
     "mainTask": "งานหลัก",
     "notSubtask": "ไม่ใช่งานย่อย",
-    "created": "เพิ่มเมื่อ {date}"
+    "created": "เพิ่มเมื่อ {date}",
+    "openAsList": "เปิดเป็นรายการ"
   },
   "share": {
     "open": "แชร์…",

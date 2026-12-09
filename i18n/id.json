@@ -46,7 +46,9 @@
     "openTodo": "Buka tugas yang dipilih",
     "renameList": "Ganti nama daftar",
     "shareList": "Bagikan daftar",
-    "cycleView": "Ganti tampilan"
+    "cycleView": "Ganti tampilan",
+    "openAsList": "Buka tugas sebagai daftar",
+    "up": "Naik satu tingkat"
   },
   "history": {
     "undo": "Urungkan",
@@ -165,7 +167,15 @@
     "announceNested": "{text} sekarang menjadi subtugas dari {parent}.",
     "announceUnnested": "{text} sekarang menjadi tugas utama.",
     "moveFailed": "Tidak dapat memindahkan {text}. Coba lagi.",
-    "addTo": "Tambahkan tugas ke {list}"
+    "addTo": "Tambahkan tugas ke {list}",
+    "openSubtasks": "Buka {text} sebagai daftar, {done} dari {total} subtugas selesai",
+    "addSubtaskTo": "Tambahkan subtugas ke {parent}",
+    "emptySubtasks": "Belum ada subtugas",
+    "emptySubtasksBody": "Tambahkan langkah pertama di atas.",
+    "trail": "Jalur tugas",
+    "trailUp": "Kembali ke {parent}",
+    "trailRoot": "Semua tugas di {list}",
+    "trailMore": "Tugas lain di jalur"
   },
   "lists": {
     "defaultName": "Tugas",
@@ -514,7 +524,8 @@
     "parent": "Kembali ke tugas utama",
     "mainTask": "Tugas utama",
     "notSubtask": "Bukan subtugas",
-    "created": "Ditambahkan {date}"
+    "created": "Ditambahkan {date}",
+    "openAsList": "Buka sebagai daftar"
   },
   "share": {
     "open": "Bagikan…",

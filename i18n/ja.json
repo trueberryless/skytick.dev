@@ -46,7 +46,9 @@
     "openTodo": "選択中のタスクを開く",
     "renameList": "リストの名前を変更",
     "shareList": "リストを共有",
-    "cycleView": "表示を切り替え"
+    "cycleView": "表示を切り替え",
+    "openAsList": "タスクをリストとして開く",
+    "up": "1つ上の階層へ"
   },
   "history": {
     "undo": "元に戻す",
@@ -165,7 +167,15 @@
     "announceNested": "{text} を {parent} のサブタスクにしました。",
     "announceUnnested": "{text} をメインのタスクにしました。",
     "moveFailed": "{text}を移動できませんでした。もう一度お試しください。",
-    "addTo": "{list} にタスクを追加"
+    "addTo": "{list} にタスクを追加",
+    "openSubtasks": "{text}をリストとして開く（サブタスク{total}件中{done}件完了）",
+    "addSubtaskTo": "{parent}にサブタスクを追加",
+    "emptySubtasks": "まだサブタスクはありません",
+    "emptySubtasksBody": "上で最初のステップを追加しましょう。",
+    "trail": "タスクの階層",
+    "trailUp": "{parent}に戻る",
+    "trailRoot": "{list}のすべてのタスク",
+    "trailMore": "階層内のほかのタスク"
   },
   "lists": {
     "defaultName": "タスク",
@@ -514,7 +524,8 @@
     "parent": "メインのタスクに戻る",
     "mainTask": "メインのタスク",
     "notSubtask": "サブタスクにしない",
-    "created": "{date}に追加"
+    "created": "{date}に追加",
+    "openAsList": "リストとして開く"
   },
   "share": {
     "open": "共有…",

@@ -46,7 +46,9 @@
     "openTodo": "Avaa valittu tehtävä",
     "renameList": "Nimeä lista uudelleen",
     "shareList": "Jaa lista",
-    "cycleView": "Vaihda näkymää"
+    "cycleView": "Vaihda näkymää",
+    "openAsList": "Avaa tehtävä listana",
+    "up": "Yksi taso ylöspäin"
   },
   "history": {
     "undo": "Kumoa",
@@ -165,7 +167,15 @@
     "announceNested": "{text} on nyt tehtävän {parent} alitehtävä.",
     "announceUnnested": "{text} on nyt päätehtävä.",
     "moveFailed": "Kohdetta {text} ei voitu siirtää. Yritä uudelleen.",
-    "addTo": "Lisää tehtävä listaan {list}"
+    "addTo": "Lisää tehtävä listaan {list}",
+    "openSubtasks": "Avaa {text} listana, {done}/{total} alitehtävää tehty",
+    "addSubtaskTo": "Lisää alitehtävä kohteeseen {parent}",
+    "emptySubtasks": "Ei vielä alitehtäviä",
+    "emptySubtasksBody": "Lisää ensimmäinen vaihe yllä.",
+    "trail": "Tehtäväpolku",
+    "trailUp": "Takaisin kohteeseen {parent}",
+    "trailRoot": "Kaikki tehtävät listassa {list}",
+    "trailMore": "Lisää tehtäviä polussa"
   },
   "lists": {
     "defaultName": "Tehtävät",
@@ -514,7 +524,8 @@
     "parent": "Takaisin päätehtävään",
     "mainTask": "Päätehtävä",
     "notSubtask": "Ei alitehtävä",
-    "created": "Lisätty {date}"
+    "created": "Lisätty {date}",
+    "openAsList": "Avaa listana"
   },
   "share": {
     "open": "Jaa…",

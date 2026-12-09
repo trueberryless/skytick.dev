@@ -46,7 +46,9 @@
     "openTodo": "打开当前任务",
     "renameList": "重命名列表",
     "shareList": "共享列表",
-    "cycleView": "切换视图"
+    "cycleView": "切换视图",
+    "openAsList": "将任务作为列表打开",
+    "up": "返回上一级"
   },
   "history": {
     "undo": "撤销",
@@ -165,7 +167,15 @@
     "announceNested": "{text} 现在是 {parent} 的子任务。",
     "announceUnnested": "{text} 现在是主任务。",
     "moveFailed": "无法移动“{text}”。请重试。",
-    "addTo": "向 {list} 添加任务"
+    "addTo": "向 {list} 添加任务",
+    "openSubtasks": "将“{text}”作为列表打开，已完成 {done}/{total} 个子任务",
+    "addSubtaskTo": "为“{parent}”添加子任务",
+    "emptySubtasks": "还没有子任务",
+    "emptySubtasksBody": "在上方添加第一步。",
+    "trail": "任务路径",
+    "trailUp": "返回“{parent}”",
+    "trailRoot": "“{list}”中的所有任务",
+    "trailMore": "路径中的更多任务"
   },
   "lists": {
     "defaultName": "任务",
@@ -514,7 +524,8 @@
     "parent": "返回主任务",
     "mainTask": "主任务",
     "notSubtask": "不是子任务",
-    "created": "添加于 {date}"
+    "created": "添加于 {date}",
+    "openAsList": "作为列表打开"
   },
   "share": {
     "open": "共享…",

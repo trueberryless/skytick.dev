@@ -371,8 +371,7 @@
   transition:
     background-color 150ms ease,
     box-shadow 200ms ease,
-    scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    translate 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @media (hover: hover) {
@@ -541,6 +540,11 @@
 }
 
 .task-lifted {
+  transition:
+    background-color 150ms ease,
+    box-shadow 200ms ease,
+    scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    translate 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
   scale: 1.02;
   background-color: var(--ui-bg);
   box-shadow:
@@ -551,6 +555,33 @@
 
 .task-nesting {
   scale: 0.95;
+}
+
+.task-item-lifted > .task-item-inner {
+  align-self: start;
+}
+
+.task-item-lifted:not(.task-item-swallowed):has(> .task-item-inner > .task-sublist) > .task-item-inner {
+  background-color: var(--ui-bg);
+  box-shadow:
+    0 12px 28px -12px rgb(0 0 0 / 0.35),
+    0 0 0 1px var(--ui-border);
+  scale: 1.02;
+  transition:
+    background-color 150ms ease,
+    box-shadow 200ms ease,
+    scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.task-item-lifted:not(.task-item-swallowed):has(> .task-item-inner > .task-sublist):has(.task-nesting)
+  > .task-item-inner {
+  scale: 0.95;
+}
+
+.task-item-lifted:not(.task-item-swallowed):has(> .task-item-inner > .task-sublist) .task-lifted {
+  background-color: transparent;
+  box-shadow: none;
+  scale: 1;
 }
 
 .task-outdent {
@@ -599,6 +630,331 @@
 
 .task-still {
   transition: none;
+}
+
+.task-depth {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  height: 1.75rem;
+  padding-inline: 0.5rem 0.25rem;
+  border-radius: 9999px;
+  color: var(--ui-text-muted);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.task-depth:hover {
+  background-color: var(--ui-bg-elevated);
+  color: var(--ui-text-highlighted);
+}
+
+.task-depth:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.task-depth-bump {
+  animation: board-count-bump 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.task-lifted .task-depth {
+  animation: task-depth-in 320ms cubic-bezier(0.34, 1.56, 0.64, 1) 80ms both;
+}
+
+@keyframes task-depth-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+.task-trail-flip:dir(rtl) {
+  rotate: 180deg;
+}
+
+.task-item-lifted .task-sublist > .task-item {
+  transform-origin: right top;
+  transition:
+    grid-template-rows 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 200ms ease,
+    scale 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    translate 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.task-item-lifted .task-sublist > .task-item:dir(rtl) {
+  transform-origin: left top;
+}
+
+.task-item-lifted .task-sublist > .task-item:nth-child(2) {
+  transition-delay: 30ms;
+}
+
+.task-item-lifted .task-sublist > .task-item:nth-child(n + 3) {
+  transition-delay: 60ms;
+}
+
+.task-item-folded .task-sublist > .task-item {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  scale: 0.4;
+  translate: 0 -0.75rem;
+}
+
+.task-item-folded .task-sublist > .task-item > .task-item-inner,
+.task-item-arrived .task-sublist > .task-item > .task-item-inner {
+  overflow: hidden;
+}
+
+.task-item-swallowed {
+  transition:
+    translate 280ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 280ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.task-item-swallowed > .task-item-inner {
+  opacity: 1;
+  scale: 1;
+}
+
+.task-item-swallowed .task-row {
+  opacity: 0;
+  scale: 0.15;
+  transition:
+    scale 280ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 160ms ease 120ms;
+}
+
+.task-item-arrived .task-sublist > .task-item {
+  transform-origin: right top;
+  animation: task-unfold 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.task-item-arrived .task-sublist > .task-item:dir(rtl) {
+  transform-origin: left top;
+}
+
+@keyframes task-unfold {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    scale: 0.4;
+    translate: 0 -0.75rem;
+  }
+}
+
+.task-trail {
+  display: flex;
+  min-width: 0;
+  height: 2rem;
+  align-items: center;
+  margin-block: -0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.task-trail-up {
+  display: grid;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  margin-inline-start: 1.375rem;
+  place-items: center;
+  border-radius: var(--radius-md);
+  color: var(--ui-text-muted);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.task-trail-path {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+}
+
+.task-trail-path > li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+
+.task-trail-fixed {
+  flex: none;
+}
+
+.task-trail-step {
+  flex: 0 1000 auto;
+}
+
+.task-trail-here {
+  flex: 0 1 auto;
+}
+
+.task-trail-sep {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-inline: 0.125rem;
+  color: var(--ui-text-dimmed);
+}
+
+.task-trail-crumb {
+  display: inline-flex;
+  min-width: 2.75rem;
+  height: 2rem;
+  align-items: center;
+  padding-inline: 0.375rem;
+  border-radius: var(--radius-md);
+  color: var(--ui-text-muted);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.task-trail-more {
+  width: 1.75rem;
+  min-width: 0;
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.task-trail-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-trail-current {
+  min-width: 4rem;
+  max-width: 100%;
+  color: var(--ui-text-highlighted);
+  font-weight: 500;
+}
+
+.task-trail-done {
+  color: var(--ui-text-muted);
+  text-decoration: line-through;
+}
+
+.task-trail-up:hover,
+.task-trail-crumb:hover {
+  background-color: var(--ui-bg-elevated);
+  color: var(--ui-text-highlighted);
+}
+
+.task-trail-up:focus-visible,
+.task-trail-crumb:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.list-home {
+  border-radius: var(--radius-sm);
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 25%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.18em;
+  transition: text-decoration-color 150ms ease;
+}
+
+.list-home:hover {
+  text-decoration-color: color-mix(in oklab, currentColor 60%, transparent);
+}
+
+.list-home:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+:root[data-transition] [data-open-tasks] .task-row {
+  view-transition-name: var(--vt-row);
+  view-transition-class: task-row;
+}
+
+:root[data-transition] [data-open-tasks] .todo-text {
+  display: inline-block;
+  view-transition-name: var(--vt-text);
+  view-transition-class: task-text;
+}
+
+:root[data-transition] .task-trail {
+  view-transition-name: task-trail;
+}
+
+:root[data-transition] [data-trail-text] {
+  view-transition-name: var(--vt-text);
+  view-transition-class: task-text;
+}
+
+:root[data-transition]::view-transition-group(*) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root[data-transition]::view-transition-old(.task-row):only-child {
+  animation: task-zoom-leave 220ms ease both;
+}
+
+:root[data-transition]::view-transition-new(.task-row):only-child {
+  animation: task-zoom-enter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both;
+}
+
+:root[data-transition='zoom-out']::view-transition-old(.task-row):only-child {
+  animation-name: task-zoom-leave-out;
+}
+
+:root[data-transition='zoom-out']::view-transition-new(.task-row):only-child {
+  animation-name: task-zoom-enter-out;
+}
+
+:root[data-transition]::view-transition-old(task-trail):only-child {
+  animation: task-zoom-leave 200ms ease both;
+}
+
+:root[data-transition]::view-transition-new(task-trail):only-child {
+  animation: task-trail-enter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes task-zoom-leave {
+  to {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+@keyframes task-zoom-enter {
+  from {
+    opacity: 0;
+    scale: 1.03;
+  }
+}
+
+@keyframes task-zoom-leave-out {
+  to {
+    opacity: 0;
+    scale: 1.03;
+  }
+}
+
+@keyframes task-zoom-enter-out {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+@keyframes task-trail-enter {
+  from {
+    opacity: 0;
+    translate: 0 -0.375rem;
+  }
 }
 
 .task-empty {
@@ -739,12 +1095,36 @@
   background-color: var(--ui-bg-elevated);
 }
 
+.details-open-list {
+  display: flex;
+  width: 100%;
+  min-height: 2rem;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+  color: var(--ui-text-muted);
+  font-size: 0.875rem;
+  text-align: start;
+  transition: color 150ms ease;
+}
+
+.details-open-list:hover {
+  color: var(--ui-text-highlighted);
+}
+
+.details-open-list:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
 .details-input::placeholder {
   color: var(--ui-text-muted);
 }
 
 .details-box {
   width: 100%;
+  min-width: 0;
   height: 2.25rem;
   padding-inline: 0.625rem;
   border: 1px solid var(--ui-border);
@@ -1505,6 +1885,25 @@ fieldset:disabled .share-option {
   .task-landed,
   .board-count-bump {
     animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-delay: 0ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 

@@ -46,7 +46,9 @@
     "openTodo": "Mở công việc đang chọn",
     "renameList": "Đổi tên danh sách",
     "shareList": "Chia sẻ danh sách",
-    "cycleView": "Đổi chế độ xem"
+    "cycleView": "Đổi chế độ xem",
+    "openAsList": "Mở công việc dưới dạng danh sách",
+    "up": "Lên một cấp"
   },
   "history": {
     "undo": "Hoàn tác",
@@ -165,7 +167,15 @@
     "announceNested": "{text} giờ là công việc con của {parent}.",
     "announceUnnested": "{text} giờ là công việc chính.",
     "moveFailed": "Không thể chuyển {text}. Hãy thử lại.",
-    "addTo": "Thêm công việc vào {list}"
+    "addTo": "Thêm công việc vào {list}",
+    "openSubtasks": "Mở {text} dưới dạng danh sách, đã xong {done}/{total} việc con",
+    "addSubtaskTo": "Thêm việc con vào {parent}",
+    "emptySubtasks": "Chưa có việc con",
+    "emptySubtasksBody": "Thêm bước đầu tiên ở trên.",
+    "trail": "Đường dẫn công việc",
+    "trailUp": "Quay lại {parent}",
+    "trailRoot": "Mọi công việc trong {list}",
+    "trailMore": "Thêm công việc trong đường dẫn"
   },
   "lists": {
     "defaultName": "Công việc",
@@ -514,7 +524,8 @@
     "parent": "Quay lại công việc chính",
     "mainTask": "Công việc chính",
     "notSubtask": "Không phải công việc con",
-    "created": "Đã thêm {date}"
+    "created": "Đã thêm {date}",
+    "openAsList": "Mở dưới dạng danh sách"
   },
   "share": {
     "open": "Chia sẻ…",

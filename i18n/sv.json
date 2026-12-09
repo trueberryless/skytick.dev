@@ -46,7 +46,9 @@
     "openTodo": "Öppna uppgiften i fokus",
     "renameList": "Byt namn på listan",
     "shareList": "Dela listan",
-    "cycleView": "Byt vy"
+    "cycleView": "Byt vy",
+    "openAsList": "Öppna uppgiften som lista",
+    "up": "Gå upp en nivå"
   },
   "history": {
     "undo": "Ångra",
@@ -165,7 +167,15 @@
     "announceNested": "{text} är nu en deluppgift till {parent}.",
     "announceUnnested": "{text} är nu en huvuduppgift.",
     "moveFailed": "Det gick inte att flytta {text}. Försök igen.",
-    "addTo": "Lägg till en uppgift i {list}"
+    "addTo": "Lägg till en uppgift i {list}",
+    "openSubtasks": "Öppna {text} som lista, {done} av {total} deluppgifter klara",
+    "addSubtaskTo": "Lägg till en deluppgift i {parent}",
+    "emptySubtasks": "Inga deluppgifter än",
+    "emptySubtasksBody": "Lägg till det första steget ovan.",
+    "trail": "Uppgiftsväg",
+    "trailUp": "Tillbaka till {parent}",
+    "trailRoot": "Alla uppgifter i {list}",
+    "trailMore": "Fler uppgifter i vägen"
   },
   "lists": {
     "defaultName": "Uppgifter",
@@ -514,7 +524,8 @@
     "parent": "Tillbaka till huvuduppgiften",
     "mainTask": "Huvuduppgift",
     "notSubtask": "Inte en deluppgift",
-    "created": "Tillagd {date}"
+    "created": "Tillagd {date}",
+    "openAsList": "Öppna som lista"
   },
   "share": {
     "open": "Dela…",

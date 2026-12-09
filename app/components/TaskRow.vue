@@ -3,7 +3,10 @@ import { useI18n } from 'vue-i18n'
 import type { TodoRow } from '~/composables/useTodos'
 import { dayKey } from '~/utils/day'
 import { dueKind, formatDue } from '~/utils/due'
+import { transitionName } from '~/utils/motion'
 import { linkLabel } from '~/utils/taskFields'
+
+const BUMP_MS = 450
 
 const props = defineProps<{
   checked: boolean
@@ -12,6 +15,7 @@ const props = defineProps<{
   listIcon?: string
   listName?: string
   nestInto?: string
+  nested?: { done: number; total: number }
   outdent?: boolean
   row: TodoRow
   shiftable?: boolean
@@ -23,6 +27,7 @@ const emit = defineEmits<{
   open: []
   shift: [delta: number]
   toggle: []
+  zoom: []
 }>()
 
 const { t } = useI18n()
@@ -54,6 +59,25 @@ const link = computed(() => (value.value.link ? linkLabel(value.value.link) : ''
 const hasMeta = computed(() => Boolean(props.listName || repeating.value || due.value || reminder.value || link.value))
 
 const landed = useLandedTask()
+const names = computed(() => ({
+  '--vt-row': transitionName('row', props.row.rkey),
+  '--vt-text': transitionName('text', props.row.rkey),
+}))
+const bumped = ref(false)
+let bumpTimer: ReturnType<typeof setTimeout> | undefined
+
+watch(
+  () => props.nested?.total ?? 0,
+  (total, previous) => {
+    if (total <= previous) return
+    bumped.value = false
+    clearTimeout(bumpTimer)
+    requestAnimationFrame(() => (bumped.value = true))
+    bumpTimer = setTimeout(() => (bumped.value = false), BUMP_MS)
+  },
+)
+
+onBeforeUnmount(() => clearTimeout(bumpTimer))
 
 function shiftBy(event: KeyboardEvent, delta: number) {
   if (!props.shiftable) return
@@ -79,6 +103,7 @@ function openFromRow(event: MouseEvent) {
       'task-landed': landed === row.rkey,
     }"
     :data-todo="row.rkey"
+    :style="names"
     @click="openFromRow"
   >
     <span v-if="nestInto" class="task-nest-badge" aria-hidden="true">
@@ -144,6 +169,20 @@ function openFromRow(event: MouseEvent) {
         </a>
       </div>
     </div>
+
+    <button
+      v-if="nested"
+      type="button"
+      class="task-depth"
+      :class="{ 'task-depth-bump': bumped }"
+      data-task-depth
+      :aria-label="$t('todo.openSubtasks', { text: value.text, done: nested.done, total: nested.total })"
+      @click="emit('zoom')"
+    >
+      <UIcon name="i-lucide-list-tree" class="size-3.5" aria-hidden="true" />
+      <span class="tabular-nums" aria-hidden="true">{{ nested.done }}/{{ nested.total }}</span>
+      <UIcon name="i-lucide-chevron-right" class="task-trail-flip size-3.5" aria-hidden="true" />
+    </button>
 
     <button
       v-if="!checked || value.starred"

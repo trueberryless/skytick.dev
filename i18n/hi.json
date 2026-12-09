@@ -46,7 +46,9 @@
     "openTodo": "चुना गया कार्य खोलें",
     "renameList": "सूची का नाम बदलें",
     "shareList": "सूची शेयर करें",
-    "cycleView": "व्यू बदलें"
+    "cycleView": "व्यू बदलें",
+    "openAsList": "कार्य को सूची की तरह खोलें",
+    "up": "एक स्तर ऊपर जाएँ"
   },
   "history": {
     "undo": "पूर्ववत करें",
@@ -165,7 +167,15 @@
     "announceNested": "{text} अब {parent} का उप-कार्य है।",
     "announceUnnested": "{text} अब एक मुख्य कार्य है।",
     "moveFailed": "{text} को नहीं हटाया जा सका। फिर से कोशिश करें।",
-    "addTo": "{list} में काम जोड़ें"
+    "addTo": "{list} में काम जोड़ें",
+    "openSubtasks": "{text} को सूची की तरह खोलें, {total} में से {done} उप-कार्य पूरे",
+    "addSubtaskTo": "{parent} में उप-कार्य जोड़ें",
+    "emptySubtasks": "अभी कोई उप-कार्य नहीं",
+    "emptySubtasksBody": "ऊपर पहला कदम जोड़ें।",
+    "trail": "कार्य का पथ",
+    "trailUp": "{parent} पर वापस जाएँ",
+    "trailRoot": "{list} के सभी कार्य",
+    "trailMore": "पथ में और कार्य"
   },
   "lists": {
     "defaultName": "कार्य",
@@ -514,7 +524,8 @@
     "parent": "मुख्य कार्य पर वापस जाएँ",
     "mainTask": "मुख्य कार्य",
     "notSubtask": "उप-कार्य नहीं",
-    "created": "{date} को जोड़ा गया"
+    "created": "{date} को जोड़ा गया",
+    "openAsList": "सूची की तरह खोलें"
   },
   "share": {
     "open": "शेयर करें…",

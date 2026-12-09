@@ -46,7 +46,9 @@
     "openTodo": "Apri l'attività selezionata",
     "renameList": "Rinomina la lista",
     "shareList": "Condividi la lista",
-    "cycleView": "Cambia vista"
+    "cycleView": "Cambia vista",
+    "openAsList": "Apri l’attività come elenco",
+    "up": "Sali di un livello"
   },
   "history": {
     "undo": "Annulla",
@@ -165,7 +167,15 @@
     "announceNested": "{text} ora è una sottoattività di {parent}.",
     "announceUnnested": "{text} ora è un’attività principale.",
     "moveFailed": "Impossibile spostare {text}. Riprova.",
-    "addTo": "Aggiungi un’attività a {list}"
+    "addTo": "Aggiungi un’attività a {list}",
+    "openSubtasks": "Apri {text} come elenco, {done} di {total} sottoattività fatte",
+    "addSubtaskTo": "Aggiungi una sottoattività a {parent}",
+    "emptySubtasks": "Ancora nessuna sottoattività",
+    "emptySubtasksBody": "Aggiungi il primo passo qui sopra.",
+    "trail": "Percorso dell’attività",
+    "trailUp": "Torna a {parent}",
+    "trailRoot": "Tutte le attività in {list}",
+    "trailMore": "Altre attività nel percorso"
   },
   "lists": {
     "defaultName": "Attività",
@@ -514,7 +524,8 @@
     "parent": "Torna all'attività principale",
     "mainTask": "Attività principale",
     "notSubtask": "Non è una sottoattività",
-    "created": "Aggiunta il {date}"
+    "created": "Aggiunta il {date}",
+    "openAsList": "Apri come elenco"
   },
   "share": {
     "open": "Condividi…",

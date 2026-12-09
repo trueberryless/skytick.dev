@@ -88,6 +88,37 @@ describe('useSync', () => {
     expect(airspace.todo.rows.size).toBe(0)
   })
 
+  it('takes a task and its subtasks out of a public list again when moving them there is undone', async () => {
+    const { airspace, sync, todos } = await setup()
+    const { undo, redo } = await inSetup(() => useHistory())
+    const home = todos.activeListId.value
+    const secret = (await todos.addTodo('Secret plan', { listId: home }))!
+    await todos.addTodo('Secret step', { listId: home, parent: secret })
+    const shown = (await todos.addList('Shown'))!
+    await todos.setVisibility(shown, 'public')
+    await sync.flush()
+
+    await todos.moveTodo(secret, shown)
+    await sync.flush()
+    expect([...airspace.todo.rows.values()].map((row) => (row as { text: string }).text).toSorted()).toEqual([
+      'Secret plan',
+      'Secret step',
+    ])
+
+    await undo()
+    await sync.flush()
+    expect(airspace.todo.rows.size).toBe(0)
+    expect([...airspace.vault.todo.rows.values()].map((row) => (row as { text: string }).text).toSorted()).toEqual([
+      'Secret plan',
+      'Secret step',
+    ])
+
+    await redo()
+    await sync.flush()
+    expect(airspace.todo.rows.size).toBe(2)
+    expect(airspace.vault.todo.rows.size).toBe(0)
+  })
+
   it('syncs deletions', async () => {
     const { airspace, sync, todos } = await setup()
     const rkey = (await todos.addTodo('temp'))!

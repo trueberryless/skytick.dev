@@ -708,6 +708,13 @@ export function useTodos() {
     return history.track(snapshot, job)
   }
 
+  async function leaveOtherHome(rkey: string, value: TodoValue) {
+    const current = todos.value.find((x) => x.rkey === rkey)?.value
+    if (!current) return
+    const fromHome = homeOfList(current.list)
+    if (targetFor(fromHome) !== targetFor(homeOfList(value.list))) await drop('todo', rkey, current, fromHome)
+  }
+
   async function applyChanges(changes: Change[], direction: 'undo' | 'redo') {
     for (const { collection, rkey, before, after } of changes) {
       const target = direction === 'undo' ? before : after
@@ -720,6 +727,7 @@ export function useTodos() {
         continue
       }
       const value = { ...(target as object), updatedAt: stamp() }
+      if (collection === 'todo') await leaveOtherHome(rkey, value as TodoValue)
       if (collection === 'list') setList(rkey, value as ListValue)
       else if (collection === 'todo') setTodo(rkey, value as TodoValue)
       else setRule(rkey, value as RecurrenceValue)

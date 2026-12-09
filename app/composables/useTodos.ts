@@ -127,7 +127,10 @@ export function useTodos() {
   function setList(rkey: string, value: ListValue, home?: Home) {
     lists.value = upsert(lists.value, { rkey, value, synced: false, home: home ?? homeOfList(rkey) })
   }
+  let written: Set<string> | null = null
+
   function setTodo(rkey: string, value: TodoValue) {
+    written?.add(rkey)
     todos.value = upsert(todos.value, { rkey, value, synced: false })
   }
   function setRule(rkey: string, value: RecurrenceValue) {
@@ -346,13 +349,14 @@ export function useTodos() {
   }
 
   function descendantsOf(rkey: string): TodoRow[] {
+    const list = todos.value.find((x) => x.rkey === rkey)?.value.list
     const found: TodoRow[] = []
     const seen = new Set([rkey])
     const queue = [rkey]
     while (queue.length) {
       const parent = queue.shift()!
       for (const row of todos.value) {
-        if (row.value.parent !== parent || seen.has(row.rkey)) continue
+        if (row.value.parent !== parent || row.value.list !== list || seen.has(row.rkey)) continue
         seen.add(row.rkey)
         found.push(row)
         queue.push(row.rkey)
@@ -378,6 +382,11 @@ export function useTodos() {
       setTodo(change.rkey, value)
       await save('todo', change.rkey, value)
     }
+  }
+
+  async function reorderWithRollback(rkey: string, targetIndex: number) {
+    const row = todos.value.find((x) => x.rkey === rkey)
+    if (row) await withRollback(row.value.list, () => doReorderTodo(rkey, targetIndex))
   }
 
   async function doSetParent(rkey: string, parent: string | null): Promise<boolean> {
@@ -447,17 +456,32 @@ export function useTodos() {
 
   async function withRollback<T>(listId: string, job: () => Promise<T>): Promise<T> {
     const before = new Map(todos.value.filter((x) => x.value.list === listId).map((x) => [x.rkey, x.value]))
+    const outer = written
+    const touched = new Set<string>()
+    written = touched
     try {
       return await job()
     } catch (error) {
+      written = outer
       const now = stamp()
-      for (const [rkey, value] of before) {
-        if (todos.value.find((x) => x.rkey === rkey)?.value === value) continue
+      for (const rkey of touched) {
+        const value = before.get(rkey)
+        if (!value) continue
         const restored: TodoValue = { ...value, updatedAt: now }
         setTodo(rkey, restored)
-        await save('todo', rkey, restored).catch(() => {})
+        try {
+          await save('todo', rkey, restored)
+        } catch {
+          const stored = await getDb()
+            .todos.get(rkey)
+            .catch(() => undefined)
+          if (stored) setTodo(rkey, stored.value)
+        }
       }
       throw error
+    } finally {
+      written = outer
+      for (const rkey of touched) outer?.add(rkey)
     }
   }
 
@@ -748,7 +772,7 @@ export function useTodos() {
     updateTodo: (rkey: string, patch: TodoPatch) => track(() => doUpdateTodo(rkey, patch)),
     removeTodo: (rkey: string) => track(() => doRemoveTodo(rkey)),
     moveTodo: (rkey: string, listId: string) => track(() => doMoveTodo(rkey, listId)),
-    reorderTodo: (rkey: string, targetIndex: number) => track(() => doReorderTodo(rkey, targetIndex)),
+    reorderTodo: (rkey: string, targetIndex: number) => track(() => reorderWithRollback(rkey, targetIndex)),
     transferTodo: (rkey: string, listId: string, targetIndex: number) =>
       track(() => doTransferTodo(rkey, listId, targetIndex)),
     setParent: (rkey: string, parent: string | null) => track(() => doSetParent(rkey, parent)),

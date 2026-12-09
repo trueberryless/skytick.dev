@@ -161,6 +161,10 @@
     "emptyStarred": "Walang gawaing may bituin",
     "emptyStarredBody": "Lagyan ng bituin ang isang gawain para makita ito rito, kahit saang listahan ito naroon.",
     "announceMovedTo": "Inilipat ang {text} sa {list}.",
+    "nestInto": "Subtask ng “{parent}”",
+    "announceNested": "Subtask na ng {parent} ang {text}.",
+    "announceUnnested": "Pangunahing gawain na ang {text}.",
+    "moveFailed": "Hindi mailipat ang {text}. Subukan ulit.",
     "addTo": "Magdagdag ng gawain sa {list}"
   },
   "lists": {
@@ -508,6 +512,8 @@
     "subtasks": "Mga subtask",
     "addSubtask": "Magdagdag ng subtask",
     "parent": "Bumalik sa pangunahing gawain",
+    "mainTask": "Pangunahing gawain",
+    "notSubtask": "Hindi subtask",
     "created": "Idinagdag noong {date}"
   },
   "share": {

@@ -161,6 +161,10 @@
     "emptyStarred": "Hakuna kazi zenye nyota",
     "emptyStarredBody": "Weka nyota kwenye kazi ili uione hapa, iwe kwenye orodha yoyote.",
     "announceMovedTo": "{text} imehamishiwa {list}.",
+    "nestInto": "Kazi ndogo ya “{parent}”",
+    "announceNested": "{text} sasa ni kazi ndogo ya {parent}.",
+    "announceUnnested": "{text} sasa ni kazi kuu.",
+    "moveFailed": "Imeshindikana kuhamisha {text}. Jaribu tena.",
     "addTo": "Ongeza kazi kwenye {list}"
   },
   "lists": {
@@ -508,6 +512,8 @@
     "subtasks": "Kazi ndogo",
     "addSubtask": "Ongeza kazi ndogo",
     "parent": "Rudi kwenye kazi kuu",
+    "mainTask": "Kazi kuu",
+    "notSubtask": "Si kazi ndogo",
     "created": "Iliongezwa {date}"
   },
   "share": {

@@ -161,6 +161,10 @@
     "emptyStarred": "کوئی ستارہ والا کام نہیں",
     "emptyStarredBody": "کسی کام پر ستارہ لگائیں تاکہ وہ یہاں نظر آئے، چاہے کسی بھی فہرست میں ہو۔",
     "announceMovedTo": "{text} کو {list} میں منتقل کیا گیا۔",
+    "nestInto": "“{parent}” کا ذیلی کام",
+    "announceNested": "{text} اب {parent} کا ذیلی کام ہے۔",
+    "announceUnnested": "{text} اب ایک مرکزی کام ہے۔",
+    "moveFailed": "{text} منتقل نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
     "addTo": "{list} میں کام شامل کریں"
   },
   "lists": {
@@ -508,6 +512,8 @@
     "subtasks": "ذیلی کام",
     "addSubtask": "ذیلی کام شامل کریں",
     "parent": "مرکزی کام پر واپس",
+    "mainTask": "مرکزی کام",
+    "notSubtask": "ذیلی کام نہیں",
     "created": "{date} کو شامل کیا"
   },
   "share": {

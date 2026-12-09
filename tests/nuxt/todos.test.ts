@@ -1,5 +1,5 @@
 import Dexie from 'dexie'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { inSetup } from '../support/nuxt'
 import { signIn } from '../support/session'
 import '../support/reset'
@@ -416,5 +416,221 @@ describe('stars, subtasks and the starred view', () => {
     await s.refresh()
     expect(s.isOwner('sk')).toBe(false)
     await expect(s.removeList('sk')).rejects.toThrow('Shared lists are not available.')
+  })
+})
+
+describe('moving tasks in and out of main tasks', () => {
+  beforeEach(() => {
+    signIn()
+  })
+
+  function textsUnder(s: Awaited<ReturnType<typeof store>>, parent: string | undefined) {
+    return s.todos.value
+      .filter((t) => t.value.parent === parent && !t.value.done)
+      .toSorted((a, b) => a.value.order! - b.value.order!)
+      .map((t) => t.value.text)
+  }
+
+  it('makes a task the last subtask of another one', async () => {
+    const s = await store()
+    const trip = (await s.addTodo('Trip'))!
+    await s.addTodo('Passport', { parent: trip })
+    const tickets = (await s.addTodo('Tickets'))!
+    await s.setParent(tickets, trip)
+    expect(textsUnder(s, trip)).toEqual(['Passport', 'Tickets'])
+    expect(textsUnder(s, undefined)).toEqual(['Trip'])
+  })
+
+  it('reopens a finished main task when an open task joins it', async () => {
+    const s = await store()
+    const trip = (await s.addTodo('Trip'))!
+    const tickets = (await s.addTodo('Tickets'))!
+    await s.toggleTodo(trip)
+    await s.setParent(tickets, trip)
+    expect(s.todos.value.find((t) => t.rkey === trip)?.value.done).toBe(false)
+  })
+
+  it('refuses nesting deeper than one level, across lists or into itself', async () => {
+    const s = await store()
+    const trip = (await s.addTodo('Trip'))!
+    const passport = (await s.addTodo('Passport', { parent: trip }))!
+    const milk = (await s.addTodo('Milk'))!
+    const other = (await s.addList('Errands'))!
+    const bread = (await s.addTodo('Bread', { listId: other }))!
+    await s.setParent(milk, passport)
+    await s.setParent(trip, milk)
+    await s.setParent(bread, trip)
+    await s.setParent(milk, milk)
+    expect(s.todos.value.filter((t) => t.value.parent).map((t) => t.value.text)).toEqual(['Passport'])
+    expect(await s.setParent(milk, passport)).toBe(false)
+    expect(await s.placeTodo(milk, passport, 0)).toBe(false)
+  })
+
+  it('keeps the stored main task when saving a new one fails, so a retry saves it', async () => {
+    const s = await store()
+    const trip = (await s.addTodo('Trip'))!
+    const tickets = (await s.addTodo('Tickets'))!
+    const table = getDb().todos
+    const put = table.put.bind(table)
+    const spy = vi
+      .spyOn(table, 'put')
+      .mockImplementation((row) => (row.rkey === tickets ? Dexie.Promise.reject(new Error('disk full')) : put(row)))
+    try {
+      await expect(s.setParent(tickets, trip)).rejects.toThrow('disk full')
+    } finally {
+      spy.mockRestore()
+    }
+    expect(s.todos.value.find((t) => t.rkey === tickets)?.value).not.toHaveProperty('parent')
+
+    expect(await s.setParent(tickets, trip)).toBe(true)
+    expect((await table.get(tickets))?.value.parent).toBe(trip)
+  })
+
+  it('puts a task that leaves its main task right after it', async () => {
+    const s = await store()
+    await s.addTodo('Later')
+    const trip = (await s.addTodo('Trip'))!
+    await s.addTodo('First')
+    const passport = (await s.addTodo('Passport', { parent: trip }))!
+    await s.setParent(passport, null)
+    expect(textsUnder(s, undefined)).toEqual(['First', 'Trip', 'Passport', 'Later'])
+    expect(s.todos.value.find((t) => t.rkey === passport)?.value).not.toHaveProperty('parent')
+  })
+
+  it('places a subtask among the subtasks of another main task', async () => {
+    const s = await store()
+    const home = (await s.addTodo('Home'))!
+    const trip = (await s.addTodo('Trip'))!
+    await s.addTodo('Passport', { parent: trip })
+    await s.addTodo('Tickets', { parent: trip })
+    const plants = (await s.addTodo('Plants', { parent: home }))!
+    await s.placeTodo(plants, trip, 1)
+    expect(textsUnder(s, trip)).toEqual(['Passport', 'Plants', 'Tickets'])
+    expect(textsUnder(s, home)).toEqual([])
+  })
+
+  it('reorders subtasks and turns one into a main task at a position', async () => {
+    const s = await store()
+    await s.addTodo('Milk')
+    const trip = (await s.addTodo('Trip'))!
+    await s.addTodo('Passport', { parent: trip })
+    const tickets = (await s.addTodo('Tickets', { parent: trip }))!
+    await s.placeTodo(tickets, trip, 0)
+    expect(textsUnder(s, trip)).toEqual(['Tickets', 'Passport'])
+    await s.placeTodo(tickets, null, 2)
+    expect(textsUnder(s, undefined)).toEqual(['Trip', 'Milk', 'Tickets'])
+    expect(textsUnder(s, trip)).toEqual(['Passport'])
+  })
+
+  it('puts orders back and keeps a finished main task finished when a placement fails', async () => {
+    const s = await store()
+    const trip = (await s.addTodo('Trip'))!
+    await s.addTodo('Passport', { parent: trip })
+    await s.toggleTodo(trip)
+    const tickets = (await s.addTodo('Tickets'))!
+    const before = new Map(s.todos.value.map((t) => [t.rkey, [t.value.order, t.value.done, t.value.parent]]))
+    const table = getDb().todos
+    const put = table.put.bind(table)
+    const spy = vi
+      .spyOn(table, 'put')
+      .mockImplementation((row) => (row.rkey === tickets ? Dexie.Promise.reject(new Error('disk full')) : put(row)))
+    try {
+      await expect(s.placeTodo(tickets, trip, 0)).rejects.toThrow('disk full')
+    } finally {
+      spy.mockRestore()
+    }
+    expect(new Map(s.todos.value.map((t) => [t.rkey, [t.value.order, t.value.done, t.value.parent]]))).toEqual(before)
+    const stored = await table.toArray()
+    expect(stored.find((t) => t.rkey === trip)?.value.done).toBe(true)
+  })
+
+  it('only rolls back the tasks a failed placement wrote', async () => {
+    const s = await store()
+    const trip = (await s.addTodo('Trip'))!
+    const bread = (await s.addTodo('Bread'))!
+    const tickets = (await s.addTodo('Tickets'))!
+    const table = getDb().todos
+    const put = table.put.bind(table)
+    let refreshed = false
+    const spy = vi.spyOn(table, 'put').mockImplementation((row) => {
+      if (row.rkey !== tickets) return put(row)
+      if (!refreshed) {
+        refreshed = true
+        s.todos.value = s.todos.value.map((t) =>
+          t.rkey === bread ? { ...t, value: { ...t.value, text: 'Rye bread' } } : t,
+        )
+      }
+      return Dexie.Promise.reject(new Error('disk full'))
+    })
+    try {
+      await expect(s.placeTodo(tickets, trip, 0)).rejects.toThrow('disk full')
+    } finally {
+      spy.mockRestore()
+    }
+    expect(s.todos.value.find((t) => t.rkey === bread)?.value.text).toBe('Rye bread')
+    expect(s.todos.value.find((t) => t.rkey === tickets)?.value).not.toHaveProperty('parent')
+  })
+
+  it('shows what is stored when undoing a failed placement fails too', async () => {
+    const s = await store()
+    const trip = (await s.addTodo('Trip'))!
+    await s.addTodo('Passport', { parent: trip })
+    const tickets = (await s.addTodo('Tickets'))!
+    const table = getDb().todos
+    const put = table.put.bind(table)
+    let writes = 0
+    const spy = vi.spyOn(table, 'put').mockImplementation((row) => {
+      if (row.rkey === tickets && ++writes > 1) return Dexie.Promise.reject(new Error('disk full'))
+      return put(row)
+    })
+    try {
+      await expect(s.placeTodo(tickets, trip, 0)).rejects.toThrow('disk full')
+    } finally {
+      spy.mockRestore()
+    }
+    const stored = await table.get(tickets)
+    expect(s.todos.value.find((t) => t.rkey === tickets)?.value).toEqual(stored?.value)
+  })
+
+  it('leaves tasks of other lists alone when a task with a stale link to them moves or is deleted', async () => {
+    const s = await store()
+    const home = s.activeListId.value
+    const trip = (await s.addTodo('Trip', { listId: home }))!
+    const other = (await s.addList('Errands'))!
+    const shop = (await s.addList('Shop'))!
+    await getDb().todos.put({
+      rkey: 'stray',
+      value: { list: other, text: 'Stray', done: false, parent: trip, order: 0, createdAt: new Date(0).toISOString() },
+      synced: true,
+    })
+    await s.refresh()
+    await s.moveTodo(trip, shop)
+    expect(s.todos.value.find((t) => t.rkey === 'stray')?.value.list).toBe(other)
+    await s.removeTodo(trip)
+    expect(s.todos.value.map((t) => t.value.text)).toEqual(['Stray'])
+  })
+
+  it('removes tasks that point at each other after a sync without looping', async () => {
+    const s = await store()
+    const list = s.activeListId.value
+    const task = (rkey: string, parent: string) => ({
+      rkey,
+      value: { list, text: rkey, done: false, parent, order: 0, createdAt: new Date(0).toISOString() },
+      synced: true,
+    })
+    await getDb().todos.bulkPut([task('a', 'b'), task('b', 'a')])
+    await s.refresh()
+    await s.removeTodo('a')
+    expect(s.todos.value).toEqual([])
+  })
+
+  it('undoes a move into a main task in one step', async () => {
+    const s = await store()
+    const { undo } = await inSetup(() => useHistory())
+    const trip = (await s.addTodo('Trip'))!
+    const tickets = (await s.addTodo('Tickets'))!
+    await s.setParent(tickets, trip)
+    await undo()
+    expect(s.todos.value.find((t) => t.rkey === tickets)?.value).not.toHaveProperty('parent')
   })
 })

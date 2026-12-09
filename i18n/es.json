@@ -161,6 +161,10 @@
     "emptyStarred": "No hay tareas destacadas",
     "emptyStarredBody": "Destaca una tarea para verla aquí, esté en la lista que esté.",
     "announceMovedTo": "{text} se movió a {list}.",
+    "nestInto": "Subtarea de «{parent}»",
+    "announceNested": "{text} ahora es una subtarea de {parent}.",
+    "announceUnnested": "{text} ahora es una tarea principal.",
+    "moveFailed": "No se pudo mover {text}. Inténtalo de nuevo.",
     "addTo": "Añadir una tarea a {list}"
   },
   "lists": {
@@ -508,6 +512,8 @@
     "subtasks": "Subtareas",
     "addSubtask": "Añadir una subtarea",
     "parent": "Volver a la tarea principal",
+    "mainTask": "Tarea principal",
+    "notSubtask": "No es una subtarea",
     "created": "Añadida el {date}"
   },
   "share": {

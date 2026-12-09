@@ -161,6 +161,10 @@
     "emptyStarred": "Няма задачи със звезда",
     "emptyStarredBody": "Отбележете задача със звезда, за да я виждате тук, в който и списък да е.",
     "announceMovedTo": "{text} е преместена в {list}.",
+    "nestInto": "Подзадача на „{parent}“",
+    "announceNested": "{text} вече е подзадача на {parent}.",
+    "announceUnnested": "{text} вече е основна задача.",
+    "moveFailed": "{text} не можа да се премести. Опитай отново.",
     "addTo": "Добавяне на задача в {list}"
   },
   "lists": {
@@ -508,6 +512,8 @@
     "subtasks": "Подзадачи",
     "addSubtask": "Добави подзадача",
     "parent": "Обратно към основната задача",
+    "mainTask": "Основна задача",
+    "notSubtask": "Не е подзадача",
     "created": "Добавено на {date}"
   },
   "share": {

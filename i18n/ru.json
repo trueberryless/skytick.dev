@@ -161,6 +161,10 @@
     "emptyStarred": "Нет задач со звёздочкой",
     "emptyStarredBody": "Отметьте задачу звёздочкой, чтобы видеть её здесь, в каком бы списке она ни была.",
     "announceMovedTo": "{text} перемещена в {list}.",
+    "nestInto": "Подзадача «{parent}»",
+    "announceNested": "{text} теперь подзадача {parent}.",
+    "announceUnnested": "{text} теперь основная задача.",
+    "moveFailed": "Не удалось переместить «{text}». Попробуйте ещё раз.",
     "addTo": "Добавить задачу в {list}"
   },
   "lists": {
@@ -508,6 +512,8 @@
     "subtasks": "Подзадачи",
     "addSubtask": "Добавить подзадачу",
     "parent": "Назад к основной задаче",
+    "mainTask": "Основная задача",
+    "notSubtask": "Не подзадача",
     "created": "Добавлено {date}"
   },
   "share": {

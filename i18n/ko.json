@@ -161,6 +161,10 @@
     "emptyStarred": "별표한 할 일이 없어요",
     "emptyStarredBody": "할 일에 별표를 추가하면 어느 목록에 있든 여기에서 볼 수 있어요.",
     "announceMovedTo": "{text}을(를) {list}(으)로 옮겼습니다.",
+    "nestInto": "“{parent}”의 하위 할 일",
+    "announceNested": "{text}이(가) 이제 {parent}의 하위 할 일입니다.",
+    "announceUnnested": "{text}이(가) 이제 기본 할 일입니다.",
+    "moveFailed": "{text}을(를) 옮기지 못했어요. 다시 시도하세요.",
     "addTo": "{list}에 할 일 추가"
   },
   "lists": {
@@ -508,6 +512,8 @@
     "subtasks": "하위 할 일",
     "addSubtask": "하위 할 일 추가",
     "parent": "기본 할 일로 돌아가기",
+    "mainTask": "기본 할 일",
+    "notSubtask": "하위 할 일 아님",
     "created": "{date}에 추가됨"
   },
   "share": {

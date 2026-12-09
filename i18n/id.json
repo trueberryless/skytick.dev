@@ -161,6 +161,10 @@
     "emptyStarred": "Tidak ada tugas berbintang",
     "emptyStarredBody": "Bintangi tugas untuk melihatnya di sini, apa pun daftarnya.",
     "announceMovedTo": "{text} dipindahkan ke {list}.",
+    "nestInto": "Subtugas dari “{parent}”",
+    "announceNested": "{text} sekarang menjadi subtugas dari {parent}.",
+    "announceUnnested": "{text} sekarang menjadi tugas utama.",
+    "moveFailed": "Tidak dapat memindahkan {text}. Coba lagi.",
     "addTo": "Tambahkan tugas ke {list}"
   },
   "lists": {
@@ -508,6 +512,8 @@
     "subtasks": "Subtugas",
     "addSubtask": "Tambah subtugas",
     "parent": "Kembali ke tugas utama",
+    "mainTask": "Tugas utama",
+    "notSubtask": "Bukan subtugas",
     "created": "Ditambahkan {date}"
   },
   "share": {

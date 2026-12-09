@@ -161,6 +161,10 @@
     "emptyStarred": "Žádné úkoly s hvězdičkou",
     "emptyStarredBody": "Označte úkol hvězdičkou a uvidíte ho tady, ať je v jakémkoli seznamu.",
     "announceMovedTo": "{text} přesunuto do {list}.",
+    "nestInto": "Dílčí úkol úkolu „{parent}“",
+    "announceNested": "{text} je teď dílčím úkolem úkolu {parent}.",
+    "announceUnnested": "{text} je teď hlavní úkol.",
+    "moveFailed": "{text} se nepodařilo přesunout. Zkuste to znovu.",
     "addTo": "Přidat úkol do {list}"
   },
   "lists": {
@@ -508,6 +512,8 @@
     "subtasks": "Dílčí úkoly",
     "addSubtask": "Přidat dílčí úkol",
     "parent": "Zpět na hlavní úkol",
+    "mainTask": "Hlavní úkol",
+    "notSubtask": "Není dílčí úkol",
     "created": "Přidáno {date}"
   },
   "share": {

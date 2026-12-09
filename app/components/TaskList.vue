@@ -5,17 +5,20 @@ import type { TodoRow } from '~/composables/useTodos'
 import { STARRED_VIEW } from '~/composables/useTodos'
 import { createBoardScroller } from '~/utils/board-scroll'
 import { compareTasks } from '~/utils/due'
+import type { TreeDrop, TreeRow } from '~/utils/tree-drop'
+import { resolveTreeDrop } from '~/utils/tree-drop'
 
 const props = defineProps<{ board?: boolean; listId: string }>()
 
 const { t } = useI18n()
-const { todos, activeLists, toggleTodo, reorderTodo, transferTodo } = useTodos()
+const { todos, activeLists, toggleTodo, reorderTodo, transferTodo, setParent, placeTodo } = useTodos()
 const boardDrop = useBoardDrop()
 const boardEdge = useBoardEdge()
 const landed = useLandedTask()
 const { dir } = useLocale()
 const { sortOf } = useSortModes()
 const details = useTaskDetails()
+const toast = useToast()
 const collapsed = useCollapsed()
 const hideDone = useHideDone()
 
@@ -29,12 +32,30 @@ const SCROLL_MAX_STEP_PX = 14
 const SWALLOW_CLICK_MS = 400
 const SWAP_AT = 0.25
 const LANDED_MS = 1400
+const ARRIVING_MS = 400
+const NEST_EDGE = 0.25
+const NEST_EDGE_MAX_PX = 20
+const OUTDENT_PX = 16
+const OUTDENT_KEEP_PX = 8
 
 const lingering = ref(new Map<string, boolean>())
 const timers = new Map<string, ReturnType<typeof setTimeout>>()
 const announcement = ref('')
 const dragging = ref(false)
 const pending = ref<string[] | null>(null)
+const pendingParents = ref(new Map<string, string | null>())
+const pendingChildren = ref(new Map<string, string[]>())
+const nesting = ref<string | null>(null)
+const moving = ref<string | null>(null)
+const arriving = ref<string | null>(null)
+const childDrag = ref<{
+  drop: TreeDrop
+  offset: number
+  parent: string
+  rkey: string
+  settling: boolean
+  shifts: Map<string, number>
+} | null>(null)
 const listRef = ref<{ $el: HTMLElement } | null>(null)
 const drag = ref<{
   rkey: string
@@ -42,10 +63,12 @@ const drag = ref<{
   to: number
   offset: number
   offsetX: number
+  nest: string | null
   span: number
   settling: boolean
 } | null>(null)
 let pendingTimer: ReturnType<typeof setTimeout> | undefined
+let parentsTimer: ReturnType<typeof setTimeout> | undefined
 let press: { release: () => void } | null = null
 let cancelDrag: (() => void) | null = null
 let settleTimer: ReturnType<typeof setTimeout> | undefined
@@ -57,7 +80,6 @@ const mode = computed(() => (isStarred.value ? 'date' : sortOf(props.listId)))
 const canDrag = computed(() => mode.value === 'manual' && !isStarred.value)
 const listNames = computed(() => new Map(activeLists.value.map((l) => [l.rkey, l.value.name])))
 const listIcons = computed(() => new Map(activeLists.value.map((l) => [l.rkey, iconOfList(l)])))
-const known = computed(() => new Set(todos.value.map((x) => x.rkey)))
 const starredKeys = computed(
   () => new Set(todos.value.filter((x) => x.value.starred && listNames.value.has(x.value.list)).map((x) => x.rkey)),
 )
@@ -67,9 +89,17 @@ function shownDone(row: TodoRow): boolean {
   return lingering.value.has(row.rkey) || row.value.done
 }
 
+function parentOf(row: TodoRow): string | undefined {
+  if (!pendingParents.value.has(row.rkey)) return row.value.parent
+  return pendingParents.value.get(row.rkey) ?? undefined
+}
+
+const byKey = computed(() => new Map(todos.value.map((x) => [x.rkey, x])))
+
 function isTopLevel(row: TodoRow): boolean {
-  const parent = row.value.parent
-  if (!parent || !known.value.has(parent)) return true
+  const parent = parentOf(row)
+  const main = parent ? byKey.value.get(parent) : undefined
+  if (!main || parentOf(main)) return true
   return isStarred.value && !isNestedInStarred(row.value, starredRootKeys.value)
 }
 
@@ -94,11 +124,18 @@ const completedRows = computed(() =>
 const childrenOf = computed(() => {
   const map = new Map<string, TodoRow[]>()
   for (const row of scope.value) {
-    const parent = row.value.parent
+    const parent = parentOf(row)
     if (!parent || isTopLevel(row)) continue
     map.set(parent, [...(map.get(parent) ?? []), row])
   }
-  for (const rows of map.values()) rows.sort((a, b) => compareTasks('manual', a.value, b.value))
+  for (const [parent, rows] of map) {
+    const order = pendingChildren.value.get(parent)
+    rows.sort((a, b) =>
+      order
+        ? rankIn(order, a.rkey) - rankIn(order, b.rkey)
+        : nestingRank(a) - nestingRank(b) || compareTasks('manual', a.value, b.value),
+    )
+  }
   return map
 })
 
@@ -118,6 +155,40 @@ watch(storeOrder, (order) => {
   if (pending.value && order.join() === pending.value.join()) clearPending()
 })
 
+watch(todos, (rows) => {
+  if (pendingParents.value.size) {
+    const settled = rows.filter(
+      (row) => pendingParents.value.has(row.rkey) && pendingParents.value.get(row.rkey) === (row.value.parent ?? null),
+    )
+    if (settled.length) {
+      const next = new Map(pendingParents.value)
+      for (const row of settled) next.delete(row.rkey)
+      pendingParents.value = next
+    }
+  }
+  if (pendingChildren.value.size) {
+    const next = new Map(pendingChildren.value)
+    for (const [parent, order] of pendingChildren.value) {
+      const stored = rows
+        .filter((row) => row.value.parent === parent)
+        .sort((a, b) => compareTasks('manual', a.value, b.value))
+        .map((row) => row.rkey)
+      if (stored.join() === order.join()) next.delete(parent)
+    }
+    if (next.size !== pendingChildren.value.size) pendingChildren.value = next
+  }
+})
+
+function nestingRank(row: TodoRow): number {
+  const pendingParent = pendingParents.value.get(row.rkey)
+  return pendingParent && pendingParent !== row.value.parent ? 1 : 0
+}
+
+function rankIn(order: string[], rkey: string): number {
+  const index = order.indexOf(rkey)
+  return index < 0 ? order.length : index
+}
+
 function pendingIndex(rkey: string): number {
   return pending.value?.indexOf(rkey) ?? 0
 }
@@ -125,6 +196,24 @@ function pendingIndex(rkey: string): number {
 function clearPending() {
   clearTimeout(pendingTimer)
   pending.value = null
+}
+
+function clearPendingParents() {
+  clearTimeout(parentsTimer)
+  pendingParents.value = new Map()
+  pendingChildren.value = new Map()
+}
+
+function arrive(rkey: string) {
+  arriving.value = rkey
+  setTimeout(() => {
+    if (arriving.value === rkey) arriving.value = null
+  }, ARRIVING_MS)
+}
+
+function holdPendingParents() {
+  clearTimeout(parentsTimer)
+  parentsTimer = setTimeout(clearPendingParents, PENDING_MS)
 }
 
 function toggle(rkey: string) {
@@ -160,9 +249,40 @@ function openDetails(rkey: string) {
   details.value = rkey
 }
 
+function slideStyle(shift: number) {
+  return { translate: `0 ${shift}px`, transition: 'translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1)' }
+}
+
+function rowStyle(rkey: string) {
+  return childDrag.value ? slideStyle(childDrag.value.shifts.get(rkey) ?? 0) : undefined
+}
+
+function childStyle(rkey: string) {
+  const current = childDrag.value
+  if (!current) return undefined
+  if (rkey !== current.rkey) return slideStyle(current.shifts.get(rkey) ?? 0)
+  const translate = `0 ${current.offset}px`
+  if (moving.value === rkey) return { translate }
+  return {
+    translate,
+    transition: current.settling ? `translate ${SETTLE_DRAG_MS}ms cubic-bezier(0.2, 0.8, 0.2, 1)` : 'none',
+  }
+}
+
+function childHint(rkey: string): string | undefined {
+  const current = childDrag.value
+  if (current?.rkey !== rkey || !current.drop.parent || current.drop.parent === current.parent) return undefined
+  return todos.value.find((row) => row.rkey === current.drop.parent)?.value.text
+}
+
+function isOutdented(rkey: string): boolean {
+  return childDrag.value?.rkey === rkey && childDrag.value.drop.parent === null
+}
+
 function itemStyle(rkey: string, index: number) {
   const current = drag.value
   if (!current) return incomingStyle(index)
+  if (rkey === current.rkey && nesting.value === rkey) return { translate: `${current.offsetX}px ${current.offset}px` }
   if (rkey === current.rkey) {
     return {
       translate: `${current.offsetX}px ${current.offset}px`,
@@ -175,7 +295,13 @@ function itemStyle(rkey: string, index: number) {
       : current.to <= index && index < current.from
         ? current.span
         : 0
-  return { translate: `0 ${shift}px`, transition: 'translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1)' }
+  return slideStyle(shift)
+}
+
+function nestHint(rkey: string): string | undefined {
+  const parent = drag.value?.rkey === rkey ? drag.value.nest : null
+  if (!parent) return undefined
+  return openRows.value.find((row) => row.rkey === parent)?.value.text
 }
 
 function incomingStyle(index: number) {
@@ -236,7 +362,7 @@ function preventScroll(event: TouchEvent) {
 }
 
 function blockContextMenu(event: Event) {
-  if (drag.value || press) event.preventDefault()
+  if (drag.value || childDrag.value || press) event.preventDefault()
 }
 
 function swallowClick(event: MouseEvent) {
@@ -249,6 +375,22 @@ function scrollEdges() {
   const header = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0
   const nav = document.querySelector('[data-bottom-nav]')?.getBoundingClientRect()
   return { top: header, bottom: nav?.height ? Math.min(window.innerHeight, nav.top) : window.innerHeight }
+}
+
+function edgeScroll(pointerY: number): boolean {
+  const { top, bottom } = scrollEdges()
+  const overshoot =
+    pointerY < top + SCROLL_EDGE_PX
+      ? pointerY - top - SCROLL_EDGE_PX
+      : pointerY > bottom - SCROLL_EDGE_PX
+        ? pointerY - bottom + SCROLL_EDGE_PX
+        : 0
+  if (!overshoot) return false
+  window.scrollBy({
+    top: Math.max(-SCROLL_MAX_STEP_PX, Math.min(SCROLL_MAX_STEP_PX, overshoot / 4)),
+    behavior: 'instant',
+  })
+  return true
 }
 
 function columnAt(x: number): HTMLElement | null {
@@ -274,11 +416,14 @@ function setDrop(next: BoardDrop | null) {
 }
 
 function beginDrag(rkey: string, startX: number, startY: number): boolean {
-  if (drag.value || !canDrag.value) return false
+  if (drag.value || childDrag.value || !canDrag.value) return false
+  if (!openRows.value.some((row) => row.rkey === rkey)) return beginChildDrag(rkey, startX, startY)
   const from = openRows.value.findIndex((row) => row.rkey === rkey)
   const items = Array.from(listRef.value?.$el.children ?? []).slice(0, openRows.value.length)
   if (from < 0 || items.length !== openRows.value.length || lingering.value.size) return false
 
+  const keys = openRows.value.map((row) => row.rkey)
+  const nestable = !todos.value.some((row) => row.value.parent === rkey)
   const rects = items.map((item) => item.getBoundingClientRect())
   const origin = rects[from]!
   const gap = rects.length > 1 ? Math.abs(rects[1]!.top - rects[0]!.bottom) : 0
@@ -294,10 +439,11 @@ function beginDrag(rkey: string, startX: number, startY: number): boolean {
   let targetCenters: number[] = []
   let targetScroll = 0
   let dropAt = 0
+  let nest: string | null = null
   const pager = scroller ? createBoardScroller(scroller, (edge) => (boardEdge.value = edge)) : null
   let frame = requestAnimationFrame(autoScroll)
   dragging.value = true
-  drag.value = { rkey, from, to: from, offset: 0, offsetX: 0, span, settling: false }
+  drag.value = { rkey, from, to: from, offset: 0, offsetX: 0, nest, span, settling: false }
 
   function slotOffset(to: number) {
     if (to === from) return 0
@@ -319,31 +465,38 @@ function beginDrag(rkey: string, startX: number, startY: number): boolean {
     if (target) {
       const scrolled = window.scrollY - targetScroll
       dropAt = targetCenters.filter((center) => center - scrolled < pointerY).length
+      setNest(null)
       setDrop({ index: dropAt, listId: target.dataset.boardColumn ?? null, rkey, span })
-      drag.value = { rkey, from, to: rects.length - 1, offset: delta, offsetX, span, settling: false }
+      drag.value = { rkey, from, to: rects.length - 1, offset: delta, offsetX, nest, span, settling: false }
       return
     }
     setDrop(props.board ? { index: 0, listId: null, rkey, span } : null)
     const offset = Math.min(Math.max(delta, min), max)
+    const to = nestable ? slotByCenter(origin.top + origin.height / 2 + delta) : slotByEdges(delta)
+    drag.value = { rkey, from, to, offset, offsetX, nest, span, settling: false }
+  }
+  function slotByEdges(delta: number) {
     const top = origin.top + delta
     const bottom = origin.bottom + delta
     const before = rects.filter((r, i) => i < from && top <= r.bottom - r.height * SWAP_AT).length
     const after = rects.filter((r, i) => i > from && bottom >= r.top + r.height * SWAP_AT).length
-    drag.value = { rkey, from, to: from - before + after, offset, offsetX, span, settling: false }
+    return from - before + after
+  }
+  function slotByCenter(center: number) {
+    const edge = (r: DOMRect) => Math.min(r.height * NEST_EDGE, NEST_EDGE_MAX_PX)
+    const before = rects.filter((r, i) => i < from && center < r.top + edge(r)).length
+    const after = rects.filter((r, i) => i > from && center > r.bottom - edge(r)).length
+    const into = rects.findIndex((r, i) => i !== from && center >= r.top + edge(r) && center <= r.bottom - edge(r))
+    setNest(into >= 0 ? (keys[into] ?? null) : null)
+    return from - before + after
+  }
+  function setNest(next: string | null) {
+    if (next === nest) return
+    nest = next
+    if (next) navigator.vibrate?.(8)
   }
   function autoScroll() {
-    const { top, bottom } = scrollEdges()
-    const overshoot =
-      pointerY < top + SCROLL_EDGE_PX
-        ? pointerY - top - SCROLL_EDGE_PX
-        : pointerY > bottom - SCROLL_EDGE_PX
-          ? pointerY - bottom + SCROLL_EDGE_PX
-          : 0
-    if (overshoot) {
-      const step = Math.max(-SCROLL_MAX_STEP_PX, Math.min(SCROLL_MAX_STEP_PX, overshoot / 4))
-      window.scrollBy({ top: step, behavior: 'instant' })
-      update()
-    }
+    if (edgeScroll(pointerY)) update()
     if (pager) {
       pager.step(pointerX, performance.now())
       update()
@@ -376,9 +529,14 @@ function beginDrag(rkey: string, startX: number, startY: number): boolean {
       return
     }
     boardDrop.value = null
+    const into = commit && !target ? nest : null
+    if (into && drag.value) {
+      settleNest(rkey, into)
+      return
+    }
     const to = commit ? (drag.value?.to ?? from) : from
-    drag.value = { rkey, from, to, offset: slotOffset(to), offsetX: 0, span, settling: true }
-    saveSettled = to === from ? null : () => void reorderTodo(rkey, to)
+    drag.value = { rkey, from, to, offset: slotOffset(to), offsetX: 0, nest: null, span, settling: true }
+    saveSettled = to === from ? null : () => void reorder(rkey, to)
     settleTimer = setTimeout(async () => {
       settleTimer = undefined
       saveSettled = null
@@ -386,7 +544,7 @@ function beginDrag(rkey: string, startX: number, startY: number): boolean {
       drag.value = null
       await nextTick()
       dragging.value = false
-      if (to !== from) await reorderTodo(rkey, to)
+      if (to !== from) await reorder(rkey, to)
     }, SETTLE_DRAG_MS)
   }
   function up() {
@@ -413,6 +571,270 @@ function beginDrag(rkey: string, startX: number, startY: number): boolean {
   return true
 }
 
+function settleNest(rkey: string, parent: string) {
+  if (!drag.value) return
+  drag.value = { ...drag.value, settling: true }
+  nesting.value = rkey
+  moving.value = rkey
+  saveSettled = () => void nestUnder(rkey, parent)
+  settleTimer = setTimeout(() => {
+    settleTimer = undefined
+    saveSettled = null
+    pendingParents.value = new Map(pendingParents.value).set(rkey, parent)
+    holdPendingParents()
+    arrive(rkey)
+    drag.value = null
+    dragging.value = false
+    void nestUnder(rkey, parent)
+  }, SETTLE_DRAG_MS)
+}
+
+async function nestUnder(rkey: string, parent: string) {
+  const row = todos.value.find((x) => x.rkey === rkey)
+  const main = todos.value.find((x) => x.rkey === parent)
+  let nested = false
+  try {
+    nested = await setParent(rkey, parent)
+  } catch {
+    failMove(rkey)
+  } finally {
+    nesting.value = null
+    moving.value = null
+    if (!nested) forgetPlacement(rkey)
+  }
+  if (!nested) return
+  land(rkey)
+  if (row && main) announcement.value = t('todo.announceNested', { text: row.value.text, parent: main.value.text })
+}
+
+function failMove(rkey: string) {
+  const row = todos.value.find((x) => x.rkey === rkey)
+  toast.add({
+    title: t('todo.moveFailed', { text: row?.value.text ?? '' }),
+    color: 'error',
+    icon: 'i-lucide-circle-alert',
+  })
+}
+
+async function reorder(rkey: string, to: number) {
+  try {
+    await reorderTodo(rkey, to)
+  } catch {
+    clearPending()
+    failMove(rkey)
+  }
+}
+
+function forgetPlacement(rkey: string, parent = pendingParents.value.get(rkey)) {
+  if (pendingParents.value.has(rkey)) {
+    const next = new Map(pendingParents.value)
+    next.delete(rkey)
+    pendingParents.value = next
+  }
+  if (parent && pendingChildren.value.get(parent)?.includes(rkey)) {
+    const next = new Map(pendingChildren.value)
+    next.delete(parent)
+    pendingChildren.value = next
+  }
+  clearPending()
+}
+
+function land(rkey: string) {
+  landed.value = rkey
+  setTimeout(() => {
+    if (landed.value === rkey) landed.value = null
+  }, LANDED_MS)
+}
+
+function beginChildDrag(rkey: string, startX: number, startY: number): boolean {
+  const items = Array.from(listRef.value?.$el.children ?? []).slice(0, openRows.value.length)
+  if (items.length !== openRows.value.length || lingering.value.size) return false
+  const flat: (TreeRow & { rect: DOMRect })[] = []
+  for (const [index, row] of openRows.value.entries()) {
+    const own = items[index]?.querySelector(`[data-todo="${row.rkey}"]`)
+    if (!own) return false
+    flat.push({ parent: null, rect: own.getBoundingClientRect(), rkey: row.rkey })
+    for (const child of items[index]!.querySelectorAll<HTMLElement>('.task-sublist > .task-item')) {
+      const key = child.querySelector<HTMLElement>('[data-todo]')?.dataset.todo
+      if (key) flat.push({ parent: row.rkey, rect: child.getBoundingClientRect(), rkey: key })
+    }
+  }
+  const from = flat.findIndex((row) => row.rkey === rkey)
+  const origin = flat[from]
+  if (!origin?.parent || todos.value.find((x) => x.rkey === rkey)?.value.done) return false
+
+  const parent = origin.parent
+  const rects = flat.map((row) => row.rect)
+  const span = origin.rect.height
+  const min = rects[0]!.top - origin.rect.top
+  const max = rects.at(-1)!.bottom - origin.rect.bottom
+  const startScroll = window.scrollY
+  const stay: TreeDrop = resolveTreeDrop(flat, from, from, false)
+  let pointerX = startX
+  let pointerY = startY
+  let to = from
+  let outdent = false
+  let drop = stay
+  let shifts = new Map<string, number>()
+  let frame = requestAnimationFrame(autoScroll)
+  dragging.value = true
+  childDrag.value = { drop, offset: 0, parent, rkey, settling: false, shifts }
+
+  function slotOffset(slot: number) {
+    if (slot === from) return 0
+    return slot > from ? rects[slot]!.bottom - origin!.rect.bottom : rects[slot]!.top - origin!.rect.top
+  }
+  function shiftsFor(slot: number) {
+    const next = new Map<string, number>()
+    for (const [index, row] of flat.entries()) {
+      if (from < index && index <= slot) next.set(row.rkey, -span)
+      else if (slot <= index && index < from) next.set(row.rkey, span)
+    }
+    return next
+  }
+  function update() {
+    const delta = pointerY - startY + window.scrollY - startScroll
+    const dx = (pointerX - startX) * (dir.value === 'rtl' ? -1 : 1)
+    outdent = dx < -(outdent ? OUTDENT_KEEP_PX : OUTDENT_PX)
+    const top = origin!.rect.top + delta
+    const bottom = origin!.rect.bottom + delta
+    const before = rects.filter((r, i) => i < from && top <= r.bottom - r.height * SWAP_AT).length
+    const after = rects.filter((r, i) => i > from && bottom >= r.top + r.height * SWAP_AT).length
+    const slot = from - before + after
+    if (slot !== to) shifts = shiftsFor(slot)
+    to = slot
+    const next = resolveTreeDrop(flat, from, to, outdent)
+    if (next.parent !== drop.parent) navigator.vibrate?.(8)
+    drop = next
+    const offset = Math.min(Math.max(delta, min), max)
+    childDrag.value = { drop, offset, parent, rkey, settling: false, shifts }
+  }
+  function autoScroll() {
+    if (edgeScroll(pointerY)) update()
+    frame = requestAnimationFrame(autoScroll)
+  }
+  function move(e: PointerEvent) {
+    pointerX = e.clientX
+    pointerY = e.clientY
+    update()
+  }
+  function stop() {
+    cancelAnimationFrame(frame)
+    window.removeEventListener('touchmove', preventScroll)
+    window.removeEventListener('pointermove', move)
+    window.removeEventListener('pointerup', up)
+    window.removeEventListener('pointercancel', cancel)
+    window.removeEventListener('keydown', escape)
+  }
+  function finish(commit: boolean) {
+    stop()
+    cancelDrag = null
+    swallowClicksUntil = Date.now() + SWALLOW_CLICK_MS
+    const slot = commit ? to : from
+    const final = commit ? drop : stay
+    const changed = final.parent !== parent || final.index !== stay.index
+    if (final.parent !== parent) moving.value = rkey
+    childDrag.value = {
+      drop: final,
+      offset: slotOffset(slot),
+      parent,
+      rkey,
+      settling: true,
+      shifts: commit ? shifts : new Map(),
+    }
+    saveSettled = changed ? () => void place(rkey, parent, final) : null
+    settleTimer = setTimeout(async () => {
+      settleTimer = undefined
+      saveSettled = null
+      if (changed) holdPlacement(rkey, final, flat, from, slot)
+      childDrag.value = null
+      await nextTick()
+      dragging.value = false
+      try {
+        if (changed) await place(rkey, parent, final)
+      } finally {
+        moving.value = null
+      }
+    }, SETTLE_DRAG_MS)
+  }
+  function up() {
+    finish(true)
+  }
+  function cancel() {
+    finish(false)
+  }
+  function escape(e: KeyboardEvent) {
+    if (e.key === 'Escape') finish(false)
+  }
+  window.addEventListener('touchmove', preventScroll, { passive: false })
+  window.addEventListener('pointermove', move)
+  window.addEventListener('pointerup', up)
+  window.addEventListener('pointercancel', cancel)
+  window.addEventListener('keydown', escape)
+  cancelDrag = () => {
+    stop()
+    cancelDrag = null
+    childDrag.value = null
+    dragging.value = false
+  }
+  return true
+}
+
+function holdPlacement(rkey: string, drop: TreeDrop, flat: TreeRow[], from: number, slot: number) {
+  const moved: TreeRow[] = flat.filter((_, index) => index !== from)
+  moved.splice(slot, 0, { parent: drop.parent, rkey })
+  pendingParents.value = new Map(pendingParents.value).set(rkey, drop.parent)
+  arrive(rkey)
+  if (drop.parent) {
+    const order = moved.filter((row) => row.parent === drop.parent).map((row) => row.rkey)
+    pendingChildren.value = new Map(pendingChildren.value).set(drop.parent, order)
+  } else {
+    pending.value = moved.filter((row) => row.parent === null).map((row) => row.rkey)
+    clearTimeout(pendingTimer)
+    pendingTimer = setTimeout(clearPending, PENDING_MS)
+  }
+  holdPendingParents()
+}
+
+async function place(rkey: string, from: string, drop: TreeDrop) {
+  const row = todos.value.find((x) => x.rkey === rkey)
+  let placed = false
+  try {
+    placed = await placeTodo(rkey, drop.parent, drop.index)
+  } catch {
+    failMove(rkey)
+  } finally {
+    if (!placed) forgetPlacement(rkey, drop.parent ?? undefined)
+  }
+  if (!row || !placed) return
+  if (drop.parent === from) {
+    announcement.value = t('todo.announceMoved', {
+      text: row.value.text,
+      position: drop.index + 1,
+      total: childrenOf.value.get(from)?.length ?? drop.index + 1,
+    })
+    return
+  }
+  land(rkey)
+  const main = drop.parent ? todos.value.find((x) => x.rkey === drop.parent) : undefined
+  announcement.value = main
+    ? t('todo.announceNested', { text: row.value.text, parent: main.value.text })
+    : t('todo.announceUnnested', { text: row.value.text })
+}
+
+async function nudgeChild(rkey: string, parent: string, delta: number) {
+  const siblings = (childrenOf.value.get(parent) ?? []).map((row) => row.rkey)
+  const from = siblings.indexOf(rkey)
+  const to = from + delta
+  if (from < 0 || to < 0 || to >= siblings.length) return
+  siblings.splice(to, 0, ...siblings.splice(from, 1))
+  pendingChildren.value = new Map(pendingChildren.value).set(parent, siblings)
+  holdPendingParents()
+  await place(rkey, parent, { index: to, parent })
+  await nextTick()
+  document.querySelector<HTMLElement>(`[data-todo="${rkey}"] [data-drag-handle]`)?.focus()
+}
+
 function setPendingOrder(rkey: string, index: number) {
   const order = openRows.value.map((row) => row.rkey)
   const from = order.indexOf(rkey)
@@ -435,10 +857,7 @@ async function transfer(rkey: string, listId: string, index: number) {
   const row = todos.value.find((x) => x.rkey === rkey)
   const list = activeLists.value.find((l) => l.rkey === listId)
   await transferTodo(rkey, listId, index)
-  landed.value = rkey
-  setTimeout(() => {
-    if (landed.value === rkey) landed.value = null
-  }, LANDED_MS)
+  land(rkey)
   if (row && list) announcement.value = t('todo.announceMovedTo', { text: row.value.text, list: list.value.name })
 }
 
@@ -457,7 +876,7 @@ async function nudge(rkey: string, delta: number) {
   const to = from + delta
   if (from < 0 || to < 0 || to >= openRows.value.length || lingering.value.size) return
   setPendingOrder(rkey, to)
-  await reorderTodo(rkey, to)
+  await reorder(rkey, to)
   await nextTick()
   document.querySelector<HTMLElement>(`[data-todo="${rkey}"] [data-drag-handle]`)?.focus()
 }
@@ -469,6 +888,7 @@ onBeforeUnmount(() => {
   press?.release()
   for (const timer of timers.values()) clearTimeout(timer)
   clearTimeout(pendingTimer)
+  clearTimeout(parentsTimer)
 })
 
 defineExpose({ toggle })
@@ -483,7 +903,7 @@ defineExpose({ toggle })
         name="task"
         :move-class="dragging ? 'task-still' : 'task-move'"
         class="task-list"
-        :class="{ 'is-dragging': drag }"
+        :class="{ 'is-dragging': drag || childDrag }"
         role="list"
         data-open-tasks
         @contextmenu="blockContextMenu"
@@ -494,15 +914,22 @@ defineExpose({ toggle })
           :key="row.rkey"
           class="task-item"
           :style="itemStyle(row.rkey, index)"
-          :class="{ 'task-item-lifted': drag?.rkey === row.rkey }"
+          :class="{
+            'task-item-lifted': drag?.rkey === row.rkey,
+            'task-item-nested': nesting === row.rkey,
+            'task-item-moving': moving === row.rkey,
+            'task-item-arrived': arriving === row.rkey,
+          }"
           @pointerdown="pressRow($event, row.rkey)"
         >
-          <div class="task-item-inner">
+          <div class="task-item-inner" :class="{ 'task-nest-target': drag?.nest === row.rkey }">
             <TaskRow
               :row="row"
               :checked="shownDone(row)"
               :draggable="canDrag && !shownDone(row)"
               :lifted="drag?.rkey === row.rkey"
+              :nest-into="nestHint(row.rkey)"
+              :style="rowStyle(row.rkey)"
               :list-name="isStarred ? listNames.get(row.value.list) : undefined"
               :list-icon="isStarred ? listIcons.get(row.value.list) : undefined"
               @drag="startDrag($event, row.rkey)"
@@ -516,15 +943,33 @@ defineExpose({ toggle })
               v-if="childrenOf.get(row.rkey)?.length"
               tag="ul"
               name="task"
+              move-class="task-still"
               role="list"
               class="task-sublist"
             >
-              <li v-for="child in childrenOf.get(row.rkey)" :key="child.rkey" class="task-item">
+              <li
+                v-for="child in childrenOf.get(row.rkey)"
+                :key="child.rkey"
+                class="task-item"
+                :class="{
+                  'task-item-arrived': arriving === child.rkey,
+                  'task-item-lifted': childDrag?.rkey === child.rkey,
+                  'task-item-moving': moving === child.rkey,
+                }"
+                :style="childStyle(child.rkey)"
+                @pointerdown="pressRow($event, child.rkey)"
+              >
                 <div class="task-item-inner">
                   <TaskRow
                     subtask
                     :row="child"
                     :checked="child.value.done"
+                    :draggable="canDrag && !child.value.done"
+                    :lifted="childDrag?.rkey === child.rkey"
+                    :outdent="isOutdented(child.rkey)"
+                    :nest-into="childHint(child.rkey)"
+                    @drag="startDrag($event, child.rkey)"
+                    @nudge="nudgeChild(child.rkey, row.rkey, $event)"
                     @toggle="toggle(child.rkey)"
                     @open="openDetails(child.rkey)"
                   />
@@ -584,6 +1029,7 @@ defineExpose({ toggle })
                     v-if="childrenOf.get(row.rkey)?.length"
                     tag="ul"
                     name="task"
+                    move-class="task-still"
                     role="list"
                     class="task-sublist"
                   >

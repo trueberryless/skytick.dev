@@ -161,6 +161,10 @@
     "emptyStarred": "Nicio sarcină cu stea",
     "emptyStarredBody": "Marchează o sarcină cu stea ca s-o vezi aici, indiferent de listă.",
     "announceMovedTo": "{text} a fost mutată în {list}.",
+    "nestInto": "Subsarcină a „{parent}”",
+    "announceNested": "{text} este acum o subsarcină a {parent}.",
+    "announceUnnested": "{text} este acum o sarcină principală.",
+    "moveFailed": "{text} nu a putut fi mutat. Încearcă din nou.",
     "addTo": "Adaugă o sarcină în {list}"
   },
   "lists": {
@@ -508,6 +512,8 @@
     "subtasks": "Subsarcini",
     "addSubtask": "Adaugă o subsarcină",
     "parent": "Înapoi la sarcina principală",
+    "mainTask": "Sarcina principală",
+    "notSubtask": "Nu este o subsarcină",
     "created": "Adăugată pe {date}"
   },
   "share": {

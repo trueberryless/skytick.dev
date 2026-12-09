@@ -127,7 +127,10 @@ export function useTodos() {
   function setList(rkey: string, value: ListValue, home?: Home) {
     lists.value = upsert(lists.value, { rkey, value, synced: false, home: home ?? homeOfList(rkey) })
   }
+  let written: Set<string> | null = null
+
   function setTodo(rkey: string, value: TodoValue) {
+    written?.add(rkey)
     todos.value = upsert(todos.value, { rkey, value, synced: false })
   }
   function setRule(rkey: string, value: RecurrenceValue) {
@@ -319,9 +322,10 @@ export function useTodos() {
   async function doRemoveTodo(rkey: string) {
     const row = todos.value.find((x) => x.rkey === rkey)
     if (!row) return
-    for (const child of todos.value.filter((x) => x.value.parent === rkey)) await doRemoveTodo(child.rkey)
-    todos.value = todos.value.filter((x) => x.rkey !== rkey)
-    await drop('todo', rkey, row.value)
+    for (const doomed of [row, ...descendantsOf(rkey)].toReversed()) {
+      todos.value = todos.value.filter((x) => x.rkey !== doomed.rkey)
+      await drop('todo', doomed.rkey, doomed.value)
+    }
   }
 
   async function doMoveTodo(rkey: string, listId: string, base?: TodoValue) {
@@ -345,13 +349,14 @@ export function useTodos() {
   }
 
   function descendantsOf(rkey: string): TodoRow[] {
+    const list = todos.value.find((x) => x.rkey === rkey)?.value.list
     const found: TodoRow[] = []
     const seen = new Set([rkey])
     const queue = [rkey]
     while (queue.length) {
       const parent = queue.shift()!
       for (const row of todos.value) {
-        if (row.value.parent !== parent || seen.has(row.rkey)) continue
+        if (row.value.parent !== parent || row.value.list !== list || seen.has(row.rkey)) continue
         seen.add(row.rkey)
         found.push(row)
         queue.push(row.rkey)
@@ -377,6 +382,113 @@ export function useTodos() {
       setTodo(change.rkey, value)
       await save('todo', change.rkey, value)
     }
+  }
+
+  async function reorderWithRollback(rkey: string, targetIndex: number) {
+    const row = todos.value.find((x) => x.rkey === rkey)
+    if (row) await withRollback(row.value.list, () => doReorderTodo(rkey, targetIndex))
+  }
+
+  async function doSetParent(rkey: string, parent: string | null): Promise<boolean> {
+    const row = todos.value.find((x) => x.rkey === rkey)
+    if (!row) return false
+    if ((row.value.parent ?? null) === parent) return true
+    return withRollback(row.value.list, () => setParentOf(row, parent))
+  }
+
+  async function setParentOf(row: TodoRow, parent: string | null): Promise<boolean> {
+    const rkey = row.rkey
+    const former = row.value.parent
+    if (!(await reparent(row, parent))) return false
+    if (parent) return true
+    const siblings = sortedByOrder(
+      todos.value.filter((x) => x.value.list === row.value.list && x.value.done === row.value.done && !x.value.parent),
+    )
+    const after = siblings.findIndex((x) => x.rkey === former)
+    if (after >= 0) await doReorderTodo(rkey, after)
+    return true
+  }
+
+  async function doPlaceTodo(rkey: string, parent: string | null, targetIndex: number): Promise<boolean> {
+    const row = todos.value.find((x) => x.rkey === rkey)
+    if (!row) return false
+    return withRollback(row.value.list, () => placeAt(row, parent, targetIndex))
+  }
+
+  async function placeAt(row: TodoRow, parent: string | null, targetIndex: number): Promise<boolean> {
+    const rkey = row.rkey
+    if ((row.value.parent ?? null) !== parent && !(await reparent(row, parent))) return false
+    if (!parent) {
+      await doReorderTodo(rkey, targetIndex)
+      return true
+    }
+    const siblings = sortedByOrder(
+      todos.value.filter((x) => x.value.list === row.value.list && x.value.parent === parent),
+    )
+    const now = stamp()
+    for (const change of planReorder(
+      siblings.map((x) => ({ rkey: x.rkey, order: x.value.order ?? 0 })),
+      rkey,
+      targetIndex,
+    )) {
+      const current = todos.value.find((x) => x.rkey === change.rkey)
+      if (!current) continue
+      const value: TodoValue = { ...current.value, order: change.order, updatedAt: now }
+      setTodo(change.rkey, value)
+      await save('todo', change.rkey, value)
+    }
+    return true
+  }
+
+  async function reparent(row: TodoRow, parent: string | null): Promise<boolean> {
+    const main = parent ? todos.value.find((x) => x.rkey === parent) : undefined
+    if (parent && !canNest(row, main)) return false
+    const now = stamp()
+    const { parent: _former, ...rest } = row.value
+    const value: TodoValue = parent
+      ? { ...rest, parent, order: nextBottomOrder(row.value.list, parent), updatedAt: now }
+      : { ...rest, order: nextTopOrder(row.value.list), updatedAt: now }
+    if (parent && !value.done) await reopenParentOf(value, now)
+    setTodo(row.rkey, value)
+    await save('todo', row.rkey, value)
+    return true
+  }
+
+  async function withRollback<T>(listId: string, job: () => Promise<T>): Promise<T> {
+    const before = new Map(todos.value.filter((x) => x.value.list === listId).map((x) => [x.rkey, x.value]))
+    const outer = written
+    const touched = new Set<string>()
+    written = touched
+    try {
+      return await job()
+    } catch (error) {
+      written = outer
+      const now = stamp()
+      for (const rkey of touched) {
+        const value = before.get(rkey)
+        if (!value) continue
+        const restored: TodoValue = { ...value, updatedAt: now }
+        setTodo(rkey, restored)
+        try {
+          await save('todo', rkey, restored)
+        } catch {
+          const stored = await getDb()
+            .todos.get(rkey)
+            .catch(() => undefined)
+          if (stored) setTodo(rkey, stored.value)
+        }
+      }
+      throw error
+    } finally {
+      written = outer
+      for (const rkey of touched) outer?.add(rkey)
+    }
+  }
+
+  function canNest(row: TodoRow, main: TodoRow | undefined): main is TodoRow {
+    if (!main || main.rkey === row.rkey || main.value.parent) return false
+    if (main.value.list !== row.value.list) return false
+    return !todos.value.some((x) => x.value.parent === row.rkey)
   }
 
   async function doTransferTodo(rkey: string, listId: string, targetIndex: number) {
@@ -660,9 +772,12 @@ export function useTodos() {
     updateTodo: (rkey: string, patch: TodoPatch) => track(() => doUpdateTodo(rkey, patch)),
     removeTodo: (rkey: string) => track(() => doRemoveTodo(rkey)),
     moveTodo: (rkey: string, listId: string) => track(() => doMoveTodo(rkey, listId)),
-    reorderTodo: (rkey: string, targetIndex: number) => track(() => doReorderTodo(rkey, targetIndex)),
+    reorderTodo: (rkey: string, targetIndex: number) => track(() => reorderWithRollback(rkey, targetIndex)),
     transferTodo: (rkey: string, listId: string, targetIndex: number) =>
       track(() => doTransferTodo(rkey, listId, targetIndex)),
+    setParent: (rkey: string, parent: string | null) => track(() => doSetParent(rkey, parent)),
+    placeTodo: (rkey: string, parent: string | null, targetIndex: number) =>
+      track(() => doPlaceTodo(rkey, parent, targetIndex)),
     reorderList: (rkey: string, targetIndex: number) => track(() => doReorderList(rkey, targetIndex)),
     clearDone: (listId: string) => track(() => doClearDone(listId)),
     addList: (name: string) => track(() => doAddList(name)),

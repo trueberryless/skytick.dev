@@ -161,6 +161,10 @@
     "emptyStarred": "Nema zadataka sa zvjezdicom",
     "emptyStarredBody": "Označite zadatak zvjezdicom da ga vidite ovdje, na kojem god popisu bio.",
     "announceMovedTo": "{text} premješten u {list}.",
+    "nestInto": "Podzadatak zadatka „{parent}“",
+    "announceNested": "{text} sada je podzadatak zadatka {parent}.",
+    "announceUnnested": "{text} sada je glavni zadatak.",
+    "moveFailed": "{text} nije moguće premjestiti. Pokušaj ponovno.",
     "addTo": "Dodaj zadatak u {list}"
   },
   "lists": {
@@ -508,6 +512,8 @@
     "subtasks": "Podzadaci",
     "addSubtask": "Dodaj podzadatak",
     "parent": "Natrag na glavni zadatak",
+    "mainTask": "Glavni zadatak",
+    "notSubtask": "Nije podzadatak",
     "created": "Dodano {date}"
   },
   "share": {

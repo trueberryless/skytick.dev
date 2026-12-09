@@ -161,6 +161,10 @@
     "emptyStarred": "没有加星的任务",
     "emptyStarredBody": "为任务加星后，无论它在哪个列表，都会显示在这里。",
     "announceMovedTo": "已将 {text} 移到 {list}。",
+    "nestInto": "“{parent}”的子任务",
+    "announceNested": "{text} 现在是 {parent} 的子任务。",
+    "announceUnnested": "{text} 现在是主任务。",
+    "moveFailed": "无法移动“{text}”。请重试。",
     "addTo": "向 {list} 添加任务"
   },
   "lists": {
@@ -508,6 +512,8 @@
     "subtasks": "子任务",
     "addSubtask": "添加子任务",
     "parent": "返回主任务",
+    "mainTask": "主任务",
+    "notSubtask": "不是子任务",
     "created": "添加于 {date}"
   },
   "share": {

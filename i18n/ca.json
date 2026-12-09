@@ -161,6 +161,10 @@
     "emptyStarred": "No hi ha tasques destacades",
     "emptyStarredBody": "Destaca una tasca per veure-la aquí, sigui a la llista que sigui.",
     "announceMovedTo": "{text} s’ha mogut a {list}.",
+    "nestInto": "Subtasca de «{parent}»",
+    "announceNested": "{text} ara és una subtasca de {parent}.",
+    "announceUnnested": "{text} ara és una tasca principal.",
+    "moveFailed": "No s'ha pogut moure {text}. Torna-ho a provar.",
     "addTo": "Afegeix una tasca a {list}"
   },
   "lists": {
@@ -508,6 +512,8 @@
     "subtasks": "Subtasques",
     "addSubtask": "Afegeix una subtasca",
     "parent": "Torna a la tasca principal",
+    "mainTask": "Tasca principal",
+    "notSubtask": "No és una subtasca",
     "created": "Afegida el {date}"
   },
   "share": {

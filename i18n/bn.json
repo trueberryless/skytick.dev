@@ -161,6 +161,10 @@
     "emptyStarred": "তারা দেওয়া কোনো কাজ নেই",
     "emptyStarredBody": "কোনো কাজে তারা দিন, যেকোনো তালিকাতেই থাকুক এখানে দেখতে পাবেন।",
     "announceMovedTo": "{text} {list}-এ সরানো হয়েছে।",
+    "nestInto": "“{parent}”-এর উপকাজ",
+    "announceNested": "{text} এখন {parent}-এর একটি উপকাজ।",
+    "announceUnnested": "{text} এখন একটি মূল কাজ।",
+    "moveFailed": "{text} সরানো যায়নি। আবার চেষ্টা করুন।",
     "addTo": "{list}-এ কাজ যোগ করুন"
   },
   "lists": {
@@ -508,6 +512,8 @@
     "subtasks": "উপকাজ",
     "addSubtask": "উপকাজ যোগ করুন",
     "parent": "মূল কাজে ফিরে যান",
+    "mainTask": "মূল কাজ",
+    "notSubtask": "উপকাজ নয়",
     "created": "{date}-এ যোগ করা হয়েছে"
   },
   "share": {

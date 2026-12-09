@@ -455,7 +455,7 @@ test('reorders tasks by dragging and by keyboard, with undo and redo', async ({ 
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
   await page.mouse.down()
   await page.mouse.move(from.x + from.width / 2, from.y + 20, { steps: 5 })
-  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2 + 10, { steps: 10 })
+  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2 + 24, { steps: 10 })
   await page.mouse.up()
   const moved = ['“Second”', '“First”', '“Third”']
   await expect.poll(() => taskNames(page)).toEqual(moved.map((n) => expect.stringContaining(n)))
@@ -474,6 +474,98 @@ test('reorders tasks by dragging and by keyboard, with undo and redo', async ({ 
 
   await page.reload()
   await expect.poll(() => taskNames(page)).toEqual(nudged.map((n) => expect.stringContaining(n)))
+})
+
+function subtaskNames(page: Page, parent: string) {
+  return page.evaluate((name) => {
+    const item = [...document.querySelectorAll('[data-open-tasks] > li')].find(
+      (li) => li.querySelector('.todo-text')?.textContent === name,
+    )
+    return [...(item?.querySelectorAll('.task-sublist .todo-text') ?? [])].map((text) => text.textContent)
+  }, parent)
+}
+
+async function dragBy(page: Page, task: string, dx: number, dy: number) {
+  await expect(page.locator('.task-enter-active')).toHaveCount(0)
+  await page.getByText(task, { exact: true }).hover()
+  const box = (await page.getByRole('button', { name: `Reorder ${task}` }).boundingBox())!
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + dx / 4, y + dy / 4, { steps: 5 })
+  await page.mouse.move(x + dx, y + dy, { steps: 12 })
+  await page.mouse.up()
+}
+
+async function rowCenterOffset(page: Page, from: string, to: string) {
+  await expect(page.locator('.task-enter-active')).toHaveCount(0)
+  const start = (await page.getByRole('button', { name: `Open details for “${from}”` }).boundingBox())!
+  const end = (await page.getByRole('button', { name: `Open details for “${to}”` }).boundingBox())!
+  return end.y + end.height / 2 - (start.y + start.height / 2)
+}
+
+test('nests a task by dropping it onto another and drags it back out', async ({ page }) => {
+  await addTask(page, 'Tickets')
+  await addTask(page, 'Passport')
+  await addTask(page, 'Trip')
+
+  await dragBy(page, 'Tickets', 0, await rowCenterOffset(page, 'Tickets', 'Trip'))
+  await expect.poll(() => subtaskNames(page, 'Trip')).toEqual(['Tickets'])
+  await expect(page.getByRole('status').filter({ hasText: 'Tickets is now a subtask of Trip.' })).toBeAttached()
+
+  await dragBy(page, 'Passport', 0, await rowCenterOffset(page, 'Passport', 'Trip'))
+  await expect.poll(() => subtaskNames(page, 'Trip')).toEqual(['Tickets', 'Passport'])
+
+  await page.getByRole('button', { name: 'Reorder Passport' }).focus()
+  await page.keyboard.press('ArrowUp')
+  await expect.poll(() => subtaskNames(page, 'Trip')).toEqual(['Passport', 'Tickets'])
+  await expect(page.getByRole('button', { name: 'Reorder Passport' })).toBeFocused()
+
+  await dragBy(page, 'Tickets', -40, 0)
+  await expect.poll(() => subtaskNames(page, 'Trip')).toEqual(['Passport'])
+  await expect
+    .poll(() => taskNames(page))
+    .toEqual([
+      expect.stringContaining('“Trip”'),
+      expect.stringContaining('“Passport”'),
+      expect.stringContaining('“Tickets”'),
+    ])
+  await expect(page.getByRole('status').filter({ hasText: 'Tickets is now a main task.' })).toBeAttached()
+
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect.poll(() => subtaskNames(page, 'Trip')).toEqual(['Passport', 'Tickets'])
+  await page.reload()
+  await expect.poll(() => subtaskNames(page, 'Trip')).toEqual(['Passport', 'Tickets'])
+})
+
+test('moves a task in and out of a main task from the details panel', async ({ page }) => {
+  await addTask(page, 'Tickets')
+  await addTask(page, 'Trip')
+  await page.getByRole('button', { name: 'Open details for “Tickets”' }).click()
+  const select = details(page).getByRole('combobox', { name: 'Main task' })
+  await expect(select).toHaveValue('')
+  await select.selectOption({ label: 'Subtask of “Trip”' })
+  await expect.poll(() => subtaskNames(page, 'Trip')).toEqual(['Tickets'])
+  await expect(details(page).getByRole('button', { name: 'Back to main task' })).toBeVisible()
+
+  await select.selectOption({ label: 'Not a subtask' })
+  await expect.poll(() => subtaskNames(page, 'Trip')).toEqual([])
+  await expect(page.getByRole('checkbox', { name: /“Tickets”/ })).toBeVisible()
+})
+
+test('keeps the whole drag handle clear of the checkbox next to it', async ({ page }) => {
+  await addTask(page, 'Grab me')
+  await page.getByText('Grab me', { exact: true }).hover()
+  const handle = page.getByRole('button', { name: 'Reorder Grab me' })
+  const box = (await handle.boundingBox())!
+  expect(box.width).toBeGreaterThanOrEqual(24)
+  expect(box.height).toBeGreaterThanOrEqual(24)
+  const hits = await page.evaluate(
+    ({ x, y }) => document.elementFromPoint(x, y)?.closest('[data-drag-handle]') !== null,
+    { x: box.x + box.width - 1, y: box.y + box.height / 2 },
+  )
+  expect(hits).toBe(true)
 })
 
 test('drops a task into last place when dragged far below the list', async ({ page }) => {

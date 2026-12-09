@@ -161,6 +161,10 @@
     "emptyStarred": "Yıldızlı görev yok",
     "emptyStarredBody": "Bir görevi yıldızlayın, hangi listede olursa olsun burada görün.",
     "announceMovedTo": "{text}, {list} listesine taşındı.",
+    "nestInto": "“{parent}” görevinin alt görevi",
+    "announceNested": "{text} artık {parent} görevinin alt görevi.",
+    "announceUnnested": "{text} artık bir ana görev.",
+    "moveFailed": "{text} taşınamadı. Tekrar dene.",
     "addTo": "{list} listesine görev ekle"
   },
   "lists": {
@@ -508,6 +512,8 @@
     "subtasks": "Alt görevler",
     "addSubtask": "Alt görev ekle",
     "parent": "Ana göreve dön",
+    "mainTask": "Ana görev",
+    "notSubtask": "Alt görev değil",
     "created": "Eklenme: {date}"
   },
   "share": {

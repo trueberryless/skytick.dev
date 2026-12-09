@@ -35,15 +35,11 @@ export function ancestorsOf(parents: Map<string, string | null>, rkey: string): 
   const seen = new Set([rkey])
   let current = parents.get(rkey) ?? null
   while (current && !seen.has(current)) {
-    chain.unshift(current)
+    chain.push(current)
     seen.add(current)
     current = parents.get(current) ?? null
   }
-  return chain
-}
-
-export function isWithin(parents: Map<string, string | null>, rkey: string, ancestor: string): boolean {
-  return rkey === ancestor || ancestorsOf(parents, rkey).includes(ancestor)
+  return chain.toReversed()
 }
 
 export function depthOrder(parents: Map<string, string | null>, keys: string[]): { depth: number; rkey: string }[] {
@@ -62,6 +58,28 @@ export function depthOrder(parents: Map<string, string | null>, keys: string[]):
     for (const rkey of (children.get(next.rkey) ?? []).toReversed()) stack.push({ depth: next.depth + 1, rkey })
   }
   return ordered
+}
+
+export function parentChoices(
+  parents: Map<string, string | null>,
+  keys: string[],
+  exclude: string,
+): { path: (string | null)[]; rkey: string }[] {
+  const choices: { path: (string | null)[]; rkey: string }[] = []
+  const stack: string[] = []
+  let skipBelow: number | null = null
+  for (const { depth, rkey } of depthOrder(parents, keys)) {
+    stack.length = depth
+    stack.push(rkey)
+    if (skipBelow !== null && depth > skipBelow) continue
+    skipBelow = null
+    if (rkey === exclude) {
+      skipBelow = depth
+      continue
+    }
+    choices.push({ path: [...foldTrail(stack, 2)], rkey })
+  }
+  return choices
 }
 
 export function foldTrail<T>(items: T[], keep = 2, lead = 1): (T | null)[] {

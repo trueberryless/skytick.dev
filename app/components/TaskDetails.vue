@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import type { RuleInput, TodoRow } from '~/composables/useTodos'
+import type { RuleInput } from '~/composables/useTodos'
 import { dayKey } from '~/utils/day'
 import { MAX_DESCRIPTION, MAX_LINK, normalizeLink, splitReminder, toReminderIso } from '~/utils/taskFields'
-import { ancestorsOf, depthOrder, foldTrail, isWithin, resolveParents } from '~/utils/tree'
+import { parentChoices, resolveParents } from '~/utils/tree'
 
 const PATH_SEPARATOR = ' › '
 
@@ -84,26 +84,23 @@ const parentItems = computed(() => {
     .sort((a, b) => (a.value.order ?? 0) - (b.value.order ?? 0))
   const byKey = new Map(rows.map((x) => [x.rkey, x]))
   const parents = resolveParents(rows.map((x) => ({ list: x.value.list, parent: x.value.parent, rkey: x.rkey })))
-  return depthOrder(
+  return parentChoices(
     parents,
     rows.map((x) => x.rkey),
+    task.rkey,
   )
-    .map(({ rkey }) => byKey.get(rkey)!)
-    .filter((x) => !isWithin(parents, x.rkey, task.rkey))
-    .filter((x) => !x.value.done || x.rkey === parent)
-    .map((x) => ({ label: t('todo.nestInto', { parent: pathOf(parents, byKey, x) }), value: x.rkey }))
+    .filter(({ rkey }) => !byKey.get(rkey)?.value.done || rkey === parent)
+    .map(({ path, rkey }) => ({
+      label: t('todo.nestInto', {
+        parent: path.map((key) => (key ? (byKey.get(key)?.value.text ?? '') : '…')).join(PATH_SEPARATOR),
+      }),
+      value: rkey,
+    }))
 })
 const parentModel = computed({
   get: () => row.value?.value.parent ?? '',
   set: (value: string) => row.value && void setParent(row.value.rkey, value || null),
 })
-function pathOf(parents: Map<string, string | null>, byKey: Map<string, TodoRow>, task: TodoRow): string {
-  const names = [...ancestorsOf(parents, task.rkey), task.rkey].map((rkey) => byKey.get(rkey)?.value.text ?? '')
-  return foldTrail(names, 2)
-    .map((name) => name ?? '…')
-    .join(PATH_SEPARATOR)
-}
-
 async function openAsList() {
   const task = row.value
   if (!task) return

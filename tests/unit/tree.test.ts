@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ancestorsOf, depthOrder, foldTrail, isWithin, resolveParents } from '~/utils/tree'
+import { ancestorsOf, depthOrder, foldTrail, parentChoices, resolveParents } from '~/utils/tree'
 
 const node = (rkey: string, parent?: string, list = 'inbox') => ({ list, parent, rkey })
 
@@ -33,11 +33,44 @@ describe('ancestorsOf', () => {
   })
 })
 
-describe('isWithin', () => {
-  it('tells whether a task is the given task or below it', () => {
-    const parents = resolveParents([node('trip'), node('packing', 'trip'), node('milk')])
-    expect([isWithin(parents, 'packing', 'trip'), isWithin(parents, 'trip', 'trip')]).toEqual([true, true])
-    expect(isWithin(parents, 'milk', 'trip')).toBe(false)
+describe('parentChoices', () => {
+  it('lists every task except the given one and its subtasks, with a folded path', () => {
+    const rows = [
+      node('home'),
+      node('garden', 'home'),
+      node('shed', 'garden'),
+      node('tools', 'shed'),
+      node('trip'),
+      node('packing', 'trip'),
+      node('socks', 'packing'),
+    ]
+    const choices = parentChoices(
+      resolveParents(rows),
+      rows.map((row) => row.rkey),
+      'packing',
+    )
+    expect(choices).toEqual([
+      { path: ['home'], rkey: 'home' },
+      { path: ['home', 'garden'], rkey: 'garden' },
+      { path: ['home', 'garden', 'shed'], rkey: 'shed' },
+      { path: ['home', null, 'shed', 'tools'], rkey: 'tools' },
+      { path: ['trip'], rkey: 'trip' },
+    ])
+  })
+
+  it('offers the parents of the last task of a very deep chain in linear time', () => {
+    const chain = Array.from({ length: 20_000 }, (_, index) => node(`t${index}`, index ? `t${index - 1}` : undefined))
+    const parents = resolveParents(chain)
+    const started = performance.now()
+    const choices = parentChoices(
+      parents,
+      chain.map((row) => row.rkey),
+      't19999',
+    )
+    expect(ancestorsOf(parents, 't19999')).toHaveLength(19_999)
+    expect(performance.now() - started).toBeLessThan(2000)
+    expect(choices).toHaveLength(19_999)
+    expect(choices.at(-1)).toEqual({ path: ['t0', null, 't19997', 't19998'], rkey: 't19998' })
   })
 })
 

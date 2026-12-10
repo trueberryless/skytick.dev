@@ -46,7 +46,7 @@ defineExpose({ startAdd })
     :class="{ 'fade-start': !arrivedState.left, 'fade-end': !arrivedState.right }"
     :aria-label="$t('lists.label')"
   >
-    <div ref="scroller" class="flex [scrollbar-width:none] items-center gap-2 overflow-x-auto px-4 py-1">
+    <div ref="scroller" class="list-chips-scroller flex [scrollbar-width:none] items-center gap-2 overflow-x-auto py-1">
       <button
         v-for="item in all"
         :key="item.id"

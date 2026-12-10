@@ -197,7 +197,7 @@ defineExpose({ startRename })
       </button>
     </div>
 
-    <div class="flex shrink-0 items-center gap-0.5" :class="{ 'pe-1': !compact }">
+    <div class="flex shrink-0 items-center gap-0.5" :class="compact ? 'pe-1.5' : 'pe-1'">
       <slot name="meta" />
       <div v-if="!compact" class="flex items-center gap-0.5" role="group" :aria-label="$t('history.label')">
         <UButton

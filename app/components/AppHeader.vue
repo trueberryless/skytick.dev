@@ -5,8 +5,8 @@ const isLoggedIn = useIsLoggedIn()
 
 <template>
   <header class="border-default sticky top-0 z-40 border-b bg-(--ui-bg)/80 pt-[env(safe-area-inset-top)] backdrop-blur">
-    <div class="page-width flex h-14 items-center gap-2">
-      <NuxtLink to="/" class="flex items-center gap-2 rounded-md font-semibold tracking-tight">
+    <div class="bar-width flex h-14 items-center gap-2">
+      <NuxtLink to="/" class="brand flex items-center rounded-md font-semibold tracking-tight">
         <Logo :size="26" decorative />
         <span>Skytick</span>
       </NuxtLink>
@@ -36,9 +36,8 @@ const isLoggedIn = useIsLoggedIn()
           :aria-label="$t('nav.settings')"
           :aria-current="route.path.startsWith('/settings') ? 'page' : undefined"
         />
+        <ThemeToggle />
       </nav>
-
-      <ThemeToggle />
     </div>
   </header>
 </template>

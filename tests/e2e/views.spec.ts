@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
+import { centerX, expectOnLine, headerLines } from './lines'
 
 function column(page: Page, name: string) {
   return page.locator('[data-board-column]').filter({ has: page.getByRole('heading', { name, level: 2 }) })
@@ -190,7 +191,93 @@ async function boxOf(page: Page, selector: string) {
   return (await page.locator(selector).first().boundingBox())!
 }
 
-test('lets the board use the width of large screens and keeps the logo on the first column', async ({ page }) => {
+async function headerPlacement(page: Page) {
+  const [logo, bar] = await Promise.all([boxOf(page, 'header a'), boxOf(page, 'header > div')])
+  return { bar: [bar.x, bar.width], logo: logo.x }
+}
+
+async function columnWidths(page: Page) {
+  return page
+    .locator('[data-board-column]')
+    .evaluateAll((columns) => columns.map((board) => board.getBoundingClientRect().width))
+}
+
+async function pageOverflow(page: Page) {
+  return page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+}
+
+for (const size of [
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+  { width: 1024, height: 768 },
+  { width: 1920, height: 1080 },
+  { width: 2560, height: 1440 },
+]) {
+  test(`keeps the header in place on every page and in every view at ${size.width}x${size.height}`, async ({
+    page,
+  }) => {
+    await chooseView(page, 'Focus')
+    await page.goto('/')
+    await addList(page, 'Work')
+    await addList(page, 'Life goals')
+    await page.setViewportSize(size)
+
+    const placements = []
+    for (const view of ['Lists', 'Focus', 'Board']) {
+      await chooseView(page, view)
+      placements.push(await headerPlacement(page))
+      await page.goto('/')
+      await expect(
+        page
+          .locator('[data-board-column]')
+          .or(page.getByRole('textbox', { name: 'Add a task…' }))
+          .first(),
+      ).toBeVisible()
+      placements.push(await headerPlacement(page))
+      expect(await pageOverflow(page)).toBeLessThanOrEqual(0)
+    }
+    await page.goto('/privacy')
+    placements.push(await headerPlacement(page))
+
+    expect(new Set(placements.map((placement) => JSON.stringify(placement))).size).toBe(1)
+  })
+}
+
+test('lets only a board whose lists do not fit grow past the header', async ({ page }) => {
+  await chooseView(page, 'Focus')
+  await page.goto('/')
+  await addList(page, 'Work')
+  await chooseView(page, 'Board')
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  await page.goto('/')
+  await expect(page.locator('[data-board-column]')).toHaveCount(2)
+  const { center } = await headerLines(page)
+  await expectOnLine(center, centerX(page.getByRole('button', { name: 'Change icon of Tasks' })))
+  expect(await columnWidths(page)).toEqual([384, 384])
+
+  await chooseView(page, 'Focus')
+  await page.goto('/')
+  await addList(page, 'Life goals')
+  await chooseView(page, 'Board')
+  await page.goto('/')
+  await expect(page.locator('[data-board-column]')).toHaveCount(3)
+  expect((await headerLines(page)).center).toBe(center)
+  const frame = await boxOf(page, '.board-frame')
+  expect(frame.width).toBe(1424)
+  expect(frame.x).toBe(1920 - frame.x - frame.width)
+  expect(await columnWidths(page)).toEqual([384, 384, 384])
+  expect(await pageOverflow(page)).toBeLessThanOrEqual(0)
+
+  await page.setViewportSize({ width: 1024, height: 768 })
+  expect(await columnWidths(page)).toEqual([288, 288, 288])
+  expect(await pageOverflow(page)).toBeLessThanOrEqual(0)
+  await expectOnLine(
+    (await headerLines(page)).center,
+    centerX(page.getByRole('button', { name: 'Change icon of Tasks' })),
+  )
+})
+
+test('renders the board skeleton at the width of the loaded board', async ({ browser, page }) => {
   await chooseView(page, 'Focus')
   await page.goto('/')
   await addList(page, 'Work')
@@ -199,47 +286,20 @@ test('lets the board use the width of large screens and keeps the logo on the fi
   await page.setViewportSize({ width: 1920, height: 1080 })
   await page.goto('/')
   await expect(page.locator('[data-board-column]')).toHaveCount(3)
+  const loaded = await boxOf(page, '.board-frame')
 
-  const [logo, firstColumn, main] = await Promise.all([
-    boxOf(page, 'header a'),
-    boxOf(page, '[data-board-column]'),
-    boxOf(page, '#main-content > div'),
-  ])
-  expect(Math.abs(logo.x - firstColumn.x)).toBeLessThan(1)
-  expect(main.width).toBeGreaterThan(1800)
-  const widths = await page
-    .locator('[data-board-column]')
-    .evaluateAll((columns) => columns.map((board) => board.getBoundingClientRect().width))
-  expect(widths).toEqual([384, 384, 384])
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
-
-  await page.setViewportSize({ width: 1024, height: 768 })
-  const narrow = await page
-    .locator('[data-board-column]')
-    .evaluateAll((columns) => columns.map((board) => board.getBoundingClientRect().width))
-  expect(narrow).toEqual([288, 288, 288])
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
-  expect(Math.abs((await boxOf(page, 'header a')).x - (await boxOf(page, '[data-board-column]')).x)).toBeLessThan(1)
-})
-
-test('gives the lists view more room on large screens and keeps focus and settings at reading width', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1920, height: 1080 })
-  await page.goto('/')
-  await expect(page.getByRole('complementary', { name: 'Lists' })).toBeVisible()
-  const lists = await boxOf(page, '#main-content > div')
-  expect(lists.width).toBe(1120)
-  expect(Math.abs((await boxOf(page, 'header a')).x - lists.x)).toBeLessThan(1)
-
-  await chooseView(page, 'Focus')
-  await page.goto('/')
-  await expect(page.getByRole('textbox', { name: 'Add a task…' })).toBeVisible()
-  expect((await boxOf(page, '#main-content > div')).width).toBe(992)
-
-  await page.goto('/settings')
-  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible()
-  const settings = await boxOf(page, '#main-content > div')
-  expect(settings.width).toBe(992)
-  expect(Math.abs((await boxOf(page, 'header a')).x - settings.x)).toBeLessThan(1)
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    storageState: await page.context().storageState(),
+    viewport: { width: 1920, height: 1080 },
+  })
+  const server = await context.newPage()
+  await server.route(
+    (url) => !['127.0.0.1', 'localhost'].includes(url.hostname),
+    (route) => route.abort(),
+  )
+  await server.goto(page.url())
+  await expect(server.locator('.board-skeleton .board-column')).toHaveCount(3)
+  expect(await boxOf(server, '.board-frame')).toMatchObject({ x: loaded.x, width: loaded.width, y: loaded.y })
+  await context.close()
 })

@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import { nextView, VIEWS } from '~/utils/views'
 
+definePageMeta({ gutter: false })
 const { t } = useI18n()
 useHead(() => ({ title: 'Skytick' }))
 const { visited } = useVisited()
@@ -16,6 +17,7 @@ const shortcutHelp = useShortcutHelp()
 const { device, view } = useViewMode()
 const { setPref } = useHistory()
 const layoutHint = useLayoutHint()
+const boardHint = useBoardHint()
 const sidebar = ref<{ startAdd: () => void } | null>(null)
 const board = ref<{
   focusComposer: () => void
@@ -30,6 +32,14 @@ const list = ref<{ toggle: (rkey: string) => void } | null>(null)
 const header = ref<{ startRename: () => void } | null>(null)
 
 const navIds = computed(() => ['starred', ...activeLists.value.map((l) => l.rkey)])
+
+watch(
+  [() => activeLists.value.length, ready],
+  () => {
+    if (ready.value) boardHint.value = activeLists.value.length
+  },
+  { immediate: true },
+)
 
 watch(
   [view, ready],
@@ -190,10 +200,12 @@ useShortcuts(
 <template>
   <WelcomeLanding v-if="!visited" />
   <ClientOnly v-else>
-    <HomeSkeleton v-if="!ready || !activeListId" :view="layoutHint" />
+    <HomeSkeleton v-if="!ready || !activeListId" :view="layoutHint" :columns="boardHint" />
     <div v-else-if="view === 'board'" class="space-y-5">
-      <BoardView ref="board" />
-      <SignInPrompt />
+      <div class="board-frame" :style="{ '--board-columns': activeLists.length }">
+        <BoardView ref="board" />
+      </div>
+      <SignInPrompt class="board-aside" />
     </div>
     <div v-else :class="view === 'lists' ? 'app-grid' : 'app-focus'">
       <aside v-if="view === 'lists'" class="app-sidebar" :aria-label="$t('lists.label')">
@@ -233,7 +245,7 @@ useShortcuts(
     <TaskDetails v-if="ready" />
     <ShareDialog v-if="ready" />
     <template #fallback>
-      <HomeSkeleton :view="layoutHint" />
+      <HomeSkeleton :view="layoutHint" :columns="boardHint" />
     </template>
   </ClientOnly>
 </template>

@@ -49,7 +49,7 @@ defineExpose({ startAdd })
         v-model="name"
         type="text"
         maxlength="100"
-        class="border-default bg-default h-9 w-full rounded-md border px-[9px] text-sm"
+        class="list-nav-input border-default bg-default h-9 w-full rounded-md border text-sm"
         :placeholder="$t('lists.namePlaceholder')"
         :aria-label="$t('lists.namePlaceholder')"
         @blur="commitAdd"

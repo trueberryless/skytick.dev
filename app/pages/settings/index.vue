@@ -72,24 +72,29 @@ async function deleteLocal() {
 
 <template>
   <div class="w-full space-y-10">
-    <div class="flex items-center gap-2">
-      <UButton
-        to="/"
-        icon="i-lucide-arrow-left"
-        color="neutral"
-        variant="ghost"
-        size="sm"
-        :aria-label="$t('common.back')"
-      />
+    <div class="brand-line">
+      <span class="brand-slot">
+        <UButton
+          to="/"
+          icon="i-lucide-arrow-left"
+          color="neutral"
+          variant="ghost"
+          size="sm"
+          class="-mx-px"
+          :aria-label="$t('common.back')"
+        />
+      </span>
       <h1 class="text-2xl font-bold tracking-tight">{{ $t('settings.title') }}</h1>
     </div>
     <ClientOnly>
-      <p class="text-muted -mt-6 flex items-center gap-1.5 text-sm">
-        <UIcon
-          :name="syncsSettings ? 'i-lucide-cloud-check' : 'i-lucide-hard-drive'"
-          class="size-4 shrink-0"
-          aria-hidden="true"
-        />
+      <p class="brand-line text-muted -mt-6 text-sm">
+        <span class="brand-slot">
+          <UIcon
+            :name="syncsSettings ? 'i-lucide-cloud-check' : 'i-lucide-hard-drive'"
+            class="size-4"
+            aria-hidden="true"
+          />
+        </span>
         {{ syncsSettings ? $t('settings.syncedNote') : $t('settings.localNote') }}
       </p>
       <template #fallback>

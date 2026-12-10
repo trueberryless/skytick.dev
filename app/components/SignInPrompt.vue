@@ -5,7 +5,7 @@ const { flags, dismiss } = useAdaptive()
 <template>
   <aside
     v-if="flags.signInPrompt"
-    class="border-default bg-muted flex items-start gap-3 rounded-xl border p-4"
+    class="sign-in-prompt border-default bg-muted flex items-start gap-3 rounded-xl border py-4 pe-4"
     :aria-label="$t('signInPrompt.title')"
   >
     <UIcon name="i-lucide-cloud" class="mt-0.5 size-5 shrink-0" aria-hidden="true" />

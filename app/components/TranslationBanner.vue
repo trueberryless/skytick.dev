@@ -18,13 +18,8 @@ function dismiss() {
 
 <template>
   <ClientOnly>
-    <div
-      v-if="show"
-      class="border-default bg-muted border-b px-4 py-2"
-      role="region"
-      :aria-label="$t('translations.title')"
-    >
-      <div class="mx-auto flex max-w-5xl items-center gap-3">
+    <div v-if="show" class="border-default bg-muted border-b py-2" role="region" :aria-label="$t('translations.title')">
+      <div class="bar-width flex items-center gap-3">
         <UIcon name="i-lucide-languages" class="text-muted size-4 shrink-0" aria-hidden="true" />
         <p class="min-w-0 flex-1 text-xs">
           {{ uiVerifications(current).length ? $t('translations.bannerPartial') : $t('translations.banner') }}

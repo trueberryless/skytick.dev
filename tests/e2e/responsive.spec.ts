@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
+import { centerX, expectOnLine, headerLines, textX } from './lines'
 
 test('the app fits a phone without horizontal scrolling', async ({ page }) => {
   await page.goto('/')
@@ -170,4 +171,36 @@ test('shows phone previews on a phone', async ({ page }) => {
   await expect(group.locator('.vp-compact')).toHaveCount(3)
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(overflow).toBeLessThanOrEqual(0)
+})
+
+test('lines up the lists, tasks and drag handles with the header on a phone', async ({ page }) => {
+  await page.goto('/')
+  const field = page.getByRole('textbox', { name: 'Add a task…' })
+  await field.fill('Water the plants')
+  await field.press('Enter')
+  const checkbox = page.getByRole('checkbox', { name: /“Water the plants”/ })
+  await expect(checkbox).toBeVisible()
+  const { center, end, text } = await headerLines(page)
+
+  await expectOnLine(
+    center,
+    centerX(page.locator('.list-chip').first()),
+    centerX(page.getByRole('button', { name: 'Change icon of Tasks' })),
+    centerX(page.locator('.composer-icon')),
+    centerX(checkbox),
+  )
+  await expectOnLine(
+    text,
+    textX(page.getByRole('heading', { name: 'Tasks', level: 1 })),
+    textX(field),
+    textX(page.getByRole('button', { name: 'Open details for “Water the plants”' })),
+  )
+  await expectOnLine(
+    end,
+    centerX(page.getByRole('button', { name: 'Options for Tasks' })),
+    centerX(page.getByRole('button', { name: 'Star', exact: true })),
+    centerX(page.getByRole('button', { name: 'Star “Water the plants”' })),
+  )
+  const handle = (await page.getByRole('button', { name: 'Reorder Water the plants' }).boundingBox())!
+  expect(handle.x + handle.width).toBeLessThanOrEqual(center)
 })

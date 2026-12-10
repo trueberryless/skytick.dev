@@ -1,5 +1,5 @@
 import type { DeviceKind, ViewMode } from '~/utils/views'
-import { DEFAULT_VIEW, isViewMode } from '~/utils/views'
+import { DEFAULT_BOARD_COLUMNS, DEFAULT_VIEW, isViewMode, toBoardColumns } from '~/utils/views'
 
 export const WIDE_QUERY = '(min-width: 48rem)'
 
@@ -26,5 +26,17 @@ export function useLayoutHint() {
   return computed<ViewMode>({
     get: () => (isViewMode(cookie.value) ? cookie.value : DEFAULT_VIEW),
     set: (value) => (cookie.value = value),
+  })
+}
+
+export function useBoardHint() {
+  const cookie = useCookie<unknown>('skytick-board-columns', {
+    default: () => DEFAULT_BOARD_COLUMNS,
+    maxAge: 60 * 60 * 24 * 365,
+    sameSite: 'lax',
+  })
+  return computed<number>({
+    get: () => toBoardColumns(cookie.value),
+    set: (value) => (cookie.value = toBoardColumns(value)),
   })
 }

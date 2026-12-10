@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import type { ViewMode } from '~/utils/views'
 
-const { view } = defineProps<{ view: ViewMode }>()
+const { columns, view } = defineProps<{ columns: number; view: ViewMode }>()
 </script>
 
 <template>
   <div aria-hidden="true">
-    <div v-if="view === 'board'" class="board-skeleton">
-      <div v-for="n in 3" :key="n" class="board-column">
-        <TaskSkeleton compact />
+    <div v-if="view === 'board'" class="board-frame" :style="{ '--board-columns': columns }">
+      <div class="board-skeleton">
+        <div v-for="n in columns" :key="n" class="board-column">
+          <TaskSkeleton compact />
+        </div>
+        <div class="board-add" />
       </div>
     </div>
     <div v-else :class="view === 'lists' ? 'app-grid' : 'app-focus'">

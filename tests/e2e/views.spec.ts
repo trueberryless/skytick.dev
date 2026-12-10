@@ -294,6 +294,10 @@ test('renders the board skeleton at the width of the loaded board', async ({ bro
     viewport: { width: 1920, height: 1080 },
   })
   const server = await context.newPage()
+  await server.route(
+    (url) => !['127.0.0.1', 'localhost'].includes(url.hostname),
+    (route) => route.abort(),
+  )
   await server.goto(page.url())
   await expect(server.locator('.board-skeleton .board-column')).toHaveCount(3)
   expect(await boxOf(server, '.board-frame')).toMatchObject({ x: loaded.x, width: loaded.width, y: loaded.y })

@@ -568,6 +568,7 @@
     "leaveConfirm": "Vols sortir de «{name}»?",
     "leaveConfirmBody": "Els teus canvis es queden a la llista, però ja no la veuràs fins que el propietari et torni a convidar.",
     "deleteShared": "Totes les persones amb qui la vas compartir també en perden l'accés. No es pot desfer.",
+    "notAllowed": "No s'ha permès compartir, així que la llista es queda com estava.",
     "error": "Alguna cosa ha anat malament"
   },
   "due": {

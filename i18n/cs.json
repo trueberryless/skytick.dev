@@ -568,6 +568,7 @@
     "leaveConfirm": "Opustit „{name}“?",
     "leaveConfirmBody": "Vaše změny v seznamu zůstanou, ale už ho neuvidíte, dokud vás vlastník znovu nepozve.",
     "deleteShared": "Přístup ztratí i všichni, se kterými jste ho sdíleli. Tuto akci nelze vrátit.",
+    "notAllowed": "Sdílení nebylo povoleno, seznam tedy zůstává, jak byl.",
     "error": "Něco se pokazilo"
   },
   "due": {

@@ -568,6 +568,7 @@
     "leaveConfirm": "Leave “{name}”?",
     "leaveConfirmBody": "Your changes stay in the list, but you won't see it anymore until the owner invites you again.",
     "deleteShared": "Everyone you shared it with loses access too. This can't be undone.",
+    "notAllowed": "Sharing wasn't allowed, so the list stays as it was.",
     "error": "Something went wrong"
   },
   "due": {

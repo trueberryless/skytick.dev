@@ -568,6 +568,7 @@
     "leaveConfirm": "¿Salir de «{name}»?",
     "leaveConfirmBody": "Tus cambios se quedan en la lista, pero ya no la verás hasta que el propietario vuelva a invitarte.",
     "deleteShared": "Todas las personas con las que la compartiste también pierden el acceso. No se puede deshacer.",
+    "notAllowed": "No se permitió compartir, así que la lista se queda como estaba.",
     "error": "Algo salió mal"
   },
   "due": {

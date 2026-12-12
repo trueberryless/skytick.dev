@@ -568,6 +568,7 @@
     "leaveConfirm": "Quitter « {name} » ?",
     "leaveConfirmBody": "Vos modifications restent dans la liste, mais vous ne la verrez plus tant que le propriétaire ne vous aura pas réinvité.",
     "deleteShared": "Toutes les personnes avec qui vous l'avez partagée perdent aussi l'accès. Cette action est irréversible.",
+    "notAllowed": "Le partage n'a pas été autorisé, la liste reste donc comme avant.",
     "error": "Un problème est survenu"
   },
   "due": {

@@ -9,6 +9,7 @@ export type SkytickAirspace = Airspace<typeof collections, typeof spaces>
 export const SIGNIN_HANDLE_KEY = 'skytick-signin-handle'
 export const SIGNIN_RETRY_KEY = 'skytick-signin-retried'
 export const SIGNIN_REDIRECT_KEY = 'skytick-signin-redirect'
+export const SHARE_PENDING_KEY = 'skytick-share-pending'
 
 let _resolveAuthReady!: () => void
 export const authReady: Promise<void> = new Promise((resolve) => {
@@ -63,13 +64,23 @@ export function useSharingAccess() {
   return useState<SharingAccess>('skytick-sharing', () => 'unknown')
 }
 
-export async function requestSharingAccess(): Promise<void> {
+export interface ShareResume {
+  rkey: string
+  granted: boolean
+}
+
+export function useShareResume() {
+  return useState<ShareResume | null>('skytick-share-resume', () => null)
+}
+
+export async function requestSharingAccess(rkey?: string): Promise<void> {
   const user = useAuthUser().value
   if (!_oauth || !user) return
   const identifier = user.handle ?? user.did
   try {
     sessionStorage.setItem(SIGNIN_HANDLE_KEY, identifier)
     sessionStorage.removeItem(SIGNIN_RETRY_KEY)
+    if (rkey) sessionStorage.setItem(SHARE_PENDING_KEY, rkey)
     sessionStorage.setItem(SIGNIN_REDIRECT_KEY, window.location.pathname + window.location.search)
   } catch {}
   await _oauth.signIn(identifier, { scopes })

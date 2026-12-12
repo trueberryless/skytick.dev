@@ -568,6 +568,7 @@
     "leaveConfirm": "退出“{name}”？",
     "leaveConfirmBody": "你的更改会保留在列表中，但在所有者再次邀请你之前，你将看不到它。",
     "deleteShared": "你共享过的所有人也会失去访问权限。此操作无法撤销。",
+    "notAllowed": "未允许共享，因此列表保持原样。",
     "error": "出了点问题"
   },
   "due": {

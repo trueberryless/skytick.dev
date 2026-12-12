@@ -568,6 +568,7 @@
     "leaveConfirm": "Opuścić „{name}”?",
     "leaveConfirmBody": "Twoje zmiany zostaną na liście, ale nie będziesz jej widzieć, dopóki właściciel znów Cię nie zaprosi.",
     "deleteShared": "Wszyscy, którym ją udostępniono, też stracą dostęp. Tego nie można cofnąć.",
+    "notAllowed": "Udostępnianie nie zostało dozwolone, więc lista pozostaje bez zmian.",
     "error": "Coś poszło nie tak"
   },
   "due": {

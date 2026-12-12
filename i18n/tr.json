@@ -568,6 +568,7 @@
     "leaveConfirm": "“{name}” listesinden ayrılınsın mı?",
     "leaveConfirmBody": "Değişiklikleriniz listede kalır, ancak sahibi sizi yeniden davet edene kadar listeyi göremezsiniz.",
     "deleteShared": "Paylaştığınız herkes de erişimini kaybeder. Bu işlem geri alınamaz.",
+    "notAllowed": "Paylaşıma izin verilmedi, bu yüzden liste eskisi gibi kaldı.",
     "error": "Bir şeyler ters gitti"
   },
   "due": {

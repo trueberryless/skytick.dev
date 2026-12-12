@@ -568,6 +568,7 @@
     "leaveConfirm": "Keluar dari “{name}”?",
     "leaveConfirmBody": "Perubahanmu tetap ada di daftar, tapi kamu tidak akan melihatnya lagi sampai pemilik mengundangmu kembali.",
     "deleteShared": "Semua orang yang kamu bagikan juga kehilangan akses. Ini tidak bisa dibatalkan.",
+    "notAllowed": "Berbagi tidak diizinkan, jadi daftar tetap seperti semula.",
     "error": "Terjadi kesalahan"
   },
   "due": {

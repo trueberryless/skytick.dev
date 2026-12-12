@@ -568,6 +568,7 @@
     "leaveConfirm": "Umalis sa “{name}”?",
     "leaveConfirmBody": "Mananatili sa listahan ang mga pagbabago mo, pero hindi mo na ito makikita hangga't hindi ka ulit iniimbita ng may-ari.",
     "deleteShared": "Mawawalan din ng access ang lahat ng binahagian mo. Hindi na ito maibabalik.",
+    "notAllowed": "Hindi pinayagan ang pagbabahagi, kaya nananatili ang listahan sa dati nitong anyo.",
     "error": "May nangyaring mali"
   },
   "due": {

@@ -568,6 +568,7 @@
     "leaveConfirm": "Forlad “{name}”?",
     "leaveConfirmBody": "Dine ændringer bliver i listen, men du kan ikke se den længere, før ejeren inviterer dig igen.",
     "deleteShared": "Alle, du har delt den med, mister også adgangen. Det kan ikke fortrydes.",
+    "notAllowed": "Deling blev ikke tilladt, så listen er uændret.",
     "error": "Noget gik galt"
   },
   "due": {

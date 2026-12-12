@@ -568,6 +568,7 @@
     "leaveConfirm": "Părăsești „{name}”?",
     "leaveConfirmBody": "Modificările tale rămân în listă, dar n-o mai vezi până când proprietarul te invită din nou.",
     "deleteShared": "Toți cei cu care ai partajat-o pierd și ei accesul. Acțiunea nu poate fi anulată.",
+    "notAllowed": "Partajarea nu a fost permisă, așa că lista rămâne așa cum era.",
     "error": "Ceva n-a mers bine"
   },
   "due": {

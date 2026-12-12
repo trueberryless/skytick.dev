@@ -568,6 +568,7 @@
     "leaveConfirm": "„{name}“ verlassen?",
     "leaveConfirmBody": "Deine Änderungen bleiben in der Liste, aber du siehst sie nicht mehr, bis der Besitzer dich wieder einlädt.",
     "deleteShared": "Alle, mit denen du sie geteilt hast, verlieren ebenfalls den Zugriff. Das lässt sich nicht rückgängig machen.",
+    "notAllowed": "Teilen wurde nicht erlaubt, die Liste bleibt also, wie sie war.",
     "error": "Etwas ist schiefgelaufen"
   },
   "due": {

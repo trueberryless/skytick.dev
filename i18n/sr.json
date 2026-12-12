@@ -568,6 +568,7 @@
     "leaveConfirm": "Напустити „{name}”?",
     "leaveConfirmBody": "Ваше измене остају на листи, али је више нећете видети док вас власник поново не позове.",
     "deleteShared": "Сви са којима сте је поделили такође губе приступ. Ово се не може опозвати.",
+    "notAllowed": "Deljenje nije dozvoljeno, pa lista ostaje kakva je bila.",
     "error": "Нешто није у реду"
   },
   "due": {

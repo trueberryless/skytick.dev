@@ -568,6 +568,7 @@
     "leaveConfirm": "Sair de «{name}»?",
     "leaveConfirmBody": "As tuas alterações ficam na lista, mas deixas de a ver até o proprietário te convidar de novo.",
     "deleteShared": "Todas as pessoas com quem a partilhaste também perdem o acesso. Isto não pode ser anulado.",
+    "notAllowed": "A partilha não foi permitida, por isso a lista fica como estava.",
     "error": "Algo correu mal"
   },
   "due": {

@@ -13,9 +13,10 @@ const listId = useShareDialog()
 const user = useAuthUser()
 const loggedIn = useIsLoggedIn()
 const sharing = useSharingAccess()
+const resume = useShareResume()
 const online = useOnline()
 const { supported: vaultSupported } = useSpacesSupport()
-const { activeLists, setVisibility } = useTodos()
+const { activeLists, setVisibility, ready } = useTodos()
 const { load, profileOf, remember } = useProfiles()
 const { copy, copied } = useClipboard({ copiedDuring: 2000 })
 
@@ -95,7 +96,15 @@ async function loadMembers() {
 
 async function choose(next: Visibility) {
   if (!list.value || busy.value || next === visibility.value) return
-  if (next === 'shared' && sharing.value !== 'granted') return
+  if (next === 'shared' && sharing.value !== 'granted') {
+    if (sharing.value !== 'missing') return
+    try {
+      await requestSharingAccess(list.value.rkey)
+    } catch (err) {
+      toast.add({ title: t('share.error'), description: String(err), color: 'error', icon: 'i-lucide-circle-alert' })
+    }
+    return
+  }
   busy.value = true
   try {
     await setVisibility(list.value.rkey, next)
@@ -106,6 +115,19 @@ async function choose(next: Visibility) {
     busy.value = false
   }
 }
+
+watch(
+  [resume, ready],
+  async ([pending, isReady]) => {
+    if (!pending || !isReady) return
+    resume.value = null
+    listId.value = pending.rkey
+    if (!list.value) return
+    if (pending.granted) await choose('shared')
+    else toast.add({ title: t('share.notAllowed'), icon: 'i-lucide-lock', color: 'warning' })
+  },
+  { immediate: true },
+)
 
 async function invite(profile?: Profile) {
   const backend = sharedBackend()
@@ -204,7 +226,7 @@ function nameOf(did: string): string {
                 class="sr-only"
                 :value="option.value"
                 :checked="visibility === option.value"
-                :disabled="option.value === 'shared' && sharing !== 'granted' && visibility !== 'shared'"
+                :disabled="option.value === 'shared' && sharing === 'unknown' && visibility !== 'shared'"
                 @change="choose(option.value)"
               />
               <UIcon :name="option.icon" class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
@@ -213,17 +235,9 @@ function nameOf(did: string): string {
                 <span class="text-muted block text-sm">{{ option.description }}</span>
                 <span
                   v-if="option.value === 'shared' && sharing === 'missing' && visibility !== 'shared'"
-                  class="mt-2 block"
+                  class="text-muted mt-1 block text-xs"
                 >
-                  <UButton
-                    size="xs"
-                    color="neutral"
-                    variant="subtle"
-                    icon="i-lucide-key-round"
-                    :label="$t('share.allow')"
-                    @click.prevent="requestSharingAccess()"
-                  />
-                  <span class="text-muted mt-1 block text-xs">{{ $t('share.allowBody') }}</span>
+                  {{ $t('share.allowBody') }}
                 </span>
               </span>
               <UIcon

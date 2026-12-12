@@ -568,6 +568,7 @@
     "leaveConfirm": "Tinggalkan “{name}”?",
     "leaveConfirmBody": "Perubahan anda kekal dalam senarai, tetapi anda tidak akan melihatnya lagi sehingga pemilik menjemput anda semula.",
     "deleteShared": "Semua orang yang anda kongsi juga kehilangan akses. Ini tidak boleh dibuat asal.",
+    "notAllowed": "Perkongsian tidak dibenarkan, jadi senarai kekal seperti sebelumnya.",
     "error": "Berlaku masalah"
   },
   "due": {

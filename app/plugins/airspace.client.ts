@@ -16,6 +16,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   const toast = useToast()
   const historyLog = useHistoryLog()
   const sharing = useSharingAccess()
+  const shareResume = useShareResume()
   const origin = window.location.origin
   const remembered = rememberedIdentity()
   let oauth: Awaited<ReturnType<typeof createBrowserOAuth>> | null = null
@@ -28,9 +29,9 @@ export default defineNuxtPlugin((nuxtApp) => {
     if (user) rememberIdentity(user)
   })
 
-  function scheduleReconnect() {
+  function scheduleReconnect(delay = RECONNECT_MS) {
     clearTimeout(retryTimer)
-    retryTimer = setTimeout(() => void reconnect(), RECONNECT_MS)
+    retryTimer = setTimeout(() => void reconnect(), delay)
   }
 
   function reconnect(): Promise<void> {
@@ -39,9 +40,9 @@ export default defineNuxtPlugin((nuxtApp) => {
     return connecting
   }
 
-  async function restore(client: NonNullable<typeof oauth>) {
+  async function restore(client: NonNullable<typeof oauth>, fromCallback: boolean) {
     const did = authUser.value?.did
-    if (did && !client.client.readCallbackParams()) {
+    if (did && !fromCallback) {
       const session = await client.client.restore(did, false)
       return { did: session.did, session, state: null }
     }
@@ -61,8 +62,9 @@ export default defineNuxtPlugin((nuxtApp) => {
       return
     }
 
+    const fromCallback = Boolean(oauth.client.readCallbackParams())
     try {
-      const result = await restore(oauth)
+      const result = await restore(oauth, fromCallback)
       if (!result) {
         endSession()
         return
@@ -82,7 +84,10 @@ export default defineNuxtPlugin((nuxtApp) => {
       safeRemove(SIGNIN_REDIRECT_KEY)
       if (result.state && redirect) void router.replace(redirect)
       void verifySession(result.session)
-      void enableSharing(result.session)
+      const pending = takePendingShare()
+      void enableSharing(result.session).then(() => {
+        if (pending && fromCallback) shareResume.value = { rkey: pending, granted: sharing.value === 'granted' }
+      })
     } catch (err) {
       const message = String((err as Error)?.message ?? err)
       const handle = safeGet(SIGNIN_HANDLE_KEY)
@@ -100,12 +105,14 @@ export default defineNuxtPlugin((nuxtApp) => {
       }
       safeRemove(SIGNIN_HANDLE_KEY)
       safeRemove(SIGNIN_RETRY_KEY)
+      const pending = takePendingShare()
+      if (pending && fromCallback) shareResume.value = { rkey: pending, granted: false }
       if (await isSessionLost(err)) {
         endSession()
         return
       }
       console.error('[skytick] OAuth init failed', err)
-      if (authUser.value) scheduleReconnect()
+      if (authUser.value) scheduleReconnect(pending && fromCallback ? 0 : RECONNECT_MS)
     }
   }
 
@@ -194,6 +201,12 @@ async function clearIfAccountChanged(did: string): Promise<boolean> {
     localStorage.setItem(LAST_DID_KEY, did)
   } catch {}
   return changed
+}
+
+function takePendingShare(): string | null {
+  const pending = safeGet(SHARE_PENDING_KEY)
+  safeRemove(SHARE_PENDING_KEY)
+  return pending
 }
 
 function safeGet(key: string): string | null {

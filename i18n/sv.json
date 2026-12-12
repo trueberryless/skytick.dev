@@ -568,6 +568,7 @@
     "leaveConfirm": "Lämna ”{name}”?",
     "leaveConfirmBody": "Dina ändringar finns kvar i listan, men du ser den inte längre förrän ägaren bjuder in dig igen.",
     "deleteShared": "Alla du delade den med förlorar också åtkomsten. Det går inte att ångra.",
+    "notAllowed": "Delning tilläts inte, så listan är oförändrad.",
     "error": "Något gick fel"
   },
   "due": {

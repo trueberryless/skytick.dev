@@ -568,6 +568,7 @@
     "leaveConfirm": "Rời “{name}”?",
     "leaveConfirmBody": "Thay đổi của bạn vẫn ở trong danh sách, nhưng bạn sẽ không thấy nó nữa cho đến khi chủ sở hữu mời lại bạn.",
     "deleteShared": "Tất cả những người bạn đã chia sẻ cũng mất quyền truy cập. Không thể hoàn tác.",
+    "notAllowed": "Việc chia sẻ không được cho phép nên danh sách vẫn như cũ.",
     "error": "Đã xảy ra lỗi"
   },
   "due": {

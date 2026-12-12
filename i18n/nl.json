@@ -568,6 +568,7 @@
     "leaveConfirm": "‘{name}’ verlaten?",
     "leaveConfirmBody": "Je wijzigingen blijven in de lijst, maar je ziet hem niet meer tot de eigenaar je opnieuw uitnodigt.",
     "deleteShared": "Iedereen met wie je hem deelde verliest ook de toegang. Dit kan niet ongedaan worden gemaakt.",
+    "notAllowed": "Delen is niet toegestaan, dus de lijst blijft zoals hij was.",
     "error": "Er ging iets mis"
   },
   "due": {

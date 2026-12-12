@@ -568,6 +568,7 @@
     "leaveConfirm": "Kilépsz ebből: „{name}”?",
     "leaveConfirmBody": "A módosításaid a listában maradnak, de nem látod többé, amíg a tulajdonos újra meg nem hív.",
     "deleteShared": "Mindenki, akivel megosztottad, szintén elveszíti a hozzáférést. Ez nem vonható vissza.",
+    "notAllowed": "A megosztást nem engedélyezted, ezért a lista változatlan marad.",
     "error": "Valami hiba történt"
   },
   "due": {

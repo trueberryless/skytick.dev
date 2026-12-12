@@ -568,6 +568,7 @@
     "leaveConfirm": "Uscire da «{name}»?",
     "leaveConfirmBody": "Le tue modifiche restano nella lista, ma non la vedrai più finché il proprietario non ti invita di nuovo.",
     "deleteShared": "Anche tutte le persone con cui l'hai condivisa perdono l'accesso. Non si può annullare.",
+    "notAllowed": "La condivisione non è stata consentita, quindi la lista resta com'era.",
     "error": "Qualcosa è andato storto"
   },
   "due": {

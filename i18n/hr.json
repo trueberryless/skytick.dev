@@ -568,6 +568,7 @@
     "leaveConfirm": "Napustiti „{name}”?",
     "leaveConfirmBody": "Vaše promjene ostaju na popisu, ali ga više nećete vidjeti dok vas vlasnik ponovno ne pozove.",
     "deleteShared": "Svi s kojima ste ga podijelili također gube pristup. Ovo se ne može poništiti.",
+    "notAllowed": "Dijeljenje nije dopušteno, pa popis ostaje kakav je bio.",
     "error": "Nešto je pošlo po zlu"
   },
   "due": {

@@ -568,6 +568,7 @@
     "leaveConfirm": "Poistutaanko listalta ”{name}”?",
     "leaveConfirmBody": "Muutoksesi jäävät listaan, mutta et näe sitä enää ennen kuin omistaja kutsuu sinut uudelleen.",
     "deleteShared": "Myös kaikki, joille jaoit sen, menettävät pääsyn. Tätä ei voi kumota.",
+    "notAllowed": "Jakamista ei sallittu, joten lista pysyy ennallaan.",
     "error": "Jokin meni pieleen"
   },
   "due": {

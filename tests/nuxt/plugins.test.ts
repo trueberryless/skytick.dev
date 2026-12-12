@@ -5,6 +5,7 @@ import {
   useAuthUser,
   useConnected,
   useHydrated,
+  useShareResume,
   rememberedIdentity,
 } from '~/composables/useAirspace'
 import airspacePlugin from '~/plugins/airspace.client'
@@ -392,6 +393,49 @@ describe('airspace plugin', () => {
     expect(oauth.signIn).toHaveBeenCalledWith('me.test', { scopes })
     expect(sessionStorage.getItem('skytick-signin-handle')).toBe('me.test')
     expect(sessionStorage.getItem('skytick-signin-redirect')).toBe('/')
+  })
+
+  it('remembers which list to share while the permission is requested', async () => {
+    oauth.init.mockResolvedValue({ did: 'did:plc:me', session })
+    await run(airspacePlugin)
+    await vi.waitFor(() => expect(useConnected().value).toBe(true))
+    useAuthUser().value = { did: 'did:plc:me', handle: 'me.test' }
+    await requestSharingAccess('list1')
+    expect(sessionStorage.getItem('skytick-share-pending')).toBe('list1')
+  })
+
+  it('resumes sharing the list once the permission was granted', async () => {
+    const { scopes } = await import('~~/shared/atproto/collections')
+    const granted = { ...createSession(), getTokenInfo: vi.fn(async () => ({ scope: scopes.join(' ') })) }
+    sessionStorage.setItem('skytick-share-pending', 'list1')
+    oauth.client.readCallbackParams.mockReturnValue(new URLSearchParams('state=s&code=c'))
+    oauth.init.mockResolvedValue({ did: 'did:plc:me', session: granted, state: 's' })
+    await run(airspacePlugin)
+    await vi.waitFor(() => expect(useShareResume().value).toEqual({ rkey: 'list1', granted: true }))
+    expect(sessionStorage.getItem('skytick-share-pending')).toBeNull()
+  })
+
+  it('resumes with a refusal when the permission was denied', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    hurry([0])
+    remember()
+    sessionStorage.setItem('skytick-share-pending', 'list1')
+    oauth.client.readCallbackParams.mockReturnValueOnce(new URLSearchParams('state=s&error=access_denied'))
+    oauth.init.mockRejectedValueOnce(new Error('access_denied'))
+    await run(airspacePlugin)
+    await vi.waitFor(() => expect(useShareResume().value).toEqual({ rkey: 'list1', granted: false }))
+    await vi.waitFor(() => expect(useConnected().value).toBe(true))
+  })
+
+  it('ignores a leftover pending list when the page was not a sign in callback', async () => {
+    const { scopes } = await import('~~/shared/atproto/collections')
+    const granted = { ...createSession(), getTokenInfo: vi.fn(async () => ({ scope: scopes.join(' ') })) }
+    sessionStorage.setItem('skytick-share-pending', 'list1')
+    oauth.init.mockResolvedValue({ did: 'did:plc:me', session: granted })
+    await run(airspacePlugin)
+    await vi.waitFor(() => expect(useSharingAccess().value).toBe('granted'))
+    expect(useShareResume().value).toBeNull()
+    expect(sessionStorage.getItem('skytick-share-pending')).toBeNull()
   })
 
   it('gives up when the reduced scope sign in fails too', async () => {

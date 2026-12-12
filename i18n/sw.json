@@ -568,6 +568,7 @@
     "leaveConfirm": "Uondoke kwenye “{name}”?",
     "leaveConfirmBody": "Mabadiliko yako yanabaki kwenye orodha, lakini hutaiona tena hadi mmiliki akualike tena.",
     "deleteShared": "Wote uliowashirikisha pia watapoteza ufikiaji. Hili haliwezi kutenduliwa.",
+    "notAllowed": "Kushiriki hakukuruhusiwa, kwa hiyo orodha inabaki kama ilivyokuwa.",
     "error": "Hitilafu imetokea"
   },
   "due": {

@@ -43,6 +43,67 @@ describe('sharing scopes', () => {
     expect(hasSharedScopes(undefined)).toBe(false)
   })
 
+  it('accepts reordered manage params', () => {
+    expect(hasSharedScopes('space:dev.skytick.shared?manage=delete&manage=create&manage=update&authority=*')).toBe(true)
+    expect(hasSharedScopes('space:dev.skytick.shared?authority=*&manage=update&manage=delete&manage=create')).toBe(true)
+  })
+
+  it('accepts manage split into separate scopes', () => {
+    expect(
+      hasSharedScopes(
+        'space:dev.skytick.shared?manage=create space:dev.skytick.shared?manage=update space:dev.skytick.shared?manage=delete space:dev.skytick.shared?authority=*',
+      ),
+    ).toBe(true)
+    expect(
+      hasSharedScopes('space:dev.skytick.shared?manage=create,update,delete space:dev.skytick.shared?authority=*'),
+    ).toBe(true)
+  })
+
+  it('accepts authority in a separate scope', () => {
+    expect(
+      hasSharedScopes(
+        'space:dev.skytick.shared?manage=create&manage=update&manage=delete space:dev.skytick.shared?authority=*',
+      ),
+    ).toBe(true)
+  })
+
+  it('accepts the scopes as a PDS rewrites them', () => {
+    const granted = [
+      'space:dev.skytick.shared?authority=did:plc:abc&collection=dev.skytick.list&collection=dev.skytick.recurrence&collection=dev.skytick.todo&manage=create&manage=update&manage=delete',
+      'space:dev.skytick.shared?authority=*&collection=dev.skytick.list&collection=dev.skytick.recurrence&collection=dev.skytick.todo',
+    ].join(' ')
+    expect(hasSharedScopes(`atproto repo:dev.skytick.todo ${granted}`)).toBe(true)
+  })
+
+  it('ignores a bare space scope', () => {
+    expect(hasSharedScopes('space:dev.skytick.shared')).toBe(false)
+    expect(hasSharedScopes('space:dev.skytick.shared?*')).toBe(false)
+  })
+
+  it('rejects a missing delete manage', () => {
+    expect(
+      hasSharedScopes('space:dev.skytick.shared?manage=create&manage=update space:dev.skytick.shared?authority=*'),
+    ).toBe(false)
+  })
+
+  it('rejects a missing authority', () => {
+    expect(hasSharedScopes('space:dev.skytick.shared?manage=create&manage=update&manage=delete')).toBe(false)
+  })
+
+  it('rejects an unrelated space type', () => {
+    expect(
+      hasSharedScopes(
+        'space:dev.skytick.vault?manage=create&manage=update&manage=delete space:dev.skytick.vault?authority=*',
+      ),
+    ).toBe(false)
+  })
+
+  it('rejects undefined or empty grants', () => {
+    expect(hasSharedScopes(undefined)).toBe(false)
+    expect(hasSharedScopes(null)).toBe(false)
+    expect(hasSharedScopes('')).toBe(false)
+  })
+
   it('falls back to private lists only, then to public records only', () => {
     expect(FALLBACK_SCOPES[0]).not.toEqual(expect.arrayContaining(sharedScopes))
     expect(FALLBACK_SCOPES[0]!.some((s) => s.startsWith('space:dev.skytick.vault'))).toBe(true)

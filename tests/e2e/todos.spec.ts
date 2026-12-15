@@ -70,6 +70,31 @@ test('sets a repeat before typing the task', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Pause “Weekly review”' })).toBeVisible()
 })
 
+test('stops and restarts a repeat in the details panel', async ({ page }) => {
+  await addTask(page, 'Water plants')
+  await page.getByRole('button', { name: 'Open details for “Water plants”' }).click()
+  const panel = details(page)
+  await panel.getByRole('button', { name: 'Repeat', exact: true }).click()
+  await page.getByRole('radio', { name: 'Weekly' }).click()
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(panel.getByRole('button', { name: /^Repeat: Every week/ })).toBeVisible()
+
+  await panel.getByRole('button', { name: /^Repeat: Every week/ }).click()
+  await page.getByRole('button', { name: "Don't repeat" }).click()
+  await expect(panel.getByRole('button', { name: 'Repeat', exact: true })).toBeVisible()
+  await page.reload()
+  await page.getByRole('button', { name: 'Open details for “Water plants”' }).click()
+  await expect(details(page).getByRole('button', { name: 'Repeat', exact: true })).toBeVisible()
+
+  await details(page).getByRole('button', { name: 'Repeat', exact: true }).click()
+  await page.getByRole('radio', { name: 'Daily' }).click()
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(details(page).getByRole('button', { name: /^Repeat: Every day/ })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Repeating (1)' }).click()
+  await expect(page.getByRole('button', { name: 'Pause “Water plants”' })).toBeVisible()
+})
+
 test('picks a date for a new task', async ({ page }) => {
   await page.getByRole('button', { name: 'Date', exact: true }).click()
   await page.getByRole('button', { name: 'Tomorrow' }).click()

@@ -55,7 +55,7 @@ const subtask = ref('')
 
 const rule = computed(() => rules.value.find((r) => r.rkey === row.value?.value.recurrence) ?? null)
 const ruleModel = computed<RuleInput | null>({
-  get: () => (rule.value ? rule.value.value : null),
+  get: () => (rule.value && !rule.value.value.paused ? rule.value.value : null),
   set: (value) => void applyRule(value),
 })
 const dueModel = computed({
@@ -183,7 +183,7 @@ async function applyRule(value: RuleInput | null) {
   const task = row.value
   if (!task) return
   if (rule.value) {
-    if (value) await updateRule(rule.value.rkey, value)
+    if (value) await updateRule(rule.value.rkey, { ...value, paused: undefined })
     else await updateRule(rule.value.rkey, { paused: true })
     return
   }

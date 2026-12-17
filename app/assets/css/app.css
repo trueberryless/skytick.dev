@@ -513,6 +513,18 @@
     color 150ms ease;
 }
 
+@media (width < 40rem) {
+  .task-handle {
+    position: static;
+    order: 1;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-block: -0.5rem;
+    padding-inline-start: 0.75rem;
+  }
+}
+
 .task-handle:hover {
   color: var(--ui-text-highlighted);
 }
@@ -589,6 +601,18 @@
 
 .task-star:active {
   transform: scale(0.85);
+}
+
+@media (width < 40rem) {
+  .task-star {
+    display: none;
+  }
+}
+
+.task-star-mark {
+  margin-inline-start: 0.375rem;
+  color: var(--accent);
+  white-space: nowrap;
 }
 
 .task-star-on,

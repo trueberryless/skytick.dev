@@ -35,6 +35,24 @@ describe('createBoardScroller', () => {
     expect(edges.map((edge) => edge?.side ?? null)).toEqual(['right', 'right', null])
   })
 
+  it('waits for horizontal intent before paging a drag that starts at the edge', () => {
+    const element = scroller(true)
+    const onEdge = vi.fn()
+    const startX = 270
+    const pager = createBoardScroller(element, onEdge, startX)
+
+    pager.step(startX, 0)
+    pager.step(startX + 3, DWELL_MS * 2)
+    expect(onEdge).not.toHaveBeenCalled()
+    expect(element.scrollBy).not.toHaveBeenCalled()
+
+    pager.step(startX + 16, DWELL_MS * 2 + 1)
+    expect(onEdge).toHaveBeenCalledWith({ id: 1, side: 'right' })
+    expect(element.scrollBy).not.toHaveBeenCalled()
+    pager.step(startX + 16, DWELL_MS * 3 + 1)
+    expect(element.scrollBy).toHaveBeenCalledWith({ left: 280, behavior: 'smooth' })
+  })
+
   it('does not wait at an edge it cannot scroll past', () => {
     const element = scroller(true)
     const onEdge = vi.fn()

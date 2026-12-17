@@ -83,6 +83,7 @@ async function confirmRemove() {
   }
 }
 
+const wideHeader = useMediaQuery('(min-width: 40rem)')
 const menu = computed<DropdownMenuItem[][]>(() => {
   const sortItems: DropdownMenuItem[] = [
     { label: t('lists.sortBy'), type: 'label' },
@@ -97,8 +98,28 @@ const menu = computed<DropdownMenuItem[][]>(() => {
       onSelect: () => setSort(props.listId, 'date'),
     },
   ]
-  if (isStarred.value) return [sortItems]
+  const historyItems: DropdownMenuItem[][] =
+    props.switcher && !wideHeader.value
+      ? [
+          [
+            {
+              label: t('history.undo'),
+              icon: 'i-lucide-undo-2',
+              disabled: !canUndo.value,
+              onSelect: () => void undo(),
+            },
+            {
+              label: t('history.redo'),
+              icon: 'i-lucide-redo-2',
+              disabled: !canRedo.value,
+              onSelect: () => void redo(),
+            },
+          ],
+        ]
+      : []
+  if (isStarred.value) return [...historyItems, sortItems]
   return [
+    ...historyItems,
     [
       { label: t('lists.rename'), icon: 'i-lucide-pencil', onSelect: () => void startRename() },
       { label: t('share.open'), icon: 'i-lucide-share-2', onSelect: () => (shareDialog.value = props.listId) },
@@ -158,8 +179,8 @@ defineExpose({ startRename })
       <component
         :is="compact ? 'h2' : 'h1'"
         v-else
-        class="min-w-0 truncate font-semibold tracking-tight"
-        :class="compact ? 'text-base' : 'text-2xl'"
+        class="min-w-0 font-semibold tracking-tight"
+        :class="[compact ? 'text-base' : 'text-2xl', switcher ? 'wrap-anywhere sm:truncate' : 'truncate']"
         @dblclick="!zoomed && startRename()"
       >
         <a
@@ -199,7 +220,13 @@ defineExpose({ startRename })
 
     <div class="flex shrink-0 items-center gap-0.5" :class="compact ? 'pe-1.5' : 'pe-1'">
       <slot name="meta" />
-      <div v-if="!compact" class="flex items-center gap-0.5" role="group" :aria-label="$t('history.label')">
+      <div
+        v-if="!compact"
+        class="flex items-center gap-0.5"
+        :class="{ 'max-sm:hidden': switcher }"
+        role="group"
+        :aria-label="$t('history.label')"
+      >
         <UButton
           icon="i-lucide-undo-2"
           color="neutral"

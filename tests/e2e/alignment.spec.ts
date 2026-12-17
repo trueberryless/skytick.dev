@@ -68,6 +68,12 @@ async function expectTaskColumn(page: Page, scope: Page | Locator, list: string,
   await expectOnLine(text + STEP, textX(taskText(scope, 'Book flights')))
 }
 
+function trailingTaskIcon(page: Page, scope: Locator) {
+  return page.viewportSize()!.width < 640
+    ? scope.getByRole('button', { name: 'Reorder Call the bank' }).locator('.iconify')
+    : scope.getByRole('button', { name: 'Star “Call the bank”' })
+}
+
 async function expectTrailingIcons(page: Page) {
   const { end } = await headerLines(page)
   const main = page.locator('main')
@@ -76,7 +82,7 @@ async function expectTrailingIcons(page: Page) {
     end,
     centerX(main.getByRole('button', { name: 'Options for Tasks' })),
     centerX(main.getByRole('button', { name: 'Star', exact: true })),
-    centerX(main.getByRole('button', { name: 'Star “Call the bank”' })),
+    centerX(trailingTaskIcon(page, main)),
   )
   if (await page.locator('header').getByRole('link', { name: 'Settings' }).isVisible()) {
     await expectOnLine(
@@ -156,7 +162,7 @@ for (const size of SIZES) {
 
       await expectTaskColumn(page, column, 'Tasks', 'h2')
       await expectOnLine(
-        await centerX(column.getByRole('button', { name: 'Star “Call the bank”' })),
+        await centerX(trailingTaskIcon(page, column)),
         centerX(column.getByRole('button', { name: 'Options for Tasks' })),
         centerX(column.getByRole('button', { name: 'Star', exact: true })),
       )

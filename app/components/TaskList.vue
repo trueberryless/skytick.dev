@@ -509,7 +509,7 @@ function beginDrag(rkey: string, startX: number, startY: number): boolean {
   let targetScroll = 0
   let dropAt = 0
   let nest: string | null = null
-  const pager = scroller ? createBoardScroller(scroller, (edge) => (boardEdge.value = edge)) : null
+  const pager = scroller ? createBoardScroller(scroller, (edge) => (boardEdge.value = edge), startX) : null
   let frame = requestAnimationFrame(autoScroll)
   const height = origin.height
   dragging.value = true

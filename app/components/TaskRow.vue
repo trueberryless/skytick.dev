@@ -139,9 +139,13 @@ function openFromRow(event: MouseEvent) {
         type="button"
         class="task-title block w-full text-start"
         :aria-label="$t('details.openFor', { text: value.text })"
+        :aria-description="value.starred ? $t('lists.starred') : undefined"
         @click="emit('open')"
       >
         <span class="todo-text wrap-break-word">{{ value.text }}</span>
+        <span v-if="value.starred" class="task-star-mark sm:hidden" aria-hidden="true">
+          <UIcon :name="STAR_ICONS.on" class="size-3.5 align-middle" aria-hidden="true" />
+        </span>
       </button>
       <p v-if="value.notes" class="text-muted mt-0.5 line-clamp-2 text-sm wrap-break-word">{{ value.notes }}</p>
       <div v-if="hasMeta" class="task-meta">

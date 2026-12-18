@@ -79,6 +79,27 @@ test('hides the list chips in the focus view on a phone', async ({ page }) => {
   await expect(page.getByRole('menuitemcheckbox', { name: 'Starred' })).toBeVisible()
 })
 
+test('keeps the Focus list name readable and Undo reachable on a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.addInitScript(() => localStorage.setItem('skytick-view', 'focus'))
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Switch list' }).click()
+  await page.getByRole('menuitem', { name: 'New list' }).click()
+  const name = page.getByRole('textbox', { name: 'Rename list' })
+  await name.fill('Compras')
+  await name.press('Enter')
+  const heading = page.getByRole('heading', { name: 'Compras', level: 1 })
+  await expect(heading).toBeVisible()
+  expect(await heading.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  const lineHeight = await heading.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight))
+  expect((await heading.boundingBox())!.height).toBeLessThanOrEqual(lineHeight)
+
+  await addTasks(page, ['Milk'])
+  await page.getByRole('button', { name: 'Options for Compras' }).click()
+  await page.getByRole('menuitem', { name: 'Undo' }).click()
+  await expect(page.getByRole('checkbox', { name: /“Milk”/ })).toHaveCount(0)
+})
+
 async function addTasks(page: Page, texts: string[]) {
   const field = page.getByRole('textbox', { name: 'Add a task…' })
   for (const text of texts) {
@@ -130,11 +151,46 @@ test('a quick swipe over a task scrolls instead of lifting it', async ({ page })
   await expect(page.getByRole('checkbox', { name: /“Only”/ })).toHaveAttribute('aria-checked', 'false')
 })
 
-test('keeps the drag handle away from the screen edge', async ({ page }) => {
+test('reorders from a thumb-sized handle on the right without hugging the screen edge', async ({ page }) => {
   await page.goto('/')
-  await addTasks(page, ['Edge'])
-  const handle = (await page.getByRole('button', { name: 'Reorder Edge' }).boundingBox())!
-  expect(handle.x).toBeGreaterThanOrEqual(16)
+  await addTasks(page, ['First', 'Second'])
+  const handle = (await page.getByRole('button', { name: 'Reorder Second' }).boundingBox())!
+  const target = (await page.getByRole('button', { name: 'Reorder First' }).boundingBox())!
+  expect(handle.x).toBeGreaterThan(page.viewportSize()!.width / 2)
+  expect(page.viewportSize()!.width - handle.x - handle.width).toBeGreaterThanOrEqual(16)
+  expect(handle.width).toBeGreaterThanOrEqual(44)
+  expect(handle.height).toBeGreaterThanOrEqual(44)
+
+  const cdp = await page.context().newCDPSession(page)
+  const x = handle.x + handle.width / 2
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: handle.y + 22 }] })
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ x, y: target.y + target.height - 2 }],
+  })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  const topLevel = page.locator('[data-open-tasks] > .task-item > .task-item-inner > [data-todo]')
+  await expect(topLevel).toHaveCount(2)
+  await expect(topLevel.nth(0).getByRole('checkbox')).toHaveAccessibleName(/“First”/)
+  await expect(topLevel.nth(1).getByRole('checkbox')).toHaveAccessibleName(/“Second”/)
+})
+
+test('stars a task from details without reserving a star button in the task row', async ({ page }) => {
+  await page.goto('/')
+  await addTasks(page, ['Milk'])
+  const title = page.getByRole('button', { name: 'Open details for “Milk”' })
+  const task = page.locator('[data-todo]').filter({ has: title })
+  const width = (await title.boundingBox())!.width
+  await expect(task.getByRole('button', { name: 'Star “Milk”' })).toBeHidden()
+  await title.click()
+  const details = page.getByRole('dialog', { name: 'Task details' })
+  await details.getByRole('button', { name: 'Star “Milk”' }).click()
+  await expect(details.getByRole('button', { name: 'Unstar “Milk”' })).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('Escape')
+  await expect(details).toBeHidden()
+  await expect(task.locator('.task-star-mark')).toBeVisible()
+  await expect(title).toHaveAccessibleDescription('Starred')
+  expect((await title.boundingBox())!.width).toBe(width)
 })
 
 test('switches lists with the chips above the list', async ({ page }) => {
@@ -199,8 +255,6 @@ test('lines up the lists, tasks and drag handles with the header on a phone', as
     end,
     centerX(page.getByRole('button', { name: 'Options for Tasks' })),
     centerX(page.getByRole('button', { name: 'Star', exact: true })),
-    centerX(page.getByRole('button', { name: 'Star “Water the plants”' })),
+    centerX(page.getByRole('button', { name: 'Reorder Water the plants' }).locator('.iconify')),
   )
-  const handle = (await page.getByRole('button', { name: 'Reorder Water the plants' }).boundingBox())!
-  expect(handle.x + handle.width).toBeLessThanOrEqual(center)
 })

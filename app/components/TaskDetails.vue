@@ -18,6 +18,7 @@ const {
   updateTodo,
   removeTodo,
   toggleTodo,
+  toggleStar,
   addTodo,
   addRule,
   updateRule,
@@ -245,6 +246,17 @@ async function remove() {
             :aria-label="$t('details.text')"
             @blur="saveTitle"
             @keydown.enter.prevent="($event.target as HTMLElement).blur()"
+          />
+          <UButton
+            type="button"
+            :icon="STAR_ICONS[row.value.starred ? 'on' : 'off']"
+            :color="row.value.starred ? 'primary' : 'neutral'"
+            variant="ghost"
+            square
+            class="size-11 shrink-0 justify-center sm:hidden"
+            :aria-pressed="Boolean(row.value.starred)"
+            :aria-label="$t(row.value.starred ? 'todo.unstarFor' : 'todo.starFor', { text: row.value.text })"
+            @click="toggleStar(row.rkey)"
           />
         </div>
 

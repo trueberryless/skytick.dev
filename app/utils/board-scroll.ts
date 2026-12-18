@@ -16,14 +16,24 @@ export const EDGE_PX = 56
 export const DWELL_MS = 1000
 
 const MAX_STEP_PX = 14
+const EDGE_INTENT_PX = 12
 
-export function createBoardScroller(scroller: HTMLElement, onEdge: (edge: BoardEdge | null) => void): BoardScroller {
+export function createBoardScroller(
+  scroller: HTMLElement,
+  onEdge: (edge: BoardEdge | null) => void,
+  dragStartX?: number,
+): BoardScroller {
   const style = getComputedStyle(scroller)
   const isPaged = style.scrollSnapType.startsWith('x')
   const isRtl = style.direction === 'rtl'
   let side: BoardEdgeSide | null = null
   let since = 0
   let id = 0
+  let initialEdge = isPaged && dragStartX !== undefined ? edgeAt(dragStartX, scroller.getBoundingClientRect()) : null
+
+  function edgeAt(pointerX: number, rect: DOMRect): BoardEdgeSide | null {
+    return pointerX < rect.left + EDGE_PX ? 'left' : pointerX > rect.right - EDGE_PX ? 'right' : null
+  }
 
   function enter(next: BoardEdgeSide | null, now: number) {
     if (next === side) return
@@ -52,7 +62,12 @@ export function createBoardScroller(scroller: HTMLElement, onEdge: (edge: BoardE
   return {
     step(pointerX, now) {
       const rect = scroller.getBoundingClientRect()
-      const near = pointerX < rect.left + EDGE_PX ? 'left' : pointerX > rect.right - EDGE_PX ? 'right' : null
+      const near = edgeAt(pointerX, rect)
+      if (initialEdge && dragStartX !== undefined) {
+        const towardEdge = (pointerX - dragStartX) * (initialEdge === 'right' ? 1 : -1)
+        if (near === initialEdge && towardEdge < EDGE_INTENT_PX) return
+        initialEdge = null
+      }
       const next = near && canScroll(near) ? near : null
 
       if (!isPaged) {

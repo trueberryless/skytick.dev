@@ -173,12 +173,11 @@ for (const size of SIZES) {
 
       await expectOnLine(center, centerX(main.getByRole('link', { name: 'Back' })), centerX(note))
       await expectOnLine(text, textX(main.getByRole('heading', { level: 1 })), textX(note))
-      await expectOnLine(
-        left,
-        Promise.resolve(tabs.x),
-        textX(main.getByRole('heading', { name: 'Language', level: 2 })),
-      )
+      await expectOnLine(left, Promise.resolve(tabs.x))
+      await expectOnLine(panel.x, textX(main.getByRole('heading', { name: 'Language', level: 2 })))
       await expectOnLine(right, Promise.resolve(panel.x + panel.width))
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+      expect(overflow).toBeLessThanOrEqual(0)
     })
   })
 }

@@ -718,6 +718,70 @@ describe('service worker plugin', () => {
     expect(navigate('/settings')).toBeUndefined()
   })
 
+  it('stays on the page when someone comes back before the new version takes over', async () => {
+    serveBuild('newer')
+    const location = stubLocation()
+    const waiting = createWorker()
+    const container = createContainer(createRegistration(waiting))
+    await start()
+    await new Promise((r) => setTimeout(r, 0))
+
+    hide()
+    expect(waiting.postMessage).toHaveBeenCalledOnce()
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
+    container.dispatchEvent(new Event('controllerchange'))
+    expect(location.reload).not.toHaveBeenCalled()
+
+    hide()
+    expect(waiting.postMessage).toHaveBeenCalledTimes(2)
+    container.dispatchEvent(new Event('controllerchange'))
+    expect(location.reload).toHaveBeenCalledOnce()
+  })
+
+  it('keeps a task draft that is no longer focused', async () => {
+    serveBuild('newer')
+    const location = stubLocation()
+    const waiting = createWorker()
+    createContainer(createRegistration(waiting))
+    const navigate = await start()
+    await new Promise((r) => setTimeout(r, 0))
+
+    const draft = document.createElement('input')
+    draft.dataset.draft = ''
+    draft.value = 'Water the plants'
+    document.body.append(draft)
+    onTestFinished(() => draft.remove())
+    hide()
+    expect(waiting.postMessage).not.toHaveBeenCalled()
+    expect(location.reload).not.toHaveBeenCalled()
+
+    draft.value = ' '
+    hide()
+    expect(waiting.postMessage).toHaveBeenCalledOnce()
+    expect(navigate('/settings')).toBeUndefined()
+  })
+
+  it('checks the build again later when it could not be checked on takeover', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    const fetch = serveBuild(null)
+    const location = stubLocation()
+    const registration = createRegistration()
+    const container = createContainer(registration)
+    const navigate = await start()
+
+    container.dispatchEvent(new Event('controllerchange'))
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce())
+    await new Promise((r) => setTimeout(r, 0))
+    expect(navigate('/settings')).toBeUndefined()
+
+    serveBuild('newer')
+    vi.setSystemTime(Date.now() + 2 * 60 * 1000)
+    document.dispatchEvent(new Event('visibilitychange'))
+    await vi.waitFor(() => expect(navigate('/settings')).toBe(false))
+    expect(registration.update).toHaveBeenCalled()
+    expect(location.assign).toHaveBeenCalledExactlyOnceWith('/settings')
+  })
+
   it('asks the server for the latest build when there is no service worker', async () => {
     serveBuild('newer')
     const location = stubLocation()

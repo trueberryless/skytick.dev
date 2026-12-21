@@ -5,6 +5,7 @@ const TEXT_FIELD_SELECTOR =
   'textarea, input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="color"], [type="range"])'
 const EDGE_SLASHES_RE = /^\/+|\/+$/g
 const OPEN_LAYER_SELECTOR = '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]'
+const DRAFT_SELECTOR = 'input[data-draft], textarea[data-draft]'
 
 export default defineNuxtPlugin((nuxtApp) => {
   const { app } = useRuntimeConfig()
@@ -13,6 +14,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   let registration: ServiceWorkerRegistration | undefined
   let outdated = false
   let switching = false
+  let unverified = false
   let lastCheck = 0
 
   async function isLatestBuild(): Promise<boolean | undefined> {
@@ -46,11 +48,21 @@ export default defineNuxtPlugin((nuxtApp) => {
     if (switching) return
     switching = true
     let left = false
+    let timer: ReturnType<typeof setTimeout> | undefined
     const leave = () => {
       if (left) return
       left = true
-      if (target) window.location.assign(target)
-      else window.location.reload()
+      clearTimeout(timer)
+      container?.removeEventListener('controllerchange', leave)
+      if (target) {
+        window.location.assign(target)
+        return
+      }
+      if (document.visibilityState === 'hidden' && !isBusy()) {
+        window.location.reload()
+        return
+      }
+      switching = false
     }
     const next = registration?.waiting
     if (!next || !container) {
@@ -58,7 +70,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       return
     }
     container.addEventListener('controllerchange', leave, { once: true })
-    setTimeout(leave, TAKEOVER_TIMEOUT_MS)
+    timer = setTimeout(leave, TAKEOVER_TIMEOUT_MS)
     next.postMessage({ type: 'SKIP_WAITING' }, [])
   }
 
@@ -67,9 +79,16 @@ export default defineNuxtPlugin((nuxtApp) => {
     lastCheck = Date.now()
     if (registration) {
       await registration.update().catch(() => undefined)
+      if (unverified) await verifyBuild()
       return
     }
     if (!container && (await isLatestBuild()) === false) markOutdated()
+  }
+
+  async function verifyBuild() {
+    const latest = await isLatestBuild()
+    unverified = latest === undefined
+    if (latest === false) markOutdated()
   }
 
   function watchRegistration(current: ServiceWorkerRegistration) {
@@ -96,10 +115,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   }
 
   container?.addEventListener('controllerchange', () => {
-    if (switching) return
-    void isLatestBuild().then((latest) => {
-      if (latest === false) markOutdated()
-    })
+    if (!switching) void verifyBuild()
   })
 
   router.beforeResolve((to, from) => {
@@ -120,7 +136,10 @@ export default defineNuxtPlugin((nuxtApp) => {
 function isBusy() {
   const active = document.activeElement
   if (active instanceof HTMLElement && (active.isContentEditable || active.matches(TEXT_FIELD_SELECTOR))) return true
-  return document.querySelector(OPEN_LAYER_SELECTOR) !== null
+  if (document.querySelector(OPEN_LAYER_SELECTOR)) return true
+  return [...document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(DRAFT_SELECTOR)].some((field) =>
+    field.value.trim(),
+  )
 }
 
 function joinPath(...parts: string[]) {

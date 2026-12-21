@@ -60,7 +60,7 @@ onBeforeUnmount(() => {
           <UIcon name="i-lucide-check" class="accent-swatch-check" aria-hidden="true" />
         </button>
       </div>
-      <div class="accent-hex">
+      <div class="accent-hex" dir="ltr">
         <label class="accent-hex-swatch" :style="{ backgroundColor: shown }">
           <input type="color" class="sr-only" :value="shown" :aria-label="$t('settings.customColor')" @change="pick" />
           <UIcon name="i-lucide-pipette" class="size-3.5" aria-hidden="true" />

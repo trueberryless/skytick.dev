@@ -1,5 +1,5 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import AccentField from '~/components/AccentField.vue'
 import AccentPicker from '~/components/AccentPicker.vue'
@@ -7,6 +7,7 @@ import SettingsRow from '~/components/SettingsRow.vue'
 import ThemePicker from '~/components/ThemePicker.vue'
 import SettingsPage from '~/pages/settings/index.vue'
 import { hexToPoint, pointToHex } from '~/utils/color'
+import { inSetup } from '../support/nuxt'
 import '../support/reset'
 
 describe('settings page', () => {
@@ -31,6 +32,15 @@ describe('settings page', () => {
     await vi.waitFor(() => expect(useRoute().query.tab).toBe('data'))
     await wrapper.find('[role="tablist"]').trigger('keydown', { key: 'a' })
     expect(useRoute().query.tab).toBe('data')
+  })
+
+  it('follows the reading direction with the arrow keys', async () => {
+    const { applyLocale } = await inSetup(() => useLocale())
+    await applyLocale('ar')
+    onTestFinished(() => applyLocale('en'))
+    const wrapper = await mountSuspended(SettingsPage, { route: '/settings' })
+    await wrapper.find('[role="tablist"]').trigger('keydown', { key: 'ArrowLeft' })
+    await vi.waitFor(() => expect(useRoute().query.tab).toBe('appearance'))
   })
 
   it('falls back to the general tab for an unknown tab', async () => {
@@ -108,6 +118,7 @@ describe('AccentField', () => {
     expect(handle.attributes('aria-valuenow')).toBe('260')
     expect(handle.attributes('aria-valuetext')).toMatch(/^Hue 260°, intensity \d+%$/)
     expect(wrapper.findAll('.accent-dot')).toHaveLength(24 * 7)
+    expect(wrapper.find('.accent-field').attributes('dir')).toBe('ltr')
   })
 
   it('previews while dragging and saves the color when let go', async () => {

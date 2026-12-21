@@ -135,12 +135,6 @@
     "iosStepAdd": "下にスクロールして「ホーム画面に追加」を選びます。",
     "iosStepConfirm": "「追加」をタップします。これでSkytickがアプリのようにホーム画面から開きます。"
   },
-  "update": {
-    "title": "アップデートがあります",
-    "body": "再読み込みすると Skytick の最新バージョンになります。",
-    "action": "再読み込み",
-    "updating": "Skytick を更新しています…"
-  },
   "todo": {
     "add": "タスクを追加…",
     "markDone": "「{text}」を完了にする",

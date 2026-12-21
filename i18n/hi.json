@@ -135,12 +135,6 @@
     "iosStepAdd": "नीचे स्क्रॉल करें और “Add to Home Screen” चुनें।",
     "iosStepConfirm": "“Add” पर टैप करें। अब Skytick आपकी होम स्क्रीन से ऐप की तरह खुलेगा।"
   },
-  "update": {
-    "title": "अपडेट उपलब्ध है",
-    "body": "Skytick का नवीनतम संस्करण पाने के लिए रीलोड करें।",
-    "action": "रीलोड करें",
-    "updating": "Skytick अपडेट हो रहा है…"
-  },
   "todo": {
     "add": "कार्य जोड़ें…",
     "markDone": "“{text}” को पूरा चिह्नित करें",

@@ -22,8 +22,13 @@ function readDismissed(): boolean {
   }
 }
 
+export function useInstallPrompt() {
+  return useState<InstallPromptEvent | null>('skytick-install-prompt', () => null)
+}
+
 export function useInstallApp() {
-  const { $pwa } = useNuxtApp()
+  const prompt = useInstallPrompt()
+  const installedNow = useState('skytick-install-done', () => false)
   const ready = useState('skytick-install-ready', () => false)
   const ios = useState('skytick-install-ios', () => false)
   const standalone = useState('skytick-install-standalone', () => false)
@@ -36,15 +41,19 @@ export function useInstallApp() {
     ready.value = true
   }
 
-  const installed = computed(() => standalone.value || $pwa?.isPWAInstalled === true)
-  const canPrompt = computed(() => !installed.value && $pwa?.showInstallPrompt === true)
+  const installed = computed(() => standalone.value || installedNow.value)
+  const canPrompt = computed(() => !installed.value && prompt.value !== null)
   const needsIosSteps = computed(() => !installed.value && ios.value)
   const available = computed(() => ready.value && (canPrompt.value || needsIosSteps.value))
   const showBanner = computed(() => available.value && !dismissed.value)
 
   async function install(): Promise<boolean> {
-    const choice = await $pwa?.install()
-    return choice?.outcome === 'accepted'
+    const event = prompt.value
+    if (!event) return false
+    prompt.value = null
+    await event.prompt()
+    const { outcome } = await event.userChoice
+    return outcome === 'accepted'
   }
 
   function dismiss() {
@@ -55,4 +64,9 @@ export function useInstallApp() {
   }
 
   return { installed, canPrompt, needsIosSteps, available, showBanner, install, dismiss }
+}
+
+export interface InstallPromptEvent extends Event {
+  prompt: () => Promise<void>
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
 }

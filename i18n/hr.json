@@ -135,12 +135,6 @@
     "iosStepAdd": "Pomaknite se prema dolje i odaberite „Dodaj na početni zaslon“.",
     "iosStepConfirm": "Dodirnite „Dodaj“. Skytick se sada otvara s početnog zaslona kao prava aplikacija."
   },
-  "update": {
-    "title": "Dostupno je ažuriranje",
-    "body": "Ponovno učitajte za najnoviju verziju aplikacije Skytick.",
-    "action": "Ponovno učitaj",
-    "updating": "Ažuriranje Skyticka…"
-  },
   "todo": {
     "add": "Dodaj zadatak…",
     "markDone": "Označi „{text}“ kao gotovo",

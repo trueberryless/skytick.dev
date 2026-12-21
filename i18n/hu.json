@@ -135,12 +135,6 @@
     "iosStepAdd": "Görgess lefelé, és válaszd a „Főképernyőhöz adás” lehetőséget.",
     "iosStepConfirm": "Koppints a „Hozzáadás” gombra. A Skytick mostantól alkalmazásként nyílik meg a kezdőképernyőről."
   },
-  "update": {
-    "title": "Frissítés érhető el",
-    "body": "Töltsd újra az Skytick legújabb verziójához.",
-    "action": "Újratöltés",
-    "updating": "Skytick frissítése…"
-  },
   "todo": {
     "add": "Feladat hozzáadása…",
     "markDone": "„{text}” megjelölése késznek",

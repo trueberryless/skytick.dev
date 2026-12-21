@@ -135,12 +135,6 @@
     "iosStepAdd": "Desplaça't cap avall i tria «Afegeix a la pantalla d'inici».",
     "iosStepConfirm": "Toca «Afegeix». Ara Skytick s'obre des de la pantalla d'inici com una aplicació."
   },
-  "update": {
-    "title": "Actualització disponible",
-    "body": "Torna a carregar per obtenir l'última versió d'Skytick.",
-    "action": "Torna a carregar",
-    "updating": "S'està actualitzant Skytick…"
-  },
   "todo": {
     "add": "Afegeix una tasca…",
     "markDone": "Marca «{text}» com a feta",

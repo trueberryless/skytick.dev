@@ -135,12 +135,6 @@
     "iosStepAdd": "Mag-scroll pababa at piliin ang “Add to Home Screen”.",
     "iosStepConfirm": "I-tap ang “Add”. Magbubukas na ang Skytick mula sa home screen mo na parang app."
   },
-  "update": {
-    "title": "May available na update",
-    "body": "I-reload para makuha ang pinakabagong bersyon ng Skytick.",
-    "action": "I-reload",
-    "updating": "Ina-update ang Skytick…"
-  },
   "todo": {
     "add": "Magdagdag ng gawain…",
     "markDone": "Markahan ang “{text}” bilang tapos na",

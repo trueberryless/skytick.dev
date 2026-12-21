@@ -135,12 +135,6 @@
     "iosStepAdd": "Przewiń w dół i wybierz „Dodaj do ekranu początkowego”.",
     "iosStepConfirm": "Stuknij „Dodaj”. Skytick otwiera się teraz z ekranu głównego jak aplikacja."
   },
-  "update": {
-    "title": "Dostępna aktualizacja",
-    "body": "Odśwież, aby uzyskać najnowszą wersję Skytick.",
-    "action": "Odśwież",
-    "updating": "Aktualizowanie Skytick…"
-  },
   "todo": {
     "add": "Dodaj zadanie…",
     "markDone": "Oznacz „{text}” jako wykonane",

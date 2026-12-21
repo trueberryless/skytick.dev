@@ -135,12 +135,6 @@
     "iosStepAdd": "向下滚动，选择“添加到主屏幕”。",
     "iosStepConfirm": "点按“添加”。之后 Skytick 就能像应用一样从主屏幕打开。"
   },
-  "update": {
-    "title": "有可用更新",
-    "body": "重新加载以获取最新版本的 Skytick。",
-    "action": "重新加载",
-    "updating": "正在更新 Skytick…"
-  },
   "todo": {
     "add": "添加任务…",
     "markDone": "将“{text}”标记为已完成",

@@ -135,12 +135,6 @@
     "iosStepAdd": "Scroll down and choose “Add to Home Screen”.",
     "iosStepConfirm": "Tap “Add”. Skytick now opens from your home screen like an app."
   },
-  "update": {
-    "title": "Update available",
-    "body": "Reload to get the latest version of Skytick.",
-    "action": "Reload",
-    "updating": "Updating Skytick…"
-  },
   "todo": {
     "add": "Add a task…",
     "markDone": "Mark “{text}” as done",

@@ -135,12 +135,6 @@
     "iosStepAdd": "Cuộn xuống và chọn “Thêm vào Màn hình chính”.",
     "iosStepConfirm": "Chạm “Thêm”. Giờ Skytick sẽ mở từ màn hình chính như một ứng dụng."
   },
-  "update": {
-    "title": "Có bản cập nhật",
-    "body": "Tải lại để dùng phiên bản Skytick mới nhất.",
-    "action": "Tải lại",
-    "updating": "Đang cập nhật Skytick…"
-  },
   "todo": {
     "add": "Thêm công việc…",
     "markDone": "Đánh dấu “{text}” là đã xong",

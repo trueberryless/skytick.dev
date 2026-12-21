@@ -135,12 +135,6 @@
     "iosStepAdd": "Aşağı kaydırın ve “Ana Ekrana Ekle”yi seçin.",
     "iosStepConfirm": "“Ekle”ye dokunun. Skytick artık ana ekranınızdan bir uygulama gibi açılır."
   },
-  "update": {
-    "title": "Güncelleme mevcut",
-    "body": "Skytick'in en son sürümü için yeniden yükleyin.",
-    "action": "Yeniden yükle",
-    "updating": "Skytick güncelleniyor…"
-  },
   "todo": {
     "add": "Görev ekle…",
     "markDone": "“{text}” görevini tamamlandı olarak işaretle",

@@ -135,12 +135,6 @@
     "iosStepAdd": "Gulir ke bawah dan pilih “Tambah ke Layar Utama”.",
     "iosStepConfirm": "Ketuk “Tambah”. Skytick kini terbuka dari layar utama seperti aplikasi biasa."
   },
-  "update": {
-    "title": "Pembaruan tersedia",
-    "body": "Muat ulang untuk mendapatkan versi terbaru Skytick.",
-    "action": "Muat ulang",
-    "updating": "Memperbarui Skytick…"
-  },
   "todo": {
     "add": "Tambah tugas…",
     "markDone": "Tandai “{text}” selesai",

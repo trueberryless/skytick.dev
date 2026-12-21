@@ -135,12 +135,6 @@
     "iosStepAdd": "Scrolla ner och välj ”Lägg till på hemskärmen”.",
     "iosStepConfirm": "Tryck på ”Lägg till”. Nu öppnas Skytick från hemskärmen som en app."
   },
-  "update": {
-    "title": "Uppdatering tillgänglig",
-    "body": "Ladda om för att få den senaste versionen av Skytick.",
-    "action": "Ladda om",
-    "updating": "Uppdaterar Skytick…"
-  },
   "todo": {
     "add": "Lägg till en uppgift…",
     "markDone": "Markera ”{text}” som klar",

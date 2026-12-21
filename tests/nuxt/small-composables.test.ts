@@ -144,19 +144,17 @@ describe('useExport', () => {
   })
 })
 
-function setPwa(value: object) {
-  Object.assign((useNuxtApp() as unknown as { $pwa: object }).$pwa, value)
-}
-
 describe('useInstallApp', () => {
-  function pwa(over: object = {}) {
-    const value = { isPWAInstalled: false, showInstallPrompt: false, install: vi.fn(async () => undefined), ...over }
-    setPwa(value)
-    return value
+  function offerPrompt(outcome: 'accepted' | 'dismissed' = 'accepted') {
+    const event = Object.assign(new Event('beforeinstallprompt'), {
+      prompt: vi.fn(async () => undefined),
+      userChoice: Promise.resolve({ outcome }),
+    })
+    useInstallPrompt().value = event
+    return event
   }
 
   it('offers manual steps on iOS and hides the banner once dismissed', async () => {
-    pwa()
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)')
     const install = await inSetup(() => useInstallApp())
     expect(install.needsIosSteps.value).toBe(true)
@@ -169,48 +167,52 @@ describe('useInstallApp', () => {
   })
 
   it('detects an iPad that reports itself as a Mac', async () => {
-    pwa()
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15)')
     vi.spyOn(navigator, 'maxTouchPoints', 'get').mockReturnValue(5)
     expect((await inSetup(() => useInstallApp())).needsIosSteps.value).toBe(true)
   })
 
-  it('prompts through the browser and reports the outcome', async () => {
-    const app = pwa({ showInstallPrompt: true })
+  it('prompts through the browser once and reports the outcome', async () => {
+    const accepted = offerPrompt('accepted')
     const install = await inSetup(() => useInstallApp())
     expect(install.canPrompt.value).toBe(true)
     expect(install.installed.value).toBe(false)
-    app.install.mockResolvedValue({ outcome: 'accepted' } as never)
     expect(await install.install()).toBe(true)
-    app.install.mockResolvedValue({ outcome: 'dismissed' } as never)
+    expect(accepted.prompt).toHaveBeenCalledOnce()
+    expect(install.canPrompt.value).toBe(false)
+    expect(await install.install()).toBe(false)
+
+    offerPrompt('dismissed')
     expect(await install.install()).toBe(false)
   })
 
   it('reports an installed app and offers nothing', async () => {
-    pwa({ isPWAInstalled: true, showInstallPrompt: true })
+    offerPrompt()
+    useState('skytick-install-done').value = true
     const install = await inSetup(() => useInstallApp())
     expect(install.installed.value).toBe(true)
     expect(install.available.value).toBe(false)
   })
 
   it('treats a standalone display mode as installed', async () => {
-    pwa({ showInstallPrompt: true })
+    offerPrompt()
     vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList)
     const install = await inSetup(() => useInstallApp())
     expect(install.installed.value).toBe(true)
   })
 
   it('treats a recently dismissed prompt as dismissed and an old one as expired', async () => {
-    pwa({ showInstallPrompt: true })
+    offerPrompt()
     localStorage.setItem('skytick-install-dismissed', String(Date.now()))
     expect((await inSetup(() => useInstallApp())).showBanner.value).toBe(false)
     clearNuxtState()
+    offerPrompt()
     localStorage.setItem('skytick-install-dismissed', String(Date.now() - 30 * 24 * 60 * 60 * 1000))
     expect((await inSetup(() => useInstallApp())).showBanner.value).toBe(true)
   })
 
   it('shows the banner when storage is unavailable and survives failed writes', async () => {
-    pwa({ showInstallPrompt: true })
+    offerPrompt()
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('blocked')
     })

@@ -135,12 +135,6 @@
     "iosStepAdd": "Derulează în jos și alege „Adaugă pe ecranul principal”.",
     "iosStepConfirm": "Atinge „Adaugă”. Skytick se deschide acum de pe ecranul principal ca o aplicație."
   },
-  "update": {
-    "title": "Actualizare disponibilă",
-    "body": "Reîncarcă pentru a obține cea mai recentă versiune Skytick.",
-    "action": "Reîncarcă",
-    "updating": "Se actualizează Skytick…"
-  },
   "todo": {
     "add": "Adaugă o sarcină…",
     "markDone": "Marchează „{text}” ca terminată",

@@ -135,12 +135,6 @@
     "iosStepAdd": "Sogeza chini na uchague “Add to Home Screen”.",
     "iosStepConfirm": "Gusa “Add”. Sasa Skytick itafunguka kutoka skrini yako ya kwanza kama programu."
   },
-  "update": {
-    "title": "Sasisho linapatikana",
-    "body": "Pakia upya ili kupata toleo jipya zaidi la Skytick.",
-    "action": "Pakia upya",
-    "updating": "Inasasisha Skytick…"
-  },
   "todo": {
     "add": "Ongeza kazi…",
     "markDone": "Weka alama “{text}” kuwa imekamilika",

@@ -135,12 +135,6 @@
     "iosStepAdd": "Přejděte dolů a zvolte „Přidat na plochu“.",
     "iosStepConfirm": "Klepněte na „Přidat“. Skytick se teď otevírá z plochy jako aplikace."
   },
-  "update": {
-    "title": "K dispozici je aktualizace",
-    "body": "Obnovte stránku a získejte nejnovější verzi Skytick.",
-    "action": "Obnovit",
-    "updating": "Aktualizace Skytick…"
-  },
   "todo": {
     "add": "Přidat úkol…",
     "markDone": "Označit „{text}“ jako hotové",

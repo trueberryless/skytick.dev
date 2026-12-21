@@ -135,12 +135,6 @@
     "iosStepAdd": "Rul ned, og vælg “Føj til hjemmeskærm”.",
     "iosStepConfirm": "Tryk på “Tilføj”. Nu åbner Skytick fra din startskærm som en app."
   },
-  "update": {
-    "title": "Opdatering tilgængelig",
-    "body": "Genindlæs for at få den nyeste version af Skytick.",
-    "action": "Genindlæs",
-    "updating": "Opdaterer Skytick…"
-  },
   "todo": {
     "add": "Tilføj en opgave…",
     "markDone": "Markér “{text}” som færdig",

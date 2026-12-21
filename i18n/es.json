@@ -135,12 +135,6 @@
     "iosStepAdd": "Desplázate hacia abajo y elige «Añadir a pantalla de inicio».",
     "iosStepConfirm": "Toca «Añadir». Ahora Skytick se abre desde tu pantalla de inicio como una app."
   },
-  "update": {
-    "title": "Actualización disponible",
-    "body": "Recarga para obtener la última versión de Skytick.",
-    "action": "Recargar",
-    "updating": "Actualizando Skytick…"
-  },
   "todo": {
     "add": "Añadir una tarea…",
     "markDone": "Marcar «{text}» como hecha",

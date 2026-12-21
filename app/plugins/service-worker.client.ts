@@ -5,7 +5,8 @@ const TEXT_FIELD_SELECTOR =
   'textarea, input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="color"], [type="range"])'
 const EDGE_SLASHES_RE = /^\/+|\/+$/g
 const OPEN_LAYER_SELECTOR = '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]'
-const DRAFT_SELECTOR = 'input[data-draft], textarea[data-draft]'
+const DRAFT_SELECTOR = '[data-draft]'
+const WORKING_SELECTOR = '[data-working]'
 
 export default defineNuxtPlugin((nuxtApp) => {
   const { app } = useRuntimeConfig()
@@ -119,7 +120,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   })
 
   router.beforeResolve((to, from) => {
-    if (!outdated || switching || to.path === from.path) return
+    if (!outdated || switching || to.path === from.path || document.querySelector(WORKING_SELECTOR)) return
     switchVersion(joinPath(app.baseURL, to.fullPath))
     return false
   })
@@ -136,10 +137,13 @@ export default defineNuxtPlugin((nuxtApp) => {
 function isBusy() {
   const active = document.activeElement
   if (active instanceof HTMLElement && (active.isContentEditable || active.matches(TEXT_FIELD_SELECTOR))) return true
-  if (document.querySelector(OPEN_LAYER_SELECTOR)) return true
-  return [...document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(DRAFT_SELECTOR)].some((field) =>
-    field.value.trim(),
-  )
+  if (document.querySelector(`${OPEN_LAYER_SELECTOR}, ${WORKING_SELECTOR}`)) return true
+  return [...document.querySelectorAll(DRAFT_SELECTOR)].some(hasDraft)
+}
+
+function hasDraft(element: Element) {
+  if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) return element.value.trim() !== ''
+  return true
 }
 
 function joinPath(...parts: string[]) {

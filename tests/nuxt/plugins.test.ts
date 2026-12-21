@@ -761,6 +761,33 @@ describe('service worker plugin', () => {
     expect(navigate('/settings')).toBeUndefined()
   })
 
+  it('leaves a form alone in the background and lets running work finish before a page change', async () => {
+    serveBuild('newer')
+    const location = stubLocation()
+    const waiting = createWorker()
+    createContainer(createRegistration(waiting))
+    const navigate = await start()
+    await new Promise((r) => setTimeout(r, 0))
+
+    const form = document.createElement('form')
+    form.dataset.draft = ''
+    document.body.append(form)
+    onTestFinished(() => form.remove())
+    hide()
+    expect(waiting.postMessage).not.toHaveBeenCalled()
+
+    delete form.dataset.draft
+    form.dataset.working = ''
+    hide()
+    expect(waiting.postMessage).not.toHaveBeenCalled()
+    expect(navigate('/settings')).toBeUndefined()
+
+    delete form.dataset.working
+    expect(navigate('/settings')).toBe(false)
+    expect(waiting.postMessage).toHaveBeenCalledOnce()
+    expect(location.reload).not.toHaveBeenCalled()
+  })
+
   it('checks the build again later when it could not be checked on takeover', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     const fetch = serveBuild(null)

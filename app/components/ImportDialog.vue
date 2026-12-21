@@ -235,12 +235,11 @@ async function runImport() {
         <div v-if="result.lists.length" class="border-default divide-default divide-y rounded-lg border">
           <SettingsRow
             v-model="includeDone"
-            flush
             :title="$t('import.includeDone')"
             :disabled="doneCount === 0"
             :description="$t('import.tasks', { count: doneCount }, doneCount)"
           />
-          <SettingsRow v-model="merge" flush :title="$t('import.merge')" :description="$t('import.mergeHint')" />
+          <SettingsRow v-model="merge" :title="$t('import.merge')" :description="$t('import.mergeHint')" />
         </div>
 
         <div class="flex items-center justify-between gap-3">

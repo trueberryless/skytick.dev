@@ -135,12 +135,6 @@
     "iosStepAdd": "Scrolle nach unten und wähle „Zum Home-Bildschirm“.",
     "iosStepConfirm": "Tippe auf „Hinzufügen“. Skytick öffnet sich jetzt wie eine App von deinem Home-Bildschirm."
   },
-  "update": {
-    "title": "Update verfügbar",
-    "body": "Neu laden, um die neueste Version von Skytick zu erhalten.",
-    "action": "Neu laden",
-    "updating": "Skytick wird aktualisiert…"
-  },
   "todo": {
     "add": "Aufgabe hinzufügen…",
     "markDone": "„{text}“ als erledigt markieren",
@@ -322,7 +316,6 @@
       "Cyan": "Cyan",
       "Slate": "Schiefer"
     },
-    "storage": "Speicherort",
     "guestTitle": "Nur auf diesem Gerät gespeichert",
     "guestBody": "Du nutzt Skytick ohne Konto. Melde dich an, um geräteübergreifend zu synchronisieren.",
     "keyboard": "Tastatur",
@@ -353,7 +346,23 @@
       "lists": "Deine Listen neben deinen Aufgaben",
       "board": "Alle Listen nebeneinander"
     },
-    "thisDevice": "Dieses Gerät"
+    "thisDevice": "Dieses Gerät",
+    "general": "Allgemein",
+    "sections": "Bereiche der Einstellungen",
+    "accentHint": "Wähle eine beliebige Farbe. Skytick passt den Farbton an, damit Text im hellen und dunklen Modus gut lesbar bleibt.",
+    "accentField": "Farbton und Intensität",
+    "accentValue": "Farbton {hue}°, Intensität {intensity} %",
+    "hexColor": "Hex-Code",
+    "previewTask": "Pflanzen gießen",
+    "completedTitle": "Erledigte Aufgaben",
+    "completedHint": "Entfernt alle abgehakten Aufgaben aus all deinen Listen.",
+    "exportTitle": "Deine Daten exportieren",
+    "exportHint": "Lade eine Kopie all deiner Listen und Aufgaben herunter.",
+    "account": "Konto",
+    "signedInAs": "Angemeldet als {handle}",
+    "transfer": "Import und Export",
+    "showShortcuts": "Liste anzeigen",
+    "dangerZone": "Gefahrenzone"
   },
   "welcome": {
     "title": "Willkommen bei Skytick",

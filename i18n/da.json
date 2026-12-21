@@ -135,12 +135,6 @@
     "iosStepAdd": "Rul ned, og vælg “Føj til hjemmeskærm”.",
     "iosStepConfirm": "Tryk på “Tilføj”. Nu åbner Skytick fra din startskærm som en app."
   },
-  "update": {
-    "title": "Opdatering tilgængelig",
-    "body": "Genindlæs for at få den nyeste version af Skytick.",
-    "action": "Genindlæs",
-    "updating": "Opdaterer Skytick…"
-  },
   "todo": {
     "add": "Tilføj en opgave…",
     "markDone": "Markér “{text}” som færdig",
@@ -322,7 +316,6 @@
       "Cyan": "Cyan",
       "Slate": "Skifer"
     },
-    "storage": "Lagring",
     "guestTitle": "Kun gemt på denne enhed",
     "guestBody": "Du bruger Skytick uden en konto. Log ind for at synkronisere på tværs af enheder.",
     "keyboard": "Tastatur",
@@ -353,7 +346,23 @@
       "lists": "Dine lister ved siden af dine opgaver",
       "board": "Alle lister side om side"
     },
-    "thisDevice": "Denne enhed"
+    "thisDevice": "Denne enhed",
+    "general": "Generelt",
+    "sections": "Indstillingssektioner",
+    "accentHint": "Vælg den farve, du kan lide. Skytick justerer nuancen, så teksten er nem at læse i lyst og mørkt tema.",
+    "accentField": "Farvetone og intensitet",
+    "accentValue": "Farvetone {hue}°, intensitet {intensity} %",
+    "hexColor": "Hex-kode",
+    "previewTask": "Vand planterne",
+    "completedTitle": "Fuldførte opgaver",
+    "completedHint": "Fjerner alle afkrydsede opgaver fra alle dine lister.",
+    "exportTitle": "Eksportér dine data",
+    "exportHint": "Download en kopi af alle dine lister og opgaver.",
+    "account": "Konto",
+    "signedInAs": "Logget ind som {handle}",
+    "transfer": "Import og eksport",
+    "showShortcuts": "Vis liste",
+    "dangerZone": "Farezone"
   },
   "welcome": {
     "title": "Velkommen til Skytick",

@@ -135,12 +135,6 @@
     "iosStepAdd": "Sogeza chini na uchague “Add to Home Screen”.",
     "iosStepConfirm": "Gusa “Add”. Sasa Skytick itafunguka kutoka skrini yako ya kwanza kama programu."
   },
-  "update": {
-    "title": "Sasisho linapatikana",
-    "body": "Pakia upya ili kupata toleo jipya zaidi la Skytick.",
-    "action": "Pakia upya",
-    "updating": "Inasasisha Skytick…"
-  },
   "todo": {
     "add": "Ongeza kazi…",
     "markDone": "Weka alama “{text}” kuwa imekamilika",
@@ -322,7 +316,6 @@
       "Cyan": "Samawati",
       "Slate": "Kijivu cha mawe"
     },
-    "storage": "Hifadhi",
     "guestTitle": "Imehifadhiwa kwenye kifaa hiki pekee",
     "guestBody": "Unatumia Skytick bila akaunti. Ingia ili kusawazisha kati ya vifaa.",
     "keyboard": "Kibodi",
@@ -353,7 +346,23 @@
       "lists": "Orodha zako kando ya kazi zako",
       "board": "Orodha zote kando kwa kando"
     },
-    "thisDevice": "Kifaa hiki"
+    "thisDevice": "Kifaa hiki",
+    "general": "Jumla",
+    "sections": "Sehemu za mipangilio",
+    "accentHint": "Chagua rangi yoyote unayopenda. Skytick hurekebisha kivuli chake ili maandishi yasomeke kwa urahisi katika hali ya mwanga na giza.",
+    "accentField": "Rangi na ukolezi",
+    "accentValue": "Rangi {hue}°, ukolezi {intensity}%",
+    "hexColor": "Msimbo wa hex",
+    "previewTask": "Mwagilia mimea",
+    "completedTitle": "Kazi zilizokamilika",
+    "completedHint": "Huondoa kila kazi iliyowekwa alama kutoka kwenye orodha zako zote.",
+    "exportTitle": "Hamisha data yako",
+    "exportHint": "Pakua nakala ya orodha na kazi zako zote.",
+    "account": "Akaunti",
+    "signedInAs": "Umeingia kama {handle}",
+    "transfer": "Leta na hamisha",
+    "showShortcuts": "Onyesha orodha",
+    "dangerZone": "Eneo la hatari"
   },
   "welcome": {
     "title": "Karibu kwenye Skytick",

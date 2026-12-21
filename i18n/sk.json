@@ -135,12 +135,6 @@
     "iosStepAdd": "Posuňte sa nadol a vyberte „Pridať na plochu“.",
     "iosStepConfirm": "Ťuknite na „Pridať“. Skytick sa teraz otvára z plochy ako aplikácia."
   },
-  "update": {
-    "title": "K dispozícii je aktualizácia",
-    "body": "Obnovte stránku a získajte najnovšiu verziu Skytick.",
-    "action": "Obnoviť",
-    "updating": "Aktualizuje sa Skytick…"
-  },
   "todo": {
     "add": "Pridať úlohu…",
     "markDone": "Označiť „{text}“ ako hotové",
@@ -322,7 +316,6 @@
       "Cyan": "Azúrová",
       "Slate": "Bridlicová"
     },
-    "storage": "Úložisko",
     "guestTitle": "Uložené iba v tomto zariadení",
     "guestBody": "Skytick používate bez účtu. Prihláste sa a synchronizujte medzi zariadeniami.",
     "keyboard": "Klávesnica",
@@ -353,7 +346,23 @@
       "lists": "Zoznamy vedľa úloh",
       "board": "Všetky zoznamy vedľa seba"
     },
-    "thisDevice": "Toto zariadenie"
+    "thisDevice": "Toto zariadenie",
+    "general": "Všeobecné",
+    "sections": "Časti nastavení",
+    "accentHint": "Vyberte si ľubovoľnú farbu. Skytick upraví jej odtieň, aby bol text dobre čitateľný v svetlom aj tmavom režime.",
+    "accentField": "Odtieň a sýtosť",
+    "accentValue": "Odtieň {hue}°, sýtosť {intensity} %",
+    "hexColor": "Hex kód",
+    "previewTask": "Poliať kvety",
+    "completedTitle": "Dokončené úlohy",
+    "completedHint": "Odstráni všetky zaškrtnuté úlohy zo všetkých vašich zoznamov.",
+    "exportTitle": "Export údajov",
+    "exportHint": "Stiahnite si kópiu všetkých svojich zoznamov a úloh.",
+    "account": "Účet",
+    "signedInAs": "Prihlásený ako {handle}",
+    "transfer": "Import a export",
+    "showShortcuts": "Zobraziť zoznam",
+    "dangerZone": "Nebezpečná zóna"
   },
   "welcome": {
     "title": "Vitajte v Skytick",

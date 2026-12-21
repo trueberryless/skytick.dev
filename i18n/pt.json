@@ -135,12 +135,6 @@
     "iosStepAdd": "Desliza para baixo e escolhe “Adicionar ao ecrã principal”.",
     "iosStepConfirm": "Toca em “Adicionar”. O Skytick passa a abrir a partir do ecrã principal como uma aplicação."
   },
-  "update": {
-    "title": "Atualização disponível",
-    "body": "Recarregue para obter a versão mais recente do Skytick.",
-    "action": "Recarregar",
-    "updating": "Atualizando o Skytick…"
-  },
   "todo": {
     "add": "Adicionar uma tarefa…",
     "markDone": "Marcar “{text}” como concluída",
@@ -322,7 +316,6 @@
       "Cyan": "Ciano",
       "Slate": "Ardósia"
     },
-    "storage": "Armazenamento",
     "guestTitle": "Guardado apenas neste dispositivo",
     "guestBody": "Estás a usar o Skytick sem conta. Inicia sessão para sincronizar entre dispositivos.",
     "keyboard": "Teclado",
@@ -353,7 +346,23 @@
       "lists": "Suas listas ao lado das tarefas",
       "board": "Todas as listas lado a lado"
     },
-    "thisDevice": "Este dispositivo"
+    "thisDevice": "Este dispositivo",
+    "general": "Geral",
+    "sections": "Secções das definições",
+    "accentHint": "Escolhe a cor que quiseres. O Skytick ajusta o tom para que o texto se leia bem no modo claro e escuro.",
+    "accentField": "Tom e intensidade",
+    "accentValue": "Tom {hue}°, intensidade {intensity}%",
+    "hexColor": "Código hex",
+    "previewTask": "Regar as plantas",
+    "completedTitle": "Tarefas concluídas",
+    "completedHint": "Remove todas as tarefas assinaladas de todas as tuas listas.",
+    "exportTitle": "Exportar os teus dados",
+    "exportHint": "Descarrega uma cópia de todas as tuas listas e tarefas.",
+    "account": "Conta",
+    "signedInAs": "Sessão iniciada como {handle}",
+    "transfer": "Importar e exportar",
+    "showShortcuts": "Mostrar lista",
+    "dangerZone": "Zona de perigo"
   },
   "welcome": {
     "title": "Bem-vindo ao Skytick",

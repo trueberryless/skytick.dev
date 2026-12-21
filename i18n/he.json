@@ -135,12 +135,6 @@
     "iosStepAdd": "גללו מטה ובחרו “הוספה למסך הבית”.",
     "iosStepConfirm": "הקישו על “הוספה”. מעכשיו Skytick נפתחת ממסך הבית כמו אפליקציה."
   },
-  "update": {
-    "title": "יש עדכון זמין",
-    "body": "טענו מחדש כדי לקבל את הגרסה האחרונה של Skytick.",
-    "action": "טעינה מחדש",
-    "updating": "מעדכן את Skytick…"
-  },
   "todo": {
     "add": "הוספת משימה…",
     "markDone": "סימון “{text}” כבוצעה",
@@ -322,7 +316,6 @@
       "Cyan": "תכלת",
       "Slate": "אפור פצלי"
     },
-    "storage": "אחסון",
     "guestTitle": "נשמר במכשיר הזה בלבד",
     "guestBody": "אתם משתמשים ב-Skytick בלי חשבון. התחברו כדי לסנכרן בין מכשירים.",
     "keyboard": "מקלדת",
@@ -353,7 +346,23 @@
       "lists": "הרשימות ליד המשימות",
       "board": "כל הרשימות זו לצד זו"
     },
-    "thisDevice": "המכשיר הזה"
+    "thisDevice": "המכשיר הזה",
+    "general": "כללי",
+    "sections": "חלקי ההגדרות",
+    "accentHint": "בחרו כל צבע שתרצו. Skytick מתאים את הגוון כך שהטקסט יישאר קריא במצב בהיר וכהה.",
+    "accentField": "גוון ועוצמה",
+    "accentValue": "גוון {hue}°, עוצמה {intensity}%",
+    "hexColor": "קוד Hex",
+    "previewTask": "להשקות את הצמחים",
+    "completedTitle": "משימות שהושלמו",
+    "completedHint": "מסיר כל משימה מסומנת מכל הרשימות שלכם.",
+    "exportTitle": "ייצוא הנתונים",
+    "exportHint": "הורידו עותק של כל הרשימות והמשימות שלכם.",
+    "account": "חשבון",
+    "signedInAs": "מחובר בתור {handle}",
+    "transfer": "ייבוא וייצוא",
+    "showShortcuts": "הצגת הרשימה",
+    "dangerZone": "אזור מסוכן"
   },
   "welcome": {
     "title": "ברוכים הבאים ל-Skytick",

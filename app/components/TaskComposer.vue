@@ -82,6 +82,7 @@ defineExpose({ focus })
         enterkeyhint="enter"
         autocomplete="off"
         maxlength="500"
+        data-draft
         class="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-(--ui-text-muted)"
         :placeholder="$t(parent ? 'details.addSubtask' : 'todo.add')"
         :aria-label="label"

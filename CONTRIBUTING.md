@@ -68,6 +68,10 @@ Theme, view and single-key shortcuts depend on the device, so they are never syn
 
 There are three views, listed in `VIEWS` in [`app/utils/views.ts`](app/utils/views.ts): Focus, Lists and Board. Each option in the settings shows a small preview drawn by [`ViewPreview.vue`](app/components/ViewPreview.vue), shaped like a phone or a window depending on the screen. Lists is the default, and `v` switches to the next view.
 
+## Updates
+
+The service worker serves the app shell from its cache, so the installed app opens at once and works offline. A reload goes to the network first and shows the latest deploy, unless the network takes longer than four seconds to answer, in which case the cached shell loads instead. [`service-worker.client.ts`](app/plugins/service-worker.client.ts) checks for a new version when the app comes back to the foreground, goes online and every 30 minutes. A new version installs in the background and takes over at the next page change, or while the app is in the background and nobody is typing or has a dialog open. There is no update prompt.
+
 ## Publishing lexicons
 
 The `dev.skytick.*` record schemas are defined in [`shared/atproto/lexicons.ts`](shared/atproto/lexicons.ts) and published to the account that `_lexicon.skytick.dev` points to. After changing them:

@@ -16,7 +16,7 @@ async function addList(page: Page, name: string) {
 }
 
 async function chooseView(page: Page, view: string) {
-  await page.goto('/settings')
+  await page.goto('/settings?tab=appearance')
   const option = page.getByRole('radio', { name: view, exact: true })
   await option.check({ force: true })
   await expect(option).toBeChecked()
@@ -166,12 +166,12 @@ test('switches to the next view with the v key and remembers it', async ({ page 
   ).toBeVisible()
   await page.reload()
   await expect(column(page, 'Tasks')).toBeVisible()
-  await page.goto('/settings')
+  await page.goto('/settings?tab=appearance')
   await expect(page.getByRole('radio', { name: 'Board', exact: true })).toBeChecked()
 })
 
 test('offers three views with a preview each', async ({ page }) => {
-  await page.goto('/settings')
+  await page.goto('/settings?tab=appearance')
   const group = page.getByRole('radiogroup', { name: 'View' })
   await expect(group.getByRole('radio')).toHaveCount(3)
   await expect(group.getByRole('radio', { name: 'Lists', exact: true })).toBeChecked()

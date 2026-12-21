@@ -9,7 +9,16 @@ async function seriousViolations(page: Page) {
     .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
 }
 
-for (const path of ['/', '/login', '/settings', '/translations', '/terms', '/privacy']) {
+for (const path of [
+  '/',
+  '/login',
+  '/settings',
+  '/settings?tab=appearance',
+  '/settings?tab=data',
+  '/translations',
+  '/terms',
+  '/privacy',
+]) {
   test(`${path} has no serious violations`, async ({ page }) => {
     await page.goto(path)
     await expect(page.getByRole('main')).toBeVisible()

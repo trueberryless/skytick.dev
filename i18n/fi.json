@@ -135,12 +135,6 @@
     "iosStepAdd": "Vieritä alas ja valitse ”Lisää Koti-valikkoon”.",
     "iosStepConfirm": "Napauta ”Lisää”. Nyt Skytick avautuu aloitusnäytöltä kuin sovellus."
   },
-  "update": {
-    "title": "Päivitys saatavilla",
-    "body": "Lataa uudelleen saadaksesi Skytickin uusimman version.",
-    "action": "Lataa uudelleen",
-    "updating": "Päivitetään Skytickiä…"
-  },
   "todo": {
     "add": "Lisää tehtävä…",
     "markDone": "Merkitse ”{text}” tehdyksi",
@@ -322,7 +316,6 @@
       "Cyan": "Syaani",
       "Slate": "Liuskekivi"
     },
-    "storage": "Tallennus",
     "guestTitle": "Tallennettu vain tälle laitteelle",
     "guestBody": "Käytät Skytickiä ilman tiliä. Kirjaudu sisään synkronoidaksesi laitteiden välillä.",
     "keyboard": "Näppäimistö",
@@ -353,7 +346,23 @@
       "lists": "Listat tehtävien vieressä",
       "board": "Kaikki listat rinnakkain"
     },
-    "thisDevice": "Tämä laite"
+    "thisDevice": "Tämä laite",
+    "general": "Yleiset",
+    "sections": "Asetusten osiot",
+    "accentHint": "Valitse mikä tahansa väri. Skytick säätää sävyä niin, että teksti on helppo lukea vaaleassa ja tummassa tilassa.",
+    "accentField": "Sävy ja voimakkuus",
+    "accentValue": "Sävy {hue}°, voimakkuus {intensity} %",
+    "hexColor": "Hex-koodi",
+    "previewTask": "Kastele kasvit",
+    "completedTitle": "Valmiit tehtävät",
+    "completedHint": "Poistaa kaikki rastitetut tehtävät kaikista listoistasi.",
+    "exportTitle": "Vie tietosi",
+    "exportHint": "Lataa kopio kaikista listoistasi ja tehtävistäsi.",
+    "account": "Tili",
+    "signedInAs": "Kirjautunut käyttäjänä {handle}",
+    "transfer": "Tuonti ja vienti",
+    "showShortcuts": "Näytä lista",
+    "dangerZone": "Vaaravyöhyke"
   },
   "welcome": {
     "title": "Tervetuloa Skytickiin",

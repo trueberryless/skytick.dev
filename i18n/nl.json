@@ -135,12 +135,6 @@
     "iosStepAdd": "Scroll omlaag en kies “Zet op beginscherm”.",
     "iosStepConfirm": "Tik op “Voeg toe”. Skytick opent nu vanaf je beginscherm als een app."
   },
-  "update": {
-    "title": "Update beschikbaar",
-    "body": "Laad opnieuw om de nieuwste versie van Skytick te krijgen.",
-    "action": "Opnieuw laden",
-    "updating": "Skytick wordt bijgewerkt…"
-  },
   "todo": {
     "add": "Een taak toevoegen…",
     "markDone": "“{text}” als voltooid markeren",
@@ -322,7 +316,6 @@
       "Cyan": "Cyaan",
       "Slate": "Leisteen"
     },
-    "storage": "Opslag",
     "guestTitle": "Alleen op dit apparaat opgeslagen",
     "guestBody": "Je gebruikt Skytick zonder account. Log in om tussen apparaten te synchroniseren.",
     "keyboard": "Toetsenbord",
@@ -353,7 +346,23 @@
       "lists": "Je lijsten naast je taken",
       "board": "Alle lijsten naast elkaar"
     },
-    "thisDevice": "Dit apparaat"
+    "thisDevice": "Dit apparaat",
+    "general": "Algemeen",
+    "sections": "Onderdelen van de instellingen",
+    "accentHint": "Kies elke kleur die je wilt. Skytick past de tint aan zodat tekst goed leesbaar blijft in lichte en donkere modus.",
+    "accentField": "Tint en intensiteit",
+    "accentValue": "Tint {hue}°, intensiteit {intensity}%",
+    "hexColor": "Hexcode",
+    "previewTask": "De planten water geven",
+    "completedTitle": "Voltooide taken",
+    "completedHint": "Verwijdert alle afgevinkte taken uit al je lijsten.",
+    "exportTitle": "Je gegevens exporteren",
+    "exportHint": "Download een kopie van al je lijsten en taken.",
+    "account": "Account",
+    "signedInAs": "Ingelogd als {handle}",
+    "transfer": "Importeren en exporteren",
+    "showShortcuts": "Lijst tonen",
+    "dangerZone": "Gevarenzone"
   },
   "welcome": {
     "title": "Welkom bij Skytick",

@@ -135,12 +135,6 @@
     "iosStepAdd": "아래로 스크롤해서 “홈 화면에 추가”를 선택하세요.",
     "iosStepConfirm": "“추가”를 탭하세요. 이제 Skytick이 앱처럼 홈 화면에서 열려요."
   },
-  "update": {
-    "title": "업데이트 사용 가능",
-    "body": "새로고침하면 Skytick 최신 버전을 사용할 수 있어요.",
-    "action": "새로고침",
-    "updating": "Skytick 업데이트 중…"
-  },
   "todo": {
     "add": "할 일 추가…",
     "markDone": "“{text}” 완료로 표시",
@@ -322,7 +316,6 @@
       "Cyan": "청록",
       "Slate": "슬레이트"
     },
-    "storage": "저장 위치",
     "guestTitle": "이 기기에만 저장됨",
     "guestBody": "계정 없이 Skytick을 사용 중이에요. 로그인하면 여러 기기에서 동기화할 수 있어요.",
     "keyboard": "키보드",
@@ -353,7 +346,23 @@
       "lists": "할 일 옆에 목록",
       "board": "모든 목록을 나란히"
     },
-    "thisDevice": "이 기기"
+    "thisDevice": "이 기기",
+    "general": "일반",
+    "sections": "설정 섹션",
+    "accentHint": "원하는 색을 골라 보세요. 라이트 모드와 다크 모드에서 글자가 잘 읽히도록 Skytick이 색조를 맞춰 줍니다.",
+    "accentField": "색조와 선명도",
+    "accentValue": "색조 {hue}°, 선명도 {intensity}%",
+    "hexColor": "Hex 코드",
+    "previewTask": "화분에 물 주기",
+    "completedTitle": "완료한 할 일",
+    "completedHint": "모든 목록에서 체크한 할 일을 모두 지웁니다.",
+    "exportTitle": "데이터 내보내기",
+    "exportHint": "모든 목록과 할 일의 사본을 내려받습니다.",
+    "account": "계정",
+    "signedInAs": "{handle}(으)로 로그인됨",
+    "transfer": "가져오기 및 내보내기",
+    "showShortcuts": "목록 보기",
+    "dangerZone": "위험 구역"
   },
   "welcome": {
     "title": "Skytick에 오신 걸 환영해요",

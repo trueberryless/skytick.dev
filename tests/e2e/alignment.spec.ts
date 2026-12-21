@@ -11,7 +11,7 @@ const SIZES = [
 ]
 
 async function chooseView(page: Page, view: string) {
-  await page.goto('/settings')
+  await page.goto('/settings?tab=appearance')
   const option = page.getByRole('radio', { name: view, exact: true })
   await option.check({ force: true })
   await expect(option).toBeChecked()
@@ -168,12 +168,16 @@ for (const size of SIZES) {
       const { center, left, right, text } = await headerLines(page)
       const main = page.locator('main')
       const note = main.locator('p.brand-line')
-      const section = (await main.getByRole('heading', { name: 'Appearance', level: 2 }).boundingBox())!
+      const tabs = (await main.getByRole('tablist', { name: 'Settings sections' }).boundingBox())!
+      const panel = (await main.getByRole('tabpanel').boundingBox())!
 
       await expectOnLine(center, centerX(main.getByRole('link', { name: 'Back' })), centerX(note))
       await expectOnLine(text, textX(main.getByRole('heading', { level: 1 })), textX(note))
-      await expectOnLine(left, textX(main.getByRole('heading', { name: 'Appearance', level: 2 })))
-      await expectOnLine(right, Promise.resolve(section.x + section.width))
+      await expectOnLine(left, Promise.resolve(tabs.x))
+      await expectOnLine(panel.x, textX(main.getByRole('heading', { name: 'Language', level: 2 })))
+      await expectOnLine(right, Promise.resolve(panel.x + panel.width))
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+      expect(overflow).toBeLessThanOrEqual(0)
     })
   })
 }

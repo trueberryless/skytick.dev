@@ -1,283 +1,124 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { clearLocalData } from '~/utils/db'
-import { HISTORY_KEY } from '~/utils/history'
+
+const TABS = [
+  { icon: 'i-lucide-sliders-horizontal', id: 'general', label: 'settings.general' },
+  { icon: 'i-lucide-palette', id: 'appearance', label: 'settings.appearance' },
+  { icon: 'i-lucide-database', id: 'data', label: 'settings.data' },
+] as const
+
+type TabId = (typeof TABS)[number]['id']
 
 const { t } = useI18n()
 useHead(() => ({ title: `${t('settings.title')} · Skytick` }))
 
-const colorMode = useColorMode()
-const { accent } = useAccent()
+const route = useRoute()
+const router = useRouter()
 const loggedIn = useIsLoggedIn()
 const { supported: spacesSupported } = useSpacesSupport()
 const syncsSettings = computed(() => loggedIn.value && spacesSupported.value !== false)
-const toast = useToast()
-const shortcutsEnabled = useShortcutsEnabled()
-const shortcutHelp = useShortcutHelp()
-const { download } = useExport()
-const importOpen = useImportDialog()
-const { running: deletingAll, done: deletedCount, total: deleteTotal, deleteAll } = useDeleteAllData()
-const { available: installAvailable, installed } = useInstallApp()
-const { ready, todos, activeLists, clearDone } = useTodos()
-const hideDone = useHideDone()
-const { setPref } = useHistory()
 
-const hideDoneModel = computed({
-  get: () => hideDone.value,
-  set: (value: boolean) => void setPref('hideDone', value),
-})
-const shortcutsModel = computed({
-  get: () => shortcutsEnabled.value,
-  set: (value: boolean) => void setPref('singleKey', value),
-})
+const tabs = useTemplateRef<HTMLButtonElement[]>('tabs')
+const switched = ref(false)
+const active = computed<TabId>(() => TABS.find((tab) => tab.id === route.query.tab)?.id ?? 'general')
 
-const doneCount = computed(() => todos.value.filter((x) => x.value.done).length)
-
-async function clearAllDone() {
-  for (const list of activeLists.value) await clearDone(list.rkey)
+function select(id: TabId) {
+  if (id === active.value) return
+  switched.value = true
+  void router.replace({ query: { ...route.query, tab: id === 'general' ? undefined : id } })
 }
 
-const theme = computed({
-  get: () => colorMode.preference,
-  set: (value: string) => {
-    void setPref('theme', value)
-  },
-})
-const themeItems = computed(() => [
-  { label: t('theme.system'), value: 'system', icon: 'i-lucide-monitor' },
-  { label: t('theme.light'), value: 'light', icon: 'i-lucide-sun' },
-  { label: t('theme.dark'), value: 'dark', icon: 'i-lucide-moon' },
-])
-
-const localAccent = ref(accent.value)
-watch(accent, (v) => (localAccent.value = v))
-watch(localAccent, (value) => void setPref('accent', value))
-
-async function deleteAllData() {
-  try {
-    await deleteAll()
-  } catch (err) {
-    toast.add({ title: t('settings.deleteAllError'), description: String(err), color: 'error' })
+function moveFocus(event: KeyboardEvent) {
+  const index = TABS.findIndex((tab) => tab.id === active.value)
+  const targets: Record<string, number> = {
+    ArrowDown: index + 1,
+    ArrowLeft: index - 1,
+    ArrowRight: index + 1,
+    ArrowUp: index - 1,
+    End: TABS.length - 1,
+    Home: 0,
   }
-}
-
-async function deleteLocal() {
-  await clearLocalData()
-  try {
-    localStorage.removeItem(HISTORY_KEY)
-  } catch {}
-  window.location.href = '/'
+  const target = targets[event.key]
+  if (target === undefined) return
+  event.preventDefault()
+  const next = (target + TABS.length) % TABS.length
+  select(TABS[next]!.id)
+  tabs.value?.[next]?.focus()
 }
 </script>
 
 <template>
   <div class="w-full space-y-10">
-    <div class="brand-line">
-      <span class="brand-slot">
-        <UButton
-          to="/"
-          icon="i-lucide-arrow-left"
-          color="neutral"
-          variant="ghost"
-          size="sm"
-          class="-mx-px"
-          :aria-label="$t('common.back')"
-        />
-      </span>
-      <h1 class="text-2xl font-bold tracking-tight">{{ $t('settings.title') }}</h1>
-    </div>
-    <ClientOnly>
-      <p class="brand-line text-muted -mt-6 text-sm">
+    <div class="space-y-1">
+      <div class="brand-line">
         <span class="brand-slot">
-          <UIcon
-            :name="syncsSettings ? 'i-lucide-cloud-check' : 'i-lucide-hard-drive'"
-            class="size-4"
-            aria-hidden="true"
+          <UButton
+            to="/"
+            icon="i-lucide-arrow-left"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            class="-mx-px"
+            :aria-label="$t('common.back')"
           />
         </span>
-        {{ syncsSettings ? $t('settings.syncedNote') : $t('settings.localNote') }}
-      </p>
-      <template #fallback>
-        <p class="-mt-6 h-5" aria-hidden="true" />
-      </template>
-    </ClientOnly>
-
-    <section class="space-y-4">
-      <h2 class="text-lg font-semibold">{{ $t('settings.appearance') }}</h2>
-      <div class="space-y-2">
-        <p id="settings-theme" class="text-sm font-medium">{{ $t('settings.theme') }}<DeviceOnly /></p>
-        <div class="flex flex-wrap gap-2" role="group" aria-labelledby="settings-theme">
-          <UButton
-            v-for="item in themeItems"
-            :key="item.value"
-            :aria-pressed="theme === item.value"
-            :icon="item.icon"
-            :label="item.label"
-            :color="theme === item.value ? 'primary' : 'neutral'"
-            :variant="theme === item.value ? 'solid' : 'subtle'"
-            @click="theme = item.value"
-          />
-        </div>
+        <h1 class="text-2xl font-bold tracking-tight">{{ $t('settings.title') }}</h1>
       </div>
-      <div class="space-y-2">
-        <p class="text-sm font-medium">{{ $t('settings.language') }}</p>
-        <LocaleSwitcher />
-        <p class="text-muted text-xs">
-          {{ $t('settings.languageHint') }}
-          <NuxtLink to="/translations" class="text-(--accent) underline underline-offset-4 hover:opacity-80">
-            {{ $t('translations.settingsLink') }}
-          </NuxtLink>
-        </p>
-      </div>
-      <div class="space-y-2">
-        <p id="settings-accent" class="text-sm font-medium">{{ $t('settings.accentColor') }}</p>
-        <AccentPicker v-model="localAccent" role="group" aria-labelledby="settings-accent" />
-      </div>
-    </section>
-
-    <section class="space-y-4">
-      <h2 class="text-lg font-semibold">{{ $t('settings.view') }}<DeviceOnly /></h2>
       <ClientOnly>
-        <ViewPicker />
+        <p class="brand-line text-muted text-sm">
+          <span class="brand-slot">
+            <UIcon
+              :name="syncsSettings ? 'i-lucide-cloud-check' : 'i-lucide-hard-drive'"
+              class="size-4"
+              aria-hidden="true"
+            />
+          </span>
+          {{ syncsSettings ? $t('settings.syncedNote') : $t('settings.localNote') }}
+        </p>
         <template #fallback>
-          <div class="view-options" aria-hidden="true">
-            <div v-for="n in 3" :key="n" class="view-option">
-              <div class="bg-muted aspect-[16/10] animate-pulse rounded-md max-md:aspect-[4/5]" />
-              <div class="view-option-text">
-                <div class="bg-muted my-0.5 h-4 w-14 animate-pulse rounded" />
-                <div class="bg-muted my-0.5 h-3 w-4/5 animate-pulse rounded" />
-              </div>
-            </div>
-          </div>
+          <p class="h-5" aria-hidden="true" />
         </template>
       </ClientOnly>
-    </section>
+    </div>
 
-    <ClientOnly>
-      <section v-if="ready" class="space-y-4">
-        <h2 class="text-lg font-semibold">{{ $t('todo.listLabel') }}</h2>
-        <div class="border-default divide-default divide-y rounded-lg border">
-          <SettingsRow v-model="hideDoneModel" flush :title="$t('todo.hideDone')" />
-          <div class="p-4">
-            <UButton
-              icon="i-lucide-eraser"
-              color="neutral"
-              variant="subtle"
-              :label="$t('todo.clearDone', doneCount)"
-              :disabled="doneCount === 0"
-              @click="clearAllDone"
-            />
-          </div>
-        </div>
-      </section>
-    </ClientOnly>
-
-    <ClientOnly>
-      <section v-if="!loggedIn" class="space-y-4">
-        <h2 class="text-lg font-semibold">{{ $t('settings.storage') }}</h2>
-        <UAlert
-          color="neutral"
-          variant="subtle"
-          icon="i-lucide-hard-drive"
-          :title="$t('settings.guestTitle')"
-          :description="$t('settings.guestBody')"
+    <div class="settings-layout">
+      <div class="settings-tabs" role="tablist" :aria-label="$t('settings.sections')" @keydown="moveFocus">
+        <button
+          v-for="tab in TABS"
+          :id="`settings-tab-${tab.id}`"
+          ref="tabs"
+          :key="tab.id"
+          type="button"
+          role="tab"
+          class="settings-tab"
+          :aria-selected="active === tab.id"
+          :aria-controls="`settings-panel-${tab.id}`"
+          :tabindex="active === tab.id ? 0 : -1"
+          @click="select(tab.id)"
         >
-          <template #actions>
-            <UButton to="/login" size="sm" :label="$t('common.signIn')" />
-          </template>
-        </UAlert>
-      </section>
-    </ClientOnly>
+          <UIcon :name="tab.icon" class="settings-tab-icon" aria-hidden="true" />
+          <span class="truncate">{{ $t(tab.label) }}</span>
+        </button>
+        <span class="settings-tab-indicator" aria-hidden="true" />
+      </div>
 
-    <section class="space-y-4">
-      <h2 class="text-lg font-semibold">{{ $t('settings.keyboard') }}<DeviceOnly /></h2>
-      <SettingsRow
-        v-model="shortcutsModel"
-        :title="$t('shortcuts.singleKey')"
-        :description="$t('shortcuts.singleKeyHint')"
-      />
-      <UButton
-        icon="i-lucide-keyboard"
-        color="neutral"
-        variant="subtle"
-        :label="$t('shortcuts.open')"
-        @click="shortcutHelp = true"
-      />
-    </section>
+      <div
+        :id="`settings-panel-${active}`"
+        :key="active"
+        role="tabpanel"
+        class="settings-tabpanel"
+        :class="{ 'settings-tabpanel-switched': switched }"
+        :aria-labelledby="`settings-tab-${active}`"
+      >
+        <SettingsGeneral v-if="active === 'general'" />
+        <SettingsAppearance v-else-if="active === 'appearance'" />
+        <SettingsData v-else />
+      </div>
+    </div>
 
     <ClientOnly>
-      <section v-if="installAvailable && !installed" class="space-y-4">
-        <h2 class="text-lg font-semibold">{{ $t('install.title') }}</h2>
-        <p class="text-muted text-sm">{{ $t('install.body') }}</p>
-        <InstallAppButton />
-      </section>
+      <ImportDialog />
     </ClientOnly>
-
-    <section class="space-y-4">
-      <h2 class="text-lg font-semibold">{{ $t('settings.data') }}</h2>
-      <div class="flex flex-wrap gap-2">
-        <UButton
-          icon="i-lucide-import"
-          color="neutral"
-          variant="subtle"
-          :label="$t('import.open')"
-          @click="importOpen = true"
-        />
-        <UButton
-          icon="i-lucide-download"
-          color="neutral"
-          variant="subtle"
-          :label="$t('settings.export')"
-          @click="download"
-        />
-      </div>
-      <ClientOnly>
-        <ImportDialog />
-      </ClientOnly>
-      <ClientOnly>
-        <div class="border-default space-y-3 rounded-lg border p-4">
-          <p class="font-medium">{{ $t('settings.deleteTitle') }}</p>
-          <p class="text-muted text-sm">
-            {{ loggedIn ? $t('settings.deleteAllBody') : $t('settings.deleteLocalBody') }}
-          </p>
-          <p v-if="deletingAll" class="text-muted text-sm" role="status">
-            {{ $t('settings.deleting', { done: deletedCount, total: deleteTotal }) }}
-          </p>
-          <ConfirmPopover
-            v-if="loggedIn"
-            :title="$t('settings.deleteAllConfirm')"
-            :description="$t('settings.deleteAllConfirmBody')"
-            :confirm-label="$t('settings.deleteAll')"
-            :disabled="deletingAll"
-            @confirm="deleteAllData"
-          >
-            <UButton
-              color="error"
-              variant="subtle"
-              icon="i-lucide-trash-2"
-              :label="$t('settings.deleteAll')"
-              :loading="deletingAll"
-            />
-          </ConfirmPopover>
-          <ConfirmPopover
-            v-else
-            :title="$t('settings.deleteLocalConfirm')"
-            :confirm-label="$t('settings.deleteLocal')"
-            @confirm="deleteLocal"
-          >
-            <UButton color="error" variant="subtle" icon="i-lucide-trash-2" :label="$t('settings.deleteLocal')" />
-          </ConfirmPopover>
-        </div>
-      </ClientOnly>
-      <UButton
-        v-if="loggedIn"
-        color="neutral"
-        variant="ghost"
-        icon="i-lucide-log-out"
-        :label="$t('common.signOut')"
-        @click="signOut"
-      />
-    </section>
 
     <LegalLinks class="md:hidden" />
   </div>

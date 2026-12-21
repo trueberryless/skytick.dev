@@ -135,12 +135,6 @@
     "iosStepAdd": "Mag-scroll pababa at piliin ang “Add to Home Screen”.",
     "iosStepConfirm": "I-tap ang “Add”. Magbubukas na ang Skytick mula sa home screen mo na parang app."
   },
-  "update": {
-    "title": "May available na update",
-    "body": "I-reload para makuha ang pinakabagong bersyon ng Skytick.",
-    "action": "I-reload",
-    "updating": "Ina-update ang Skytick…"
-  },
   "todo": {
     "add": "Magdagdag ng gawain…",
     "markDone": "Markahan ang “{text}” bilang tapos na",
@@ -322,7 +316,6 @@
       "Cyan": "Sian",
       "Slate": "Abo"
     },
-    "storage": "Storage",
     "guestTitle": "Sa device na ito lang naka-save",
     "guestBody": "Ginagamit mo ang Skytick nang walang account. Mag-sign in para mag-sync sa mga device.",
     "keyboard": "Keyboard",
@@ -353,7 +346,23 @@
       "lists": "Mga listahan sa tabi ng mga gawain mo",
       "board": "Lahat ng listahan magkakatabi"
     },
-    "thisDevice": "Device na ito"
+    "thisDevice": "Device na ito",
+    "general": "Pangkalahatan",
+    "sections": "Mga bahagi ng settings",
+    "accentHint": "Pumili ng kahit anong kulay na gusto mo. Inaayos ng Skytick ang shade nito para madaling mabasa ang text sa light at dark mode.",
+    "accentField": "Hue at tingkad",
+    "accentValue": "Hue {hue}°, tingkad {intensity}%",
+    "hexColor": "Hex code",
+    "previewTask": "Diligan ang mga halaman",
+    "completedTitle": "Mga tapos na gawain",
+    "completedHint": "Inaalis ang lahat ng naka-check na gawain sa lahat ng listahan mo.",
+    "exportTitle": "I-export ang data mo",
+    "exportHint": "Mag-download ng kopya ng lahat ng listahan at gawain mo.",
+    "account": "Account",
+    "signedInAs": "Naka-sign in bilang {handle}",
+    "transfer": "Import at export",
+    "showShortcuts": "Ipakita ang listahan",
+    "dangerZone": "Delikadong bahagi"
   },
   "welcome": {
     "title": "Maligayang pagdating sa Skytick",

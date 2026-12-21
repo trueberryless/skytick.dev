@@ -135,12 +135,6 @@
     "iosStepAdd": "Faites défiler vers le bas et choisissez « Sur l'écran d'accueil ».",
     "iosStepConfirm": "Touchez « Ajouter ». Skytick s'ouvre désormais depuis votre écran d'accueil comme une application."
   },
-  "update": {
-    "title": "Mise à jour disponible",
-    "body": "Rechargez pour obtenir la dernière version d'Skytick.",
-    "action": "Recharger",
-    "updating": "Mise à jour d'Skytick…"
-  },
   "todo": {
     "add": "Ajouter une tâche…",
     "markDone": "Marquer « {text} » comme terminée",
@@ -322,7 +316,6 @@
       "Cyan": "Cyan",
       "Slate": "Ardoise"
     },
-    "storage": "Stockage",
     "guestTitle": "Enregistré uniquement sur cet appareil",
     "guestBody": "Vous utilisez Skytick sans compte. Connectez-vous pour synchroniser entre vos appareils.",
     "keyboard": "Clavier",
@@ -353,7 +346,23 @@
       "lists": "Tes listes à côté de tes tâches",
       "board": "Toutes les listes côte à côte"
     },
-    "thisDevice": "Cet appareil"
+    "thisDevice": "Cet appareil",
+    "general": "Général",
+    "sections": "Sections des réglages",
+    "accentHint": "Choisissez la couleur que vous voulez. Skytick ajuste sa nuance pour que le texte reste lisible en mode clair et sombre.",
+    "accentField": "Teinte et intensité",
+    "accentValue": "Teinte {hue}°, intensité {intensity} %",
+    "hexColor": "Code hex",
+    "previewTask": "Arroser les plantes",
+    "completedTitle": "Tâches terminées",
+    "completedHint": "Supprime toutes les tâches cochées de toutes vos listes.",
+    "exportTitle": "Exporter vos données",
+    "exportHint": "Téléchargez une copie de toutes vos listes et tâches.",
+    "account": "Compte",
+    "signedInAs": "Connecté en tant que {handle}",
+    "transfer": "Import et export",
+    "showShortcuts": "Afficher la liste",
+    "dangerZone": "Zone de danger"
   },
   "welcome": {
     "title": "Bienvenue sur Skytick",

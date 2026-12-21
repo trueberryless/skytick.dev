@@ -135,12 +135,6 @@
     "iosStepAdd": "Pomaknite se prema dolje i odaberite „Dodaj na početni zaslon“.",
     "iosStepConfirm": "Dodirnite „Dodaj“. Skytick se sada otvara s početnog zaslona kao prava aplikacija."
   },
-  "update": {
-    "title": "Dostupno je ažuriranje",
-    "body": "Ponovno učitajte za najnoviju verziju aplikacije Skytick.",
-    "action": "Ponovno učitaj",
-    "updating": "Ažuriranje Skyticka…"
-  },
   "todo": {
     "add": "Dodaj zadatak…",
     "markDone": "Označi „{text}“ kao gotovo",
@@ -322,7 +316,6 @@
       "Cyan": "Cijan",
       "Slate": "Škriljasta"
     },
-    "storage": "Pohrana",
     "guestTitle": "Spremljeno samo na ovom uređaju",
     "guestBody": "Koristite Skytick bez računa. Prijavite se za sinkronizaciju među uređajima.",
     "keyboard": "Tipkovnica",
@@ -353,7 +346,23 @@
       "lists": "Popisi pokraj zadataka",
       "board": "Svi popisi jedan do drugoga"
     },
-    "thisDevice": "Ovaj uređaj"
+    "thisDevice": "Ovaj uređaj",
+    "general": "Općenito",
+    "sections": "Odjeljci postavki",
+    "accentHint": "Odaberite bilo koju boju. Skytick prilagođava njezinu nijansu kako bi tekst bio lako čitljiv u svijetlom i tamnom načinu.",
+    "accentField": "Nijansa i intenzitet",
+    "accentValue": "Nijansa {hue}°, intenzitet {intensity} %",
+    "hexColor": "Hex kôd",
+    "previewTask": "Zaliti biljke",
+    "completedTitle": "Završeni zadaci",
+    "completedHint": "Uklanja sve označene zadatke iz svih vaših popisa.",
+    "exportTitle": "Izvoz podataka",
+    "exportHint": "Preuzmite kopiju svih svojih popisa i zadataka.",
+    "account": "Račun",
+    "signedInAs": "Prijavljeni ste kao {handle}",
+    "transfer": "Uvoz i izvoz",
+    "showShortcuts": "Prikaži popis",
+    "dangerZone": "Opasna zona"
   },
   "welcome": {
     "title": "Dobro došli u Skytick",

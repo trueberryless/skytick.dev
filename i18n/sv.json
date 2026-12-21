@@ -135,12 +135,6 @@
     "iosStepAdd": "Scrolla ner och välj ”Lägg till på hemskärmen”.",
     "iosStepConfirm": "Tryck på ”Lägg till”. Nu öppnas Skytick från hemskärmen som en app."
   },
-  "update": {
-    "title": "Uppdatering tillgänglig",
-    "body": "Ladda om för att få den senaste versionen av Skytick.",
-    "action": "Ladda om",
-    "updating": "Uppdaterar Skytick…"
-  },
   "todo": {
     "add": "Lägg till en uppgift…",
     "markDone": "Markera ”{text}” som klar",
@@ -322,7 +316,6 @@
       "Cyan": "Cyan",
       "Slate": "Skiffer"
     },
-    "storage": "Lagring",
     "guestTitle": "Sparas bara på den här enheten",
     "guestBody": "Du använder Skytick utan konto. Logga in för att synka mellan enheter.",
     "keyboard": "Tangentbord",
@@ -353,7 +346,23 @@
       "lists": "Dina listor bredvid dina uppgifter",
       "board": "Alla listor sida vid sida"
     },
-    "thisDevice": "Den här enheten"
+    "thisDevice": "Den här enheten",
+    "general": "Allmänt",
+    "sections": "Delar av inställningarna",
+    "accentHint": "Välj vilken färg du vill. Skytick justerar nyansen så att texten är lätt att läsa i ljust och mörkt läge.",
+    "accentField": "Färgton och intensitet",
+    "accentValue": "Färgton {hue}°, intensitet {intensity} %",
+    "hexColor": "Hexkod",
+    "previewTask": "Vattna växterna",
+    "completedTitle": "Klara uppgifter",
+    "completedHint": "Tar bort alla avbockade uppgifter från alla dina listor.",
+    "exportTitle": "Exportera din data",
+    "exportHint": "Ladda ner en kopia av alla dina listor och uppgifter.",
+    "account": "Konto",
+    "signedInAs": "Inloggad som {handle}",
+    "transfer": "Import och export",
+    "showShortcuts": "Visa lista",
+    "dangerZone": "Riskzon"
   },
   "welcome": {
     "title": "Välkommen till Skytick",

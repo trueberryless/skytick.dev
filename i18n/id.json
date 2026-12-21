@@ -135,12 +135,6 @@
     "iosStepAdd": "Gulir ke bawah dan pilih “Tambah ke Layar Utama”.",
     "iosStepConfirm": "Ketuk “Tambah”. Skytick kini terbuka dari layar utama seperti aplikasi biasa."
   },
-  "update": {
-    "title": "Pembaruan tersedia",
-    "body": "Muat ulang untuk mendapatkan versi terbaru Skytick.",
-    "action": "Muat ulang",
-    "updating": "Memperbarui Skytick…"
-  },
   "todo": {
     "add": "Tambah tugas…",
     "markDone": "Tandai “{text}” selesai",
@@ -322,7 +316,6 @@
       "Cyan": "Sian",
       "Slate": "Abu-abu batu"
     },
-    "storage": "Penyimpanan",
     "guestTitle": "Hanya tersimpan di perangkat ini",
     "guestBody": "Kamu memakai Skytick tanpa akun. Masuk untuk menyinkronkan antarperangkat.",
     "keyboard": "Keyboard",
@@ -353,7 +346,23 @@
       "lists": "Daftarmu di samping tugasmu",
       "board": "Semua daftar berdampingan"
     },
-    "thisDevice": "Perangkat ini"
+    "thisDevice": "Perangkat ini",
+    "general": "Umum",
+    "sections": "Bagian pengaturan",
+    "accentHint": "Pilih warna apa saja yang kamu suka. Skytick menyesuaikan nuansanya agar teks tetap mudah dibaca di mode terang dan gelap.",
+    "accentField": "Rona dan intensitas",
+    "accentValue": "Rona {hue}°, intensitas {intensity}%",
+    "hexColor": "Kode hex",
+    "previewTask": "Siram tanaman",
+    "completedTitle": "Tugas selesai",
+    "completedHint": "Menghapus semua tugas yang dicentang dari semua daftarmu.",
+    "exportTitle": "Ekspor datamu",
+    "exportHint": "Unduh salinan semua daftar dan tugasmu.",
+    "account": "Akun",
+    "signedInAs": "Masuk sebagai {handle}",
+    "transfer": "Impor dan ekspor",
+    "showShortcuts": "Lihat daftar",
+    "dangerZone": "Zona berbahaya"
   },
   "welcome": {
     "title": "Selamat datang di Skytick",

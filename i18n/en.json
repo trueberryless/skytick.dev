@@ -135,12 +135,6 @@
     "iosStepAdd": "Scroll down and choose “Add to Home Screen”.",
     "iosStepConfirm": "Tap “Add”. Skytick now opens from your home screen like an app."
   },
-  "update": {
-    "title": "Update available",
-    "body": "Reload to get the latest version of Skytick.",
-    "action": "Reload",
-    "updating": "Updating Skytick…"
-  },
   "todo": {
     "add": "Add a task…",
     "markDone": "Mark “{text}” as done",
@@ -322,7 +316,6 @@
       "Cyan": "Cyan",
       "Slate": "Slate"
     },
-    "storage": "Storage",
     "guestTitle": "Saved on this device only",
     "guestBody": "You are using Skytick without an account. Sign in to sync across devices.",
     "keyboard": "Keyboard",
@@ -353,7 +346,23 @@
       "lists": "Your lists next to your tasks",
       "board": "Every list side by side"
     },
-    "thisDevice": "This device"
+    "thisDevice": "This device",
+    "general": "General",
+    "sections": "Settings sections",
+    "accentHint": "Pick any color you like. Skytick adjusts its shade so text stays easy to read in light and dark mode.",
+    "accentField": "Hue and intensity",
+    "accentValue": "Hue {hue}°, intensity {intensity}%",
+    "hexColor": "Hex code",
+    "previewTask": "Water the plants",
+    "completedTitle": "Completed tasks",
+    "completedHint": "Removes every checked task from all your lists.",
+    "exportTitle": "Export your data",
+    "exportHint": "Download a copy of all your lists and tasks.",
+    "account": "Account",
+    "signedInAs": "Signed in as {handle}",
+    "transfer": "Import and export",
+    "showShortcuts": "Show list",
+    "dangerZone": "Danger zone"
   },
   "welcome": {
     "title": "Welcome to Skytick",

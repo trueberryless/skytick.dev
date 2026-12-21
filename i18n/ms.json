@@ -135,12 +135,6 @@
     "iosStepAdd": "Tatal ke bawah dan pilih “Tambah ke Skrin Utama”.",
     "iosStepConfirm": "Ketik “Tambah”. Skytick kini dibuka dari skrin utama anda seperti apl."
   },
-  "update": {
-    "title": "Kemas kini tersedia",
-    "body": "Muat semula untuk mendapatkan versi terkini Skytick.",
-    "action": "Muat semula",
-    "updating": "Mengemas kini Skytick…"
-  },
   "todo": {
     "add": "Tambah tugasan…",
     "markDone": "Tandakan “{text}” sebagai selesai",
@@ -322,7 +316,6 @@
       "Cyan": "Sian",
       "Slate": "Kelabu batu"
     },
-    "storage": "Storan",
     "guestTitle": "Disimpan pada peranti ini sahaja",
     "guestBody": "Anda menggunakan Skytick tanpa akaun. Log masuk untuk menyegerakkan merentas peranti.",
     "keyboard": "Papan kekunci",
@@ -353,7 +346,23 @@
       "lists": "Senarai anda di sebelah tugasan",
       "board": "Semua senarai bersebelahan"
     },
-    "thisDevice": "Peranti ini"
+    "thisDevice": "Peranti ini",
+    "general": "Umum",
+    "sections": "Bahagian tetapan",
+    "accentHint": "Pilih apa-apa warna yang anda suka. Skytick melaraskan tonanya supaya teks mudah dibaca dalam mod cerah dan gelap.",
+    "accentField": "Rona dan keamatan",
+    "accentValue": "Rona {hue}°, keamatan {intensity}%",
+    "hexColor": "Kod hex",
+    "previewTask": "Siram pokok",
+    "completedTitle": "Tugasan selesai",
+    "completedHint": "Membuang semua tugasan yang ditanda daripada semua senarai anda.",
+    "exportTitle": "Eksport data anda",
+    "exportHint": "Muat turun salinan semua senarai dan tugasan anda.",
+    "account": "Akaun",
+    "signedInAs": "Log masuk sebagai {handle}",
+    "transfer": "Import dan eksport",
+    "showShortcuts": "Tunjukkan senarai",
+    "dangerZone": "Zon bahaya"
   },
   "welcome": {
     "title": "Selamat datang ke Skytick",

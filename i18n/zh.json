@@ -135,12 +135,6 @@
     "iosStepAdd": "向下滚动，选择“添加到主屏幕”。",
     "iosStepConfirm": "点按“添加”。之后 Skytick 就能像应用一样从主屏幕打开。"
   },
-  "update": {
-    "title": "有可用更新",
-    "body": "重新加载以获取最新版本的 Skytick。",
-    "action": "重新加载",
-    "updating": "正在更新 Skytick…"
-  },
   "todo": {
     "add": "添加任务…",
     "markDone": "将“{text}”标记为已完成",
@@ -322,7 +316,6 @@
       "Cyan": "青色",
       "Slate": "石板灰"
     },
-    "storage": "存储",
     "guestTitle": "仅保存在此设备上",
     "guestBody": "你正在不登录账号的情况下使用 Skytick。登录后即可跨设备同步。",
     "keyboard": "键盘",
@@ -353,7 +346,23 @@
       "lists": "清单在任务旁边",
       "board": "所有清单并排显示"
     },
-    "thisDevice": "此设备"
+    "thisDevice": "此设备",
+    "general": "通用",
+    "sections": "设置分区",
+    "accentHint": "选择你喜欢的任何颜色。Skytick 会调整色调，让文字在浅色和深色模式下都清晰易读。",
+    "accentField": "色相和浓度",
+    "accentValue": "色相 {hue}°，浓度 {intensity}%",
+    "hexColor": "十六进制代码",
+    "previewTask": "给植物浇水",
+    "completedTitle": "已完成的任务",
+    "completedHint": "从你的所有列表中移除所有已勾选的任务。",
+    "exportTitle": "导出你的数据",
+    "exportHint": "下载你所有列表和任务的副本。",
+    "account": "账户",
+    "signedInAs": "已登录为 {handle}",
+    "transfer": "导入和导出",
+    "showShortcuts": "查看列表",
+    "dangerZone": "危险区域"
   },
   "welcome": {
     "title": "欢迎使用 Skytick",

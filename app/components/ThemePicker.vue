@@ -43,7 +43,7 @@ function choose(value: string) {
       <span class="view-option-text">
         <span class="view-option-name">
           <span class="inline-flex items-center gap-1.5">
-            <UIcon :name="theme.icon" class="text-muted size-3.5" aria-hidden="true" />
+            <UIcon :name="theme.icon" class="text-muted size-3.5 max-md:hidden" aria-hidden="true" />
             {{ $t(`theme.${theme.value}`) }}
           </span>
           <UIcon name="i-lucide-circle-check" class="view-option-check" aria-hidden="true" />

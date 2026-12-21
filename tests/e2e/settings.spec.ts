@@ -83,3 +83,13 @@ test('keeps the color field in place in a right-to-left language', async ({ page
   const first = (await page.locator('.accent-dot').first().boundingBox())!
   expect(first.x - box.x).toBeLessThan(box.width / 2)
 })
+
+test('fits a phone in every tab', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  for (const tab of ['general', 'appearance', 'data']) {
+    await page.goto(`/settings?tab=${tab}`)
+    await expect(page.getByRole('tabpanel')).toBeVisible()
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    expect(overflow).toBeLessThanOrEqual(0)
+  }
+})

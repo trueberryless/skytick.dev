@@ -316,7 +316,6 @@
       "Cyan": "Cian",
       "Slate": "Pissarra"
     },
-    "storage": "Emmagatzematge",
     "guestTitle": "Desat només en aquest dispositiu",
     "guestBody": "Fas servir Skytick sense compte. Inicia la sessió per sincronitzar entre dispositius.",
     "keyboard": "Teclat",
@@ -347,7 +346,23 @@
       "lists": "Les llistes al costat de les tasques",
       "board": "Totes les llistes una al costat de l’altra"
     },
-    "thisDevice": "Aquest dispositiu"
+    "thisDevice": "Aquest dispositiu",
+    "general": "General",
+    "sections": "Seccions de la configuració",
+    "accentHint": "Tria el color que vulguis. Skytick n’ajusta el to perquè el text es llegeixi bé en mode clar i fosc.",
+    "accentField": "To i intensitat",
+    "accentValue": "To {hue}°, intensitat {intensity}%",
+    "hexColor": "Codi hex",
+    "previewTask": "Regar les plantes",
+    "completedTitle": "Tasques completades",
+    "completedHint": "Elimina totes les tasques marcades de totes les teves llistes.",
+    "exportTitle": "Exporta les teves dades",
+    "exportHint": "Baixa una còpia de totes les teves llistes i tasques.",
+    "account": "Compte",
+    "signedInAs": "Has iniciat la sessió com a {handle}",
+    "transfer": "Importació i exportació",
+    "showShortcuts": "Mostra la llista",
+    "dangerZone": "Zona de perill"
   },
   "welcome": {
     "title": "Et donem la benvinguda a Skytick",

@@ -166,7 +166,7 @@ test('opens task details as a bottom sheet', async ({ page }) => {
 })
 
 test('shows phone previews on a phone', async ({ page }) => {
-  await page.goto('/settings')
+  await page.goto('/settings?tab=appearance')
   const group = page.getByRole('radiogroup', { name: 'View' })
   await expect(group.locator('.vp-compact')).toHaveCount(3)
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)

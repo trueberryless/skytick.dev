@@ -316,7 +316,6 @@
       "Cyan": "Cyan",
       "Slate": "Skifer"
     },
-    "storage": "Lagring",
     "guestTitle": "Bare lagret på denne enheten",
     "guestBody": "Du bruker Skytick uten konto. Logg inn for å synkronisere på tvers av enheter.",
     "keyboard": "Tastatur",
@@ -347,7 +346,23 @@
       "lists": "Listene ved siden av oppgavene",
       "board": "Alle lister side om side"
     },
-    "thisDevice": "Denne enheten"
+    "thisDevice": "Denne enheten",
+    "general": "Generelt",
+    "sections": "Deler av innstillingene",
+    "accentHint": "Velg hvilken farge du vil. Skytick justerer nyansen slik at teksten er lett å lese i lys og mørk modus.",
+    "accentField": "Fargetone og intensitet",
+    "accentValue": "Fargetone {hue}°, intensitet {intensity} %",
+    "hexColor": "Hex-kode",
+    "previewTask": "Vanne plantene",
+    "completedTitle": "Fullførte oppgaver",
+    "completedHint": "Fjerner alle avhukede oppgaver fra alle listene dine.",
+    "exportTitle": "Eksporter dataene dine",
+    "exportHint": "Last ned en kopi av alle listene og oppgavene dine.",
+    "account": "Konto",
+    "signedInAs": "Logget inn som {handle}",
+    "transfer": "Import og eksport",
+    "showShortcuts": "Vis liste",
+    "dangerZone": "Faresone"
   },
   "welcome": {
     "title": "Velkommen til Skytick",

@@ -1,7 +1,7 @@
 import { expect, test } from './fixtures'
 
 test('imports a pasted checklist from the settings', async ({ page }) => {
-  await page.goto('/settings')
+  await page.goto('/settings?tab=data')
   await page.getByRole('button', { name: 'Import', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Import tasks' })
   await dialog
@@ -26,7 +26,7 @@ test('imports a pasted checklist from the settings', async ({ page }) => {
 })
 
 test('imports a file and tells which files it could not read', async ({ page }) => {
-  await page.goto('/settings')
+  await page.goto('/settings?tab=data')
   await page.getByRole('button', { name: 'Import', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Import tasks' })
   await dialog.getByLabel(/Choose files/).setInputFiles([
@@ -49,7 +49,7 @@ test('imports a file and tells which files it could not read', async ({ page }) 
 })
 
 test('explains where each app keeps its export', async ({ page }) => {
-  await page.goto('/settings')
+  await page.goto('/settings?tab=data')
   await page.getByRole('button', { name: 'Import', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Import tasks' })
   await dialog.getByText('Where do I find my export?').click()

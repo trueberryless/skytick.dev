@@ -316,7 +316,6 @@
       "Cyan": "Lam lục",
       "Slate": "Xám đá"
     },
-    "storage": "Lưu trữ",
     "guestTitle": "Chỉ lưu trên thiết bị này",
     "guestBody": "Bạn đang dùng Skytick mà không có tài khoản. Đăng nhập để đồng bộ giữa các thiết bị.",
     "keyboard": "Bàn phím",
@@ -347,7 +346,23 @@
       "lists": "Danh sách bên cạnh công việc",
       "board": "Mọi danh sách cạnh nhau"
     },
-    "thisDevice": "Thiết bị này"
+    "thisDevice": "Thiết bị này",
+    "general": "Chung",
+    "sections": "Các mục cài đặt",
+    "accentHint": "Chọn bất kỳ màu nào bạn thích. Skytick điều chỉnh sắc độ để chữ luôn dễ đọc ở chế độ sáng và tối.",
+    "accentField": "Sắc màu và độ đậm",
+    "accentValue": "Sắc màu {hue}°, độ đậm {intensity}%",
+    "hexColor": "Mã hex",
+    "previewTask": "Tưới cây",
+    "completedTitle": "Việc đã xong",
+    "completedHint": "Xoá mọi việc đã đánh dấu khỏi tất cả danh sách của bạn.",
+    "exportTitle": "Xuất dữ liệu của bạn",
+    "exportHint": "Tải về bản sao của mọi danh sách và việc cần làm.",
+    "account": "Tài khoản",
+    "signedInAs": "Đã đăng nhập với {handle}",
+    "transfer": "Nhập và xuất",
+    "showShortcuts": "Xem danh sách",
+    "dangerZone": "Vùng nguy hiểm"
   },
   "welcome": {
     "title": "Chào mừng đến với Skytick",

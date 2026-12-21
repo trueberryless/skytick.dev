@@ -316,7 +316,6 @@
       "Cyan": "Ciánkék",
       "Slate": "Palaszürke"
     },
-    "storage": "Tárolás",
     "guestTitle": "Csak ezen az eszközön mentve",
     "guestBody": "Fiók nélkül használod a Skytickot. Jelentkezz be az eszközök közötti szinkronizáláshoz.",
     "keyboard": "Billentyűzet",
@@ -347,7 +346,23 @@
       "lists": "A listáid a feladataid mellett",
       "board": "Minden lista egymás mellett"
     },
-    "thisDevice": "Ez az eszköz"
+    "thisDevice": "Ez az eszköz",
+    "general": "Általános",
+    "sections": "Beállítási részek",
+    "accentHint": "Válassz bármilyen színt. A Skytick úgy állítja be az árnyalatát, hogy a szöveg világos és sötét módban is jól olvasható legyen.",
+    "accentField": "Színárnyalat és intenzitás",
+    "accentValue": "Színárnyalat {hue}°, intenzitás {intensity}%",
+    "hexColor": "Hex kód",
+    "previewTask": "Megöntözni a növényeket",
+    "completedTitle": "Kész feladatok",
+    "completedHint": "Eltávolítja az összes kipipált feladatot az összes listádról.",
+    "exportTitle": "Adataid exportálása",
+    "exportHint": "Tölts le egy másolatot az összes listádról és feladatodról.",
+    "account": "Fiók",
+    "signedInAs": "Bejelentkezve mint {handle}",
+    "transfer": "Importálás és exportálás",
+    "showShortcuts": "Lista megjelenítése",
+    "dangerZone": "Veszélyzóna"
   },
   "welcome": {
     "title": "Üdv a Skytickben",

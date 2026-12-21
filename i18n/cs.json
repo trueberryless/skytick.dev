@@ -316,7 +316,6 @@
       "Cyan": "Azurová",
       "Slate": "Břidlicová"
     },
-    "storage": "Úložiště",
     "guestTitle": "Uloženo jen v tomto zařízení",
     "guestBody": "Skytick používáte bez účtu. Přihlaste se a synchronizujte mezi zařízeními.",
     "keyboard": "Klávesnice",
@@ -347,7 +346,23 @@
       "lists": "Seznamy vedle úkolů",
       "board": "Všechny seznamy vedle sebe"
     },
-    "thisDevice": "Toto zařízení"
+    "thisDevice": "Toto zařízení",
+    "general": "Obecné",
+    "sections": "Části nastavení",
+    "accentHint": "Vyberte si libovolnou barvu. Skytick upraví její odstín tak, aby byl text dobře čitelný ve světlém i tmavém režimu.",
+    "accentField": "Odstín a sytost",
+    "accentValue": "Odstín {hue}°, sytost {intensity} %",
+    "hexColor": "Hex kód",
+    "previewTask": "Zalít květiny",
+    "completedTitle": "Dokončené úkoly",
+    "completedHint": "Odstraní všechny zaškrtnuté úkoly ze všech vašich seznamů.",
+    "exportTitle": "Export dat",
+    "exportHint": "Stáhněte si kopii všech svých seznamů a úkolů.",
+    "account": "Účet",
+    "signedInAs": "Přihlášeno jako {handle}",
+    "transfer": "Import a export",
+    "showShortcuts": "Zobrazit seznam",
+    "dangerZone": "Nebezpečná zóna"
   },
   "welcome": {
     "title": "Vítejte ve Skytick",

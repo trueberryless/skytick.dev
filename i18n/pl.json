@@ -316,7 +316,6 @@
       "Cyan": "Turkusowy",
       "Slate": "Łupkowy"
     },
-    "storage": "Przechowywanie",
     "guestTitle": "Zapisane tylko na tym urządzeniu",
     "guestBody": "Korzystasz ze Skytick bez konta. Zaloguj się, aby synchronizować między urządzeniami.",
     "keyboard": "Klawiatura",
@@ -347,7 +346,23 @@
       "lists": "Listy obok zadań",
       "board": "Wszystkie listy obok siebie"
     },
-    "thisDevice": "To urządzenie"
+    "thisDevice": "To urządzenie",
+    "general": "Ogólne",
+    "sections": "Sekcje ustawień",
+    "accentHint": "Wybierz dowolny kolor. Skytick dopasuje jego odcień, aby tekst był czytelny w trybie jasnym i ciemnym.",
+    "accentField": "Odcień i intensywność",
+    "accentValue": "Odcień {hue}°, intensywność {intensity}%",
+    "hexColor": "Kod hex",
+    "previewTask": "Podlać kwiaty",
+    "completedTitle": "Ukończone zadania",
+    "completedHint": "Usuwa wszystkie odhaczone zadania ze wszystkich Twoich list.",
+    "exportTitle": "Eksportuj swoje dane",
+    "exportHint": "Pobierz kopię wszystkich swoich list i zadań.",
+    "account": "Konto",
+    "signedInAs": "Zalogowano jako {handle}",
+    "transfer": "Import i eksport",
+    "showShortcuts": "Pokaż listę",
+    "dangerZone": "Strefa zagrożenia"
   },
   "welcome": {
     "title": "Witaj w Skytick",

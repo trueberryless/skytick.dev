@@ -316,7 +316,6 @@
       "Cyan": "Cyan",
       "Slate": "Ardezie"
     },
-    "storage": "Stocare",
     "guestTitle": "Salvat doar pe acest dispozitiv",
     "guestBody": "Folosești Skytick fără cont. Autentifică-te pentru a sincroniza între dispozitive.",
     "keyboard": "Tastatură",
@@ -347,7 +346,23 @@
       "lists": "Listele lângă sarcini",
       "board": "Toate listele una lângă alta"
     },
-    "thisDevice": "Acest dispozitiv"
+    "thisDevice": "Acest dispozitiv",
+    "general": "General",
+    "sections": "Secțiuni ale setărilor",
+    "accentHint": "Alege orice culoare îți place. Skytick îi ajustează nuanța ca textul să rămână ușor de citit în modul luminos și întunecat.",
+    "accentField": "Nuanță și intensitate",
+    "accentValue": "Nuanță {hue}°, intensitate {intensity}%",
+    "hexColor": "Cod hex",
+    "previewTask": "Udă plantele",
+    "completedTitle": "Sarcini finalizate",
+    "completedHint": "Elimină toate sarcinile bifate din toate listele tale.",
+    "exportTitle": "Exportă-ți datele",
+    "exportHint": "Descarcă o copie a tuturor listelor și sarcinilor tale.",
+    "account": "Cont",
+    "signedInAs": "Conectat ca {handle}",
+    "transfer": "Import și export",
+    "showShortcuts": "Arată lista",
+    "dangerZone": "Zonă periculoasă"
   },
   "welcome": {
     "title": "Bun venit în Skytick",

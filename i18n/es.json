@@ -316,7 +316,6 @@
       "Cyan": "Cian",
       "Slate": "Pizarra"
     },
-    "storage": "Almacenamiento",
     "guestTitle": "Guardado solo en este dispositivo",
     "guestBody": "Estás usando Skytick sin cuenta. Inicia sesión para sincronizar entre dispositivos.",
     "keyboard": "Teclado",
@@ -347,7 +346,23 @@
       "lists": "Tus listas junto a tus tareas",
       "board": "Todas las listas una al lado de otra"
     },
-    "thisDevice": "Este dispositivo"
+    "thisDevice": "Este dispositivo",
+    "general": "General",
+    "sections": "Secciones de los ajustes",
+    "accentHint": "Elige el color que quieras. Skytick ajusta su tono para que el texto se lea bien en modo claro y oscuro.",
+    "accentField": "Tono e intensidad",
+    "accentValue": "Tono {hue}°, intensidad {intensity} %",
+    "hexColor": "Código hex",
+    "previewTask": "Regar las plantas",
+    "completedTitle": "Tareas completadas",
+    "completedHint": "Elimina todas las tareas marcadas de todas tus listas.",
+    "exportTitle": "Exportar tus datos",
+    "exportHint": "Descarga una copia de todas tus listas y tareas.",
+    "account": "Cuenta",
+    "signedInAs": "Sesión iniciada como {handle}",
+    "transfer": "Importar y exportar",
+    "showShortcuts": "Ver lista",
+    "dangerZone": "Zona de peligro"
   },
   "welcome": {
     "title": "Te damos la bienvenida a Skytick",

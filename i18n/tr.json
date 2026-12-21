@@ -316,7 +316,6 @@
       "Cyan": "Camgöbeği",
       "Slate": "Arduvaz"
     },
-    "storage": "Depolama",
     "guestTitle": "Yalnızca bu cihazda saklanıyor",
     "guestBody": "Skytick'i hesapsız kullanıyorsunuz. Cihazlar arasında eşitlemek için giriş yapın.",
     "keyboard": "Klavye",
@@ -347,7 +346,23 @@
       "lists": "Listelerin görevlerinin yanında",
       "board": "Tüm listeler yan yana"
     },
-    "thisDevice": "Bu cihaz"
+    "thisDevice": "Bu cihaz",
+    "general": "Genel",
+    "sections": "Ayar bölümleri",
+    "accentHint": "İstediğin rengi seç. Skytick tonunu, metin açık ve koyu modda kolayca okunacak şekilde ayarlar.",
+    "accentField": "Renk tonu ve yoğunluk",
+    "accentValue": "Renk tonu {hue}°, yoğunluk %{intensity}",
+    "hexColor": "Hex kodu",
+    "previewTask": "Bitkileri sula",
+    "completedTitle": "Tamamlanan görevler",
+    "completedHint": "Tüm listelerindeki işaretli görevlerin hepsini kaldırır.",
+    "exportTitle": "Verilerini dışa aktar",
+    "exportHint": "Tüm listelerinin ve görevlerinin bir kopyasını indir.",
+    "account": "Hesap",
+    "signedInAs": "{handle} olarak giriş yapıldı",
+    "transfer": "İçe ve dışa aktarma",
+    "showShortcuts": "Listeyi göster",
+    "dangerZone": "Tehlikeli bölge"
   },
   "welcome": {
     "title": "Skytick'e hoş geldiniz",

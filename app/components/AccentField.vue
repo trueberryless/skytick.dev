@@ -118,6 +118,7 @@ function clamp(value: number, min: number, max: number) {
 <template>
   <div
     ref="field"
+    dir="ltr"
     class="accent-field"
     :class="{ 'accent-field-dragging': dragging }"
     :style="{ '--columns': COLUMNS, '--rows': ROWS }"

@@ -103,7 +103,7 @@ async function deleteLocal() {
     <section class="settings-section" aria-labelledby="settings-danger">
       <h2 id="settings-danger" class="settings-heading">{{ $t('settings.dangerZone') }}</h2>
       <ClientOnly>
-        <div class="settings-group settings-group-danger">
+        <div class="settings-group settings-group-danger" :data-working="deletingAll ? '' : undefined">
           <SettingsRow
             :title="$t('settings.deleteTitle')"
             :description="loggedIn ? $t('settings.deleteAllBody') : $t('settings.deleteLocalBody')"

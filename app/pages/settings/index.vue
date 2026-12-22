@@ -14,6 +14,7 @@ useHead(() => ({ title: `${t('settings.title')} · Skytick` }))
 
 const route = useRoute()
 const router = useRouter()
+const { dir } = useLocale()
 const loggedIn = useIsLoggedIn()
 const { supported: spacesSupported } = useSpacesSupport()
 const syncsSettings = computed(() => loggedIn.value && spacesSupported.value !== false)
@@ -30,10 +31,11 @@ function select(id: TabId) {
 
 function moveFocus(event: KeyboardEvent) {
   const index = TABS.findIndex((tab) => tab.id === active.value)
+  const forward = dir.value === 'rtl' ? -1 : 1
   const targets: Record<string, number> = {
     ArrowDown: index + 1,
-    ArrowLeft: index - 1,
-    ArrowRight: index + 1,
+    ArrowLeft: index - forward,
+    ArrowRight: index + forward,
     ArrowUp: index - 1,
     End: TABS.length - 1,
     Home: 0,

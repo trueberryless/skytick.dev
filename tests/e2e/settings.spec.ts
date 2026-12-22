@@ -74,3 +74,22 @@ test('undoes an accent change from the settings', async ({ page }) => {
   await page.keyboard.press('ControlOrMeta+z')
   await expect(page.getByRole('textbox', { name: 'Hex code' })).toHaveValue('#3b82f6')
 })
+
+test('keeps the color field in place in a right-to-left language', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'skytick-locale', value: 'ar', url: String(baseURL) }])
+  await page.goto('/settings?tab=appearance')
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  const box = (await page.locator('.accent-field').boundingBox())!
+  const first = (await page.locator('.accent-dot').first().boundingBox())!
+  expect(first.x - box.x).toBeLessThan(box.width / 2)
+})
+
+test('fits a phone in every tab', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  for (const tab of ['general', 'appearance', 'data']) {
+    await page.goto(`/settings?tab=${tab}`)
+    await expect(page.getByRole('tabpanel')).toBeVisible()
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    expect(overflow).toBeLessThanOrEqual(0)
+  }
+})

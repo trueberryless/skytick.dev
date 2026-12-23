@@ -3,10 +3,11 @@ allowBuilds:
   core-js: false
   esbuild: false
   vue-demi: true
-
-minimumReleaseAgeExclude:
-  - '@nuxt/schema-nightly@5.0.0-2610051217-b1d4e98'
-  - '@nuxt/vite-server-nightly@5.0.0-2610051217-b1d4e98'
+  '@parcel/watcher': false
+  '@tailwindcss/oxide': false
+  canvas: false
+  sharp: true
+  unrs-resolver: false
 
 # 4.0.0-20260929 adds a dev-close-sockets Nitro plugin that breaks `nuxt dev`
 overrides:
@@ -14,3 +15,9 @@ overrides:
   # airspace 0.2.0 builds with lex-schema ^0.3 but allows lex-client 0.7.2, which needs ^0.4.
   # Two copies make lex-client reject airspace's methods with "Invalid lexicon".
   '@atproto/lex-schema': ^0.4.0
+
+trustPolicy: no-downgrade
+trustPolicyIgnoreAfter: 43200
+# Releases have no provenance after 1.5.2, so `no-downgrade` flags every recent version.
+trustPolicyExclude:
+  - '@netlify/serverless-functions-api'

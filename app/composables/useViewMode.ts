@@ -18,7 +18,7 @@ export function useViewMode() {
 }
 
 export function useLayoutHint() {
-  const cookie = useCookie<unknown>('skytick-layout', {
+  const cookie = useCookie<ViewMode>('skytick-layout', {
     default: () => DEFAULT_VIEW,
     maxAge: 60 * 60 * 24 * 365,
     sameSite: 'lax',
@@ -30,13 +30,13 @@ export function useLayoutHint() {
 }
 
 export function useBoardHint() {
-  const cookie = useCookie<unknown>('skytick-board-columns', {
-    default: () => DEFAULT_BOARD_COLUMNS,
+  const cookie = useCookie<string>('skytick-board-columns', {
+    default: () => String(DEFAULT_BOARD_COLUMNS),
     maxAge: 60 * 60 * 24 * 365,
     sameSite: 'lax',
   })
   return computed<number>({
     get: () => toBoardColumns(cookie.value),
-    set: (value) => (cookie.value = toBoardColumns(value)),
+    set: (value) => (cookie.value = String(toBoardColumns(value))),
   })
 }

@@ -79,6 +79,27 @@ test('hides the list chips in the focus view on a phone', async ({ page }) => {
   await expect(page.getByRole('menuitemcheckbox', { name: 'Starred' })).toBeVisible()
 })
 
+test('keeps the Focus list name readable and Undo reachable on a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.addInitScript(() => localStorage.setItem('skytick-view', 'focus'))
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Switch list' }).click()
+  await page.getByRole('menuitem', { name: 'New list' }).click()
+  const name = page.getByRole('textbox', { name: 'Rename list' })
+  await name.fill('Compras')
+  await name.press('Enter')
+  const heading = page.getByRole('heading', { name: 'Compras', level: 1 })
+  await expect(heading).toBeVisible()
+  expect(await heading.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  const lineHeight = await heading.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight))
+  expect((await heading.boundingBox())!.height).toBeLessThanOrEqual(lineHeight)
+
+  await addTasks(page, ['Milk'])
+  await page.getByRole('button', { name: 'Options for Compras' }).click()
+  await page.getByRole('menuitem', { name: 'Undo' }).click()
+  await expect(page.getByRole('checkbox', { name: /“Milk”/ })).toHaveCount(0)
+})
+
 async function addTasks(page: Page, texts: string[]) {
   const field = page.getByRole('textbox', { name: 'Add a task…' })
   for (const text of texts) {
@@ -135,6 +156,17 @@ test('keeps the drag handle away from the screen edge', async ({ page }) => {
   await addTasks(page, ['Edge'])
   const handle = (await page.getByRole('button', { name: 'Reorder Edge' }).boundingBox())!
   expect(handle.x).toBeGreaterThanOrEqual(16)
+})
+
+test('stars and unstars a task directly from its row on a phone', async ({ page }) => {
+  await page.goto('/')
+  await addTasks(page, ['Milk'])
+  const star = page.getByRole('button', { name: 'Star “Milk”' })
+  await star.tap()
+  const unstar = page.getByRole('button', { name: 'Unstar “Milk”' })
+  await expect(unstar).toHaveAttribute('aria-pressed', 'true')
+  await unstar.tap()
+  await expect(star).toHaveAttribute('aria-pressed', 'false')
 })
 
 test('switches lists with the chips above the list', async ({ page }) => {

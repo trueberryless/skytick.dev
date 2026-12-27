@@ -206,6 +206,9 @@ describe.each(['private', 'public'] as const)('reconnecting with queued changes 
     const { airspace, sync, todos } = await setup()
     const list = todos.activeListId.value
     await todos.setVisibility(list, visibility)
+    const other = (await todos.addList('Other'))!
+    await todos.setVisibility(other, visibility === 'private' ? 'public' : 'private')
+    todos.setActiveList(list)
     const rkey = (await todos.addTodo('original'))!
     await sync.flush()
     window.dispatchEvent(new Event('offline'))
@@ -222,7 +225,7 @@ describe.each(['private', 'public'] as const)('reconnecting with queued changes 
       await todos.refresh()
     }
 
-    return { airspace, editElsewhere, list, reconnect, rkey, rows, sync, todos }
+    return { airspace, editElsewhere, list, other, reconnect, rkey, rows, sync, todos }
   }
 
   it('keeps a newer remote edit over an older queued edit', async () => {
@@ -290,6 +293,21 @@ describe.each(['private', 'public'] as const)('reconnecting with queued changes 
     expect(rows.has(rkey)).toBe(false)
     expect(todos.todos.value).toHaveLength(1)
   })
+
+  it.each(['list', 'task'] as const)(
+    'leaves no copy behind when a task is deleted after its %s moved',
+    async (moved) => {
+      const { editElsewhere, list, other, reconnect, rkey, rows, todos } = await setupOffline()
+      if (moved === 'list') await todos.setVisibility(list, visibility === 'private' ? 'public' : 'private')
+      else await todos.moveTodo(rkey, other)
+      await todos.removeTodo(rkey)
+      editElsewhere(LATER)
+      await reconnect()
+
+      expect(rows.has(rkey)).toBe(false)
+      expect(todos.todos.value).toEqual([])
+    },
+  )
 })
 
 describe('recurring tasks', () => {

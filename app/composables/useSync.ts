@@ -445,8 +445,7 @@ async function isStale(
   op: OutboxOp,
   remote: { get: (rkey: string) => Promise<{ value: unknown } | null> },
 ): Promise<boolean> {
-  // A row that still exists locally moved to another home, so its old copy always has to go.
-  if (op.op === 'delete' && (await tableFor(op.collection).get(op.rkey))) return false
+  if (op.moved) return false
   const current = await remote.get(op.rkey).catch((err) => {
     if (err instanceof ValidationError) return null
     throw err

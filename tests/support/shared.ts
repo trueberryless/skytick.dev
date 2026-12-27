@@ -43,6 +43,10 @@ export function createSharedNetwork() {
         if (ref.authority !== viewer || spaces.has(key(ref))) return
         spaces.set(key(ref), { authority: viewer, members: new Map(), repos: new Map() })
       }),
+      get: vi.fn(async (ref, collection, rkey) => {
+        const record = require(ref, viewer).repos.get(viewer)?.get(`${collection}:${rkey}`)
+        return record ? { value: structuredClone(record.value) } : null
+      }),
       leave: vi.fn(async (ref) => {
         require(ref, viewer).repos.delete(viewer)
       }),

@@ -6,8 +6,10 @@ import { _setAirspace, useAuthUser } from '~/composables/useAirspace'
 import { dayKey } from '~/utils/day'
 import { getDb, setMeta } from '~/utils/db'
 import { sharedHome } from '~/utils/home'
+import { stamp } from '~/utils/records'
 
 const CREATED = '2026-01-01T00:00:00.000Z'
+const LATER = '2999-01-01T00:00:00.000Z'
 
 async function setup(did = 'did:plc:me') {
   const airspace = signIn(did)
@@ -200,8 +202,6 @@ describe('useSync', () => {
 })
 
 describe.each(['private', 'public'] as const)('reconnecting with queued changes to a %s list', (visibility) => {
-  const LATER = '2999-01-01T00:00:00.000Z'
-
   async function setupOffline() {
     const { airspace, sync, todos } = await setup()
     const list = todos.activeListId.value
@@ -416,6 +416,42 @@ describe('shared lists', () => {
     const texts = back.todos.todos.value.map((t) => [t.value.text, t.value.done])
     expect(texts).toEqual([['Milk', true]])
     expect(back.todos.homeOfList(list)).toBe(sharedHome(ref))
+  })
+
+  it.each(['edit', 'delete'] as const)(
+    'keeps a newer change from another device of the same account over an older queued %s',
+    async (change) => {
+      const { network, owner, list, ref } = await sharedList()
+      const { rkey } = owner.todos.todos.value.find((t) => t.value.text === 'Milk')!
+      window.dispatchEvent(new Event('offline'))
+      if (change === 'edit') await owner.todos.editTodo(rkey, 'from laptop')
+      else await owner.todos.removeTodo(rkey)
+      const phone = { list, text: 'from phone', done: false, createdAt: CREATED, updatedAt: LATER }
+      await network.connect('did:plc:me').put(ref, 'todo', rkey, phone)
+      window.dispatchEvent(new Event('online'))
+      await owner.sync.flush()
+      await owner.sync.pull()
+      await owner.todos.refresh()
+
+      expect(network.recordsOf(ref, 'did:plc:me').get(`todo:${rkey}`)!.value).toEqual(phone)
+      expect(owner.todos.todos.value.map((t) => t.value.text)).toEqual(['from phone'])
+      expect(await getDb().outbox.count()).toBe(0)
+    },
+  )
+
+  it("lets a delete win over another member's older edit", async () => {
+    const { network, owner, ref } = await sharedList()
+    const { rkey, value } = owner.todos.todos.value.find((t) => t.value.text === 'Milk')!
+    await network.connect('did:plc:me').addMember(ref, 'did:plc:friend')
+    const updatedAt = stamp()
+    await network.connect('did:plc:friend').put(ref, 'todo', rkey, { ...value, text: 'Oat milk', updatedAt })
+    network.connect('did:plc:me')
+    await owner.todos.removeTodo(rkey)
+    await owner.sync.flush()
+    await owner.sync.pull()
+    await owner.todos.refresh()
+
+    expect(owner.todos.todos.value).toEqual([])
   })
 
   it('forgets a list after the owner deletes it', async () => {

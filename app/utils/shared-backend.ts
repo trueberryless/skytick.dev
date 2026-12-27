@@ -22,6 +22,7 @@ export interface SharedBackend {
   destroy: (ref: SharedRef) => Promise<void>
   discover: () => Promise<SharedRef[]>
   ensure: (ref: SharedRef) => Promise<void>
+  get: (ref: SharedRef, collection: CollectionName, rkey: string) => Promise<{ value: unknown } | null>
   leave: (ref: SharedRef) => Promise<void>
   members: (ref: SharedRef) => Promise<SharedMember[]>
   put: (ref: SharedRef, collection: CollectionName, rkey: string, value: unknown) => Promise<void>

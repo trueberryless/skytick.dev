@@ -18,6 +18,7 @@ export interface OutboxOp {
   collection: CollectionName
   rkey: string
   target: StorageTarget
+  moved?: boolean
   value?: unknown
   queuedAt: string
 }

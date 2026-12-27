@@ -119,6 +119,11 @@ export function useTodos() {
     await sync.enqueue({ op: 'delete', collection, rkey, value, target: targetFor(where) })
   }
 
+  async function dropMoved(rkey: string, value: TodoValue, from: Home) {
+    await tableFor('todo').delete(rkey)
+    await sync.enqueue({ op: 'delete', collection: 'todo', rkey, value, target: targetFor(from), moved: true })
+  }
+
   function upsert<T>(rows: Row<T>[], row: Row<T>): Row<T>[] {
     const next = rows.filter((r) => r.rkey !== row.rkey)
     next.push(row)
@@ -350,12 +355,12 @@ export function useTodos() {
     const value: TodoValue = { ...rest, list: listId, order: nextTopOrder(listId), updatedAt: stamp() }
     const children = descendantsOf(rkey)
     setTodo(rkey, value)
-    if (targetFor(fromHome) !== targetFor(toHome)) await drop('todo', rkey, row.value, fromHome)
+    if (targetFor(fromHome) !== targetFor(toHome)) await dropMoved(rkey, row.value, fromHome)
     await save('todo', rkey, value, toHome)
     for (const child of children) {
       const moved: TodoValue = { ...child.value, list: listId, updatedAt: stamp() }
       setTodo(child.rkey, moved)
-      if (targetFor(fromHome) !== targetFor(toHome)) await drop('todo', child.rkey, child.value, fromHome)
+      if (targetFor(fromHome) !== targetFor(toHome)) await dropMoved(child.rkey, child.value, fromHome)
       await save('todo', child.rkey, moved, toHome)
     }
   }
@@ -688,9 +693,9 @@ export function useTodos() {
       return
     }
     for (const [collection, child] of children) {
-      await sync.enqueue({ op: 'delete', collection, rkey: child.rkey, target: targetFor(from) })
+      await sync.enqueue({ op: 'delete', collection, rkey: child.rkey, target: targetFor(from), moved: true })
     }
-    await sync.enqueue({ op: 'delete', collection: 'list', rkey, target: targetFor(from) })
+    await sync.enqueue({ op: 'delete', collection: 'list', rkey, target: targetFor(from), moved: true })
   }
 
   async function joinShared(ref: SharedRef): Promise<'joined' | 'denied' | 'failed'> {
@@ -720,7 +725,7 @@ export function useTodos() {
     const current = todos.value.find((x) => x.rkey === rkey)?.value
     if (!current) return
     const fromHome = homeOfList(current.list)
-    if (targetFor(fromHome) !== targetFor(homeOfList(value.list))) await drop('todo', rkey, current, fromHome)
+    if (targetFor(fromHome) !== targetFor(homeOfList(value.list))) await dropMoved(rkey, current, fromHome)
   }
 
   async function applyChanges(changes: Change[], direction: 'undo' | 'redo') {

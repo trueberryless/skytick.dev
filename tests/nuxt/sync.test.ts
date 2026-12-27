@@ -199,6 +199,99 @@ describe('useSync', () => {
   })
 })
 
+describe.each(['private', 'public'] as const)('reconnecting with queued changes to a %s list', (visibility) => {
+  const LATER = '2999-01-01T00:00:00.000Z'
+
+  async function setupOffline() {
+    const { airspace, sync, todos } = await setup()
+    const list = todos.activeListId.value
+    await todos.setVisibility(list, visibility)
+    const rkey = (await todos.addTodo('original'))!
+    await sync.flush()
+    window.dispatchEvent(new Event('offline'))
+    const { rows } = (visibility === 'private' ? airspace.vault : airspace).todo
+
+    function editElsewhere(updatedAt: string) {
+      rows.set(rkey, { ...(rows.get(rkey) as object), text: 'from phone', updatedAt })
+    }
+
+    async function reconnect() {
+      window.dispatchEvent(new Event('online'))
+      await sync.flush()
+      await sync.pull()
+      await todos.refresh()
+    }
+
+    return { airspace, editElsewhere, list, reconnect, rkey, rows, sync, todos }
+  }
+
+  it('keeps a newer remote edit over an older queued edit', async () => {
+    const { editElsewhere, reconnect, rkey, rows, todos } = await setupOffline()
+    await todos.editTodo(rkey, 'from laptop')
+    editElsewhere(LATER)
+    await reconnect()
+
+    expect(rows.get(rkey)).toMatchObject({ text: 'from phone' })
+    expect(todos.todos.value.map((t) => t.value.text)).toEqual(['from phone'])
+    expect(await getDb().outbox.count()).toBe(0)
+  })
+
+  it('keeps a newer remote edit over an older queued delete', async () => {
+    const { editElsewhere, reconnect, rkey, rows, todos } = await setupOffline()
+    await todos.removeTodo(rkey)
+    editElsewhere(LATER)
+    await reconnect()
+
+    expect(rows.get(rkey)).toMatchObject({ text: 'from phone' })
+    expect(todos.todos.value.map((t) => t.value.text)).toEqual(['from phone'])
+    expect(await getDb().outbox.count()).toBe(0)
+  })
+
+  it('sends a queued edit that is newer than the remote one', async () => {
+    const { editElsewhere, reconnect, rkey, rows, todos } = await setupOffline()
+    editElsewhere(CREATED)
+    await todos.editTodo(rkey, 'from laptop')
+    await reconnect()
+
+    expect(rows.get(rkey)).toMatchObject({ text: 'from laptop' })
+    expect(todos.todos.value.map((t) => t.value.text)).toEqual(['from laptop'])
+  })
+
+  it('sends a queued delete that is newer than the remote edit', async () => {
+    const { editElsewhere, reconnect, rkey, rows, todos } = await setupOffline()
+    editElsewhere(CREATED)
+    await todos.removeTodo(rkey)
+    await reconnect()
+
+    expect(rows.has(rkey)).toBe(false)
+    expect(todos.todos.value).toEqual([])
+  })
+
+  it('keeps a delete queued while the remote record cannot be read', async () => {
+    const { airspace, reconnect, rkey, rows, sync, todos } = await setupOffline()
+    const { get } = (visibility === 'private' ? airspace.vault : airspace).todo
+    get.mockRejectedValueOnce(new Error('down'))
+    await todos.removeTodo(rkey)
+    window.dispatchEvent(new Event('online'))
+    await sync.flush()
+    expect(await getDb().outbox.count()).toBe(1)
+    expect(rows.has(rkey)).toBe(true)
+
+    await reconnect()
+    expect(rows.has(rkey)).toBe(false)
+  })
+
+  it('leaves no copy behind when the list moved elsewhere', async () => {
+    const { editElsewhere, list, reconnect, rkey, rows, todos } = await setupOffline()
+    await todos.setVisibility(list, visibility === 'private' ? 'public' : 'private')
+    editElsewhere(LATER)
+    await reconnect()
+
+    expect(rows.has(rkey)).toBe(false)
+    expect(todos.todos.value).toHaveLength(1)
+  })
+})
+
 describe('recurring tasks', () => {
   it('uploads the rule and its first generated task', async () => {
     const { airspace, sync, todos } = await setup()

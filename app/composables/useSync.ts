@@ -1,3 +1,4 @@
+import { ValidationError } from 'airspace'
 import { useI18n } from 'vue-i18n'
 import type { OutboxOp, Row } from '~/utils/db'
 import { getDb, getMeta, outboxKey, setMeta, tableFor, toPlain } from '~/utils/db'
@@ -164,9 +165,11 @@ export function useSync() {
     }
     const root = op.target === 'vault' ? airspace.vault : airspace
     const collection = root[op.collection] as unknown as {
+      get: (rkey: string) => Promise<{ value: unknown } | null>
       put: (rkey: string, value: never) => Promise<unknown>
       delete: (rkey: string) => Promise<unknown>
     }
+    if (await isStale(op, collection)) return
     if (op.op === 'put') await collection.put(op.rkey, op.value as never)
     else await collection.delete(op.rkey).catch(() => undefined)
   }
@@ -436,6 +439,22 @@ function homeOf(collection: CollectionName, row: Row<unknown>, lists: Map<string
   if (collection === 'list') return row.home ?? 'private'
   const list = lists.get((row.value as { list: string }).list)
   return list?.home ?? 'private'
+}
+
+async function isStale(
+  op: OutboxOp,
+  remote: { get: (rkey: string) => Promise<{ value: unknown } | null> },
+): Promise<boolean> {
+  // A row that still exists locally moved to another home, so its old copy always has to go.
+  if (op.op === 'delete' && (await tableFor(op.collection).get(op.rkey))) return false
+  const current = await remote.get(op.rkey).catch((err) => {
+    if (err instanceof ValidationError) return null
+    throw err
+  })
+  if (!current) return false
+  const normalize = NORMALIZERS[op.collection]
+  const queuedChange = op.op === 'put' ? changedAt(normalize(op.value)) : op.queuedAt
+  return changedAt(normalize(current.value)) > queuedChange
 }
 
 async function queuedKeys(): Promise<Set<string>> {

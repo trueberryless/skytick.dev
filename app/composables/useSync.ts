@@ -159,7 +159,9 @@ export function useSync() {
         await backend.ensure(ref)
         ensuredSpaces.add(key)
       }
-      const value = op.op === 'put' ? op.value : { ...(op.value as object), deletedAt: op.queuedAt }
+      if (await isStale(op, { get: (rkey) => backend.get(ref, op.collection, rkey) })) return
+      const value =
+        op.op === 'put' ? op.value : { ...(op.value as object), deletedAt: op.queuedAt, updatedAt: op.queuedAt }
       await backend.put(ref, op.collection, op.rkey, value)
       return
     }

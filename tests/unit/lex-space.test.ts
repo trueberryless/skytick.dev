@@ -4,6 +4,7 @@ import { createLexSpaceBackend } from '~/utils/lex-space'
 const lex = vi.hoisted(() => {
   const space = {
     clearRecords: vi.fn(async () => ({})),
+    getRecord: vi.fn(),
     listRecords: vi.fn(),
     putRecord: vi.fn(async () => ({})),
     writers: vi.fn(),
@@ -100,6 +101,20 @@ describe('createLexSpaceBackend', () => {
     const backend = await createLexSpaceBackend({} as never)
     await backend.put(THEIRS, 'todo', 't1', { text: 'x' })
     expect(lex.space.putRecord).toHaveBeenCalledWith({ text: 'x', $type: 'dev.skytick.todo' }, 't1')
+  })
+
+  it("reads single records from the user's own repo", async () => {
+    const backend = await createLexSpaceBackend({} as never)
+    lex.space.getRecord.mockResolvedValueOnce({ body: { value: { text: 'x' } } })
+    expect(await backend.get(THEIRS, 'todo', 't1')).toEqual({ value: { text: 'x' } })
+    expect(lex.space.getRecord).toHaveBeenCalledWith('dev.skytick.todo', 't1')
+
+    for (const error of ['RecordNotFound', 'RepoNotFound']) {
+      lex.space.getRecord.mockRejectedValueOnce(Object.assign(new Error('missing'), { error }))
+      expect(await backend.get(THEIRS, 'todo', 't1')).toBeNull()
+    }
+    lex.space.getRecord.mockRejectedValueOnce(new Error('down'))
+    await expect(backend.get(THEIRS, 'todo', 't1')).rejects.toThrow('down')
   })
 
   it('creates a missing space only for lists the user owns', async () => {

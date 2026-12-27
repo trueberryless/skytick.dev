@@ -4,6 +4,7 @@ import { collectionForNsid, parseSpaceUri, SHARED_NSIDS, spaceUriFor } from '~/u
 import { SHARED_SPACE_TYPE as SHARED_TYPE } from '~~/shared/atproto/collections'
 
 const PAGE_LIMIT = 100
+const MISSING_ERRORS = new Set<unknown>(['RecordNotFound', 'RepoNotFound'])
 
 type LexSpace = typeof import('@atproto/lex-space')
 type SpaceClient = InstanceType<LexSpace['SpaceClient']>
@@ -81,6 +82,15 @@ export async function createLexSpaceBackend(session: Agent): Promise<SharedBacke
           policy: memberspace.policy.$build({}),
           skey: ref.skey as never,
         })
+      }
+    },
+    async get(ref, collection, rkey) {
+      try {
+        const { body } = await open(ref).getRecord(SHARED_NSIDS[collection] as never, rkey)
+        return { value: body.value }
+      } catch (err) {
+        if (MISSING_ERRORS.has((err as { error?: unknown }).error)) return null
+        throw err
       }
     },
     async leave(ref) {

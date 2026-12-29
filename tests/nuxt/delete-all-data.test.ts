@@ -51,6 +51,9 @@ describe('useDeleteAllData', () => {
   it('deletes every record and the vault, then signs out', async () => {
     const airspace = signIn()
     const { list, todo, recurrence } = collections
+    airspace.list.rows.set('l1', {})
+    for (const rkey of ['t1', 't2', 't3']) airspace.todo.rows.set(rkey, {})
+    airspace.recurrence.rows.set('r1', {})
     vi.stubGlobal(
       'fetch',
       listing({ [list.nsid]: ['l1'], [todo.nsid]: ['t1', 't2', 't3'], [recurrence.nsid]: ['r1'] }, 2),
@@ -79,6 +82,8 @@ describe('useDeleteAllData', () => {
   it('deletes the list collection last', async () => {
     const airspace = signIn()
     const { list, todo } = collections
+    airspace.list.rows.set('l1', {})
+    airspace.todo.rows.set('t1', {})
     vi.stubGlobal('fetch', listing({ [list.nsid]: ['l1'], [todo.nsid]: ['t1'] }))
     const order: string[] = []
     airspace.list.delete.mockImplementation(async () => void order.push('list'))
@@ -109,6 +114,7 @@ describe('useDeleteAllData', () => {
 
   it('retries a rate limited batch', async () => {
     const airspace = signIn()
+    airspace.todo.rows.set('t1', {})
     vi.stubGlobal('fetch', listing({ [collections.todo.nsid]: ['t1'] }))
     airspace.todo.delete.mockRejectedValueOnce({ status: 429, headers: { 'retry-after': '0.001' } })
     await useDeleteAllData().deleteAll()

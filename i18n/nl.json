@@ -140,6 +140,7 @@
   },
   "todo": {
     "add": "Een taak toevoegen…",
+    "added": "Taak toegevoegd",
     "markDone": "“{text}” als voltooid markeren",
     "markOpen": "“{text}” als niet voltooid markeren",
     "empty": "Nog geen taken",

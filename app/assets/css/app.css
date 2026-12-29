@@ -325,8 +325,40 @@
   width: 1.25rem;
   height: 1.25rem;
   border-radius: 9999px;
+  color: var(--ui-text-muted);
+  cursor: pointer;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 150ms ease;
+}
+
+.composer-icon::after {
+  content: '';
+  position: absolute;
+  inset: -0.625rem;
+}
+
+.composer-icon:active {
+  transform: scale(0.88);
+}
+
+.composer-icon:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.composer-icon-ready {
   background-color: var(--accent);
   color: var(--accent-contrast);
+}
+
+@media (hover: hover) {
+  .composer-icon:not(.composer-icon-ready):hover {
+    color: var(--ui-text-highlighted);
+  }
 }
 
 .picker-chip {

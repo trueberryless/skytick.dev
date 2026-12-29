@@ -218,9 +218,9 @@ export function useTodos() {
     const listId = resolveListId(options.listId)
     if (!clean || !listId) return null
     if (options.rule) {
-      await doAddRule(clean, listId, options.rule)
+      const rule = await doAddRule(clean, listId, options.rule)
       await bumpCreated()
-      return null
+      return rule
     }
     const rkey = newRkey()
     const value: TodoValue = {
@@ -243,6 +243,12 @@ export function useTodos() {
     })
     await bumpCreated()
     return rkey
+  }
+
+  async function doDiscardAdded(rkey: string) {
+    for (const todo of todos.value.filter((x) => x.value.recurrence === rkey)) await doRemoveTodo(todo.rkey)
+    await doRemoveRule(rkey)
+    await doRemoveTodo(rkey)
   }
 
   async function doToggleTodo(rkey: string) {
@@ -810,6 +816,7 @@ export function useTodos() {
     load,
     refresh,
     addTodo: (text: string, options: AddTodoOptions = {}) => track(() => doAddTodo(text, options)),
+    discardAdded: (rkey: string) => track(() => doDiscardAdded(rkey)),
     toggleTodo: (rkey: string) => track(() => doToggleTodo(rkey)),
     toggleStar: (rkey: string) => track(() => doToggleStar(rkey)),
     editTodo: (rkey: string, text: string) => track(() => doEditTodo(rkey, text)),

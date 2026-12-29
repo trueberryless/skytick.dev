@@ -140,6 +140,7 @@
   },
   "todo": {
     "add": "Aggiungi un'attività…",
+    "added": "Attività aggiunta",
     "markDone": "Segna “{text}” come completata",
     "markOpen": "Segna “{text}” come non completata",
     "empty": "Ancora nessuna attività",

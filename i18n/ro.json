@@ -140,6 +140,7 @@
   },
   "todo": {
     "add": "Adaugă o sarcină…",
+    "added": "Sarcină adăugată",
     "markDone": "Marchează „{text}” ca terminată",
     "markOpen": "Marchează „{text}” ca neterminată",
     "empty": "Încă nu ai sarcini",

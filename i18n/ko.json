@@ -140,6 +140,7 @@
   },
   "todo": {
     "add": "할 일 추가…",
+    "added": "할 일을 추가했어요",
     "markDone": "“{text}” 완료로 표시",
     "markOpen": "“{text}” 미완료로 표시",
     "empty": "아직 할 일이 없어요",

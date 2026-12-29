@@ -140,6 +140,7 @@
   },
   "todo": {
     "add": "Dodaj zadatak…",
+    "added": "Zadatak dodan",
     "markDone": "Označi „{text}“ kao gotovo",
     "markOpen": "Označi „{text}“ kao nedovršeno",
     "empty": "Još nema zadataka",

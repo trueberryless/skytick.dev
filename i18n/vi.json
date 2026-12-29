@@ -140,6 +140,7 @@
   },
   "todo": {
     "add": "Thêm công việc…",
+    "added": "Đã thêm công việc",
     "markDone": "Đánh dấu “{text}” là đã xong",
     "markOpen": "Đánh dấu “{text}” là chưa xong",
     "empty": "Chưa có công việc nào",

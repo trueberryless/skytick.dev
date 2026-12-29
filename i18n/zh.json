@@ -140,6 +140,7 @@
   },
   "todo": {
     "add": "添加任务…",
+    "added": "任务已添加",
     "markDone": "将“{text}”标记为已完成",
     "markOpen": "将“{text}”标记为未完成",
     "empty": "还没有任务",

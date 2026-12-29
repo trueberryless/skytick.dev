@@ -140,6 +140,7 @@
   },
   "todo": {
     "add": "Magdagdag ng gawain…",
+    "added": "Naidagdag ang gawain",
     "markDone": "Markahan ang “{text}” bilang tapos na",
     "markOpen": "Markahan ang “{text}” bilang hindi pa tapos",
     "empty": "Wala pang gawain",

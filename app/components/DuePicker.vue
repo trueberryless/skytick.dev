@@ -13,7 +13,7 @@ const {
 
 const { t } = useI18n()
 const { current } = useLocale()
-const open = ref(false)
+const open = defineModel<boolean>('open', { default: false })
 
 const quick = computed(() => quickDates(new Date()))
 const display = computed(() => {

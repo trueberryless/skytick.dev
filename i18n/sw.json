@@ -140,6 +140,7 @@
   },
   "todo": {
     "add": "Ongeza kazi…",
+    "added": "Kazi imeongezwa",
     "markDone": "Weka alama “{text}” kuwa imekamilika",
     "markOpen": "Weka alama “{text}” kuwa haijakamilika",
     "empty": "Bado hakuna kazi",

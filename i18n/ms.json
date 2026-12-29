@@ -140,6 +140,7 @@
   },
   "todo": {
     "add": "Tambah tugasan…",
+    "added": "Tugasan ditambah",
     "markDone": "Tandakan “{text}” sebagai selesai",
     "markOpen": "Tandakan “{text}” sebagai belum selesai",
     "empty": "Belum ada tugasan",

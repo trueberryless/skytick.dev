@@ -140,6 +140,7 @@
   },
   "todo": {
     "add": "Adicionar uma tarefa…",
+    "added": "Tarefa adicionada",
     "markDone": "Marcar “{text}” como concluída",
     "markOpen": "Marcar “{text}” como não concluída",
     "empty": "Ainda não há tarefas",

@@ -140,6 +140,7 @@
   },
   "todo": {
     "add": "Görev ekle…",
+    "added": "Görev eklendi",
     "markDone": "“{text}” görevini tamamlandı olarak işaretle",
     "markOpen": "“{text}” görevini tamamlanmadı olarak işaretle",
     "empty": "Henüz görev yok",

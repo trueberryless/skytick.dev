@@ -140,6 +140,7 @@
   },
   "todo": {
     "add": "Lisää tehtävä…",
+    "added": "Tehtävä lisätty",
     "markDone": "Merkitse ”{text}” tehdyksi",
     "markOpen": "Merkitse ”{text}” tekemättömäksi",
     "empty": "Ei vielä tehtäviä",

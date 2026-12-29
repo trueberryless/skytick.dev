@@ -178,6 +178,42 @@ test('stars and unstars a task directly from its row on a phone', async ({ page 
   await expect(star).toHaveAttribute('aria-pressed', 'false')
 })
 
+test('saves the text with a tap on the plus or anywhere else', async ({ page }) => {
+  await page.goto('/')
+  await addTasks(page, ['Bread'])
+  const field = page.getByRole('textbox', { name: 'Add a task…' })
+  await field.tap()
+  await page.keyboard.type('Milk')
+  await page.getByRole('main').getByRole('button', { name: 'Add a task…' }).tap()
+  await expect(page.getByRole('checkbox', { name: /“Milk”/ })).toHaveCount(1)
+  await expect(field).toBeFocused()
+
+  await page.keyboard.type('Eggs')
+  await page.getByRole('checkbox', { name: /“Milk”/ }).tap()
+  await expect(page.getByRole('checkbox', { name: /“Eggs”/ })).toHaveAttribute('aria-checked', 'false')
+  await expect(page.getByRole('checkbox', { name: /“Bread”/ })).toHaveAttribute('aria-checked', 'false')
+  await expect(page.getByRole('button', { name: 'Completed (1)' })).toBeVisible()
+})
+
+test('gives the plus a touch target of 40 pixels', async ({ page }) => {
+  await page.goto('/')
+  const plus = page.getByRole('main').getByRole('button', { name: 'Add a task…' })
+  const box = (await plus.boundingBox())!
+  const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  for (const [x, y] of [
+    [-19, 0],
+    [19, 0],
+    [0, -19],
+    [0, 19],
+  ] as const) {
+    const hit = await plus.evaluate((el, at) => el.contains(document.elementFromPoint(at.x, at.y)), {
+      x: middle.x + x,
+      y: middle.y + y,
+    })
+    expect(hit).toBe(true)
+  }
+})
+
 test('switches lists with the chips above the list', async ({ page }) => {
   await page.goto('/')
   const chips = page.getByRole('navigation', { name: 'Lists' })

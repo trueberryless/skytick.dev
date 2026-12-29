@@ -121,7 +121,10 @@
     "legal": "Legal",
     "translations": "Terjemahan & AI",
     "source": "Kode sumber",
-    "issue": "Laporkan masalah"
+    "issue": "Laporkan masalah",
+    "webring": "Webring: {name}",
+    "previousSite": "Sebelumnya",
+    "nextSite": "Berikutnya"
   },
   "install": {
     "section": "Aplikasi",

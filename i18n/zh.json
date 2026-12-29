@@ -121,7 +121,10 @@
     "legal": "法律信息",
     "translations": "翻译与 AI",
     "source": "源代码",
-    "issue": "报告问题"
+    "issue": "报告问题",
+    "webring": "网环：{name}",
+    "previousSite": "上一个",
+    "nextSite": "下一个"
   },
   "install": {
     "section": "应用",

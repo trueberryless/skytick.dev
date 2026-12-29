@@ -121,7 +121,10 @@
     "legal": "یاسایی",
     "translations": "وەرگێڕان و AI",
     "source": "کۆدی سەرچاوە",
-    "issue": "ڕاپۆرتی کێشەیەک بدە"
+    "issue": "ڕاپۆرتی کێشەیەک بدە",
+    "webring": "وێبڕینگ: {name}",
+    "previousSite": "پێشوو",
+    "nextSite": "دواتر"
   },
   "install": {
     "section": "ئەپ",

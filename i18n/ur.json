@@ -121,7 +121,10 @@
     "legal": "قانونی",
     "translations": "ترجمے اور AI",
     "source": "سورس کوڈ",
-    "issue": "مسئلہ رپورٹ کریں"
+    "issue": "مسئلہ رپورٹ کریں",
+    "webring": "ویب رنگ: {name}",
+    "previousSite": "پچھلی",
+    "nextSite": "اگلی"
   },
   "install": {
     "section": "ایپ",

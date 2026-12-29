@@ -121,7 +121,10 @@
     "legal": "আইনি",
     "translations": "অনুবাদ ও AI",
     "source": "সোর্স কোড",
-    "issue": "সমস্যা জানান"
+    "issue": "সমস্যা জানান",
+    "webring": "ওয়েবরিং: {name}",
+    "previousSite": "আগের",
+    "nextSite": "পরের"
   },
   "install": {
     "section": "অ্যাপ",

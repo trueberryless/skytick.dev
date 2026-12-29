@@ -121,7 +121,10 @@
     "legal": "Legal",
     "translations": "Traduções e IA",
     "source": "Código-fonte",
-    "issue": "Comunicar um problema"
+    "issue": "Comunicar um problema",
+    "webring": "Webring: {name}",
+    "previousSite": "Anterior",
+    "nextSite": "Seguinte"
   },
   "install": {
     "section": "Aplicação",

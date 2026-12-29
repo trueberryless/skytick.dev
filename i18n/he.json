@@ -121,7 +121,10 @@
     "legal": "משפטי",
     "translations": "תרגומים ו-AI",
     "source": "קוד מקור",
-    "issue": "דיווח על בעיה"
+    "issue": "דיווח על בעיה",
+    "webring": "טבעת רשת: {name}",
+    "previousSite": "הקודם",
+    "nextSite": "הבא"
   },
   "install": {
     "section": "אפליקציה",

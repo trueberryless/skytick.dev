@@ -121,7 +121,10 @@
     "legal": "حقوقی",
     "translations": "ترجمه‌ها و هوش مصنوعی",
     "source": "کد منبع",
-    "issue": "گزارش مشکل"
+    "issue": "گزارش مشکل",
+    "webring": "وب‌رینگ: {name}",
+    "previousSite": "قبلی",
+    "nextSite": "بعدی"
   },
   "install": {
     "section": "اپلیکیشن",

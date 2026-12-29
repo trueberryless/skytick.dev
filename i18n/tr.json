@@ -121,7 +121,10 @@
     "legal": "Yasal",
     "translations": "Çeviriler ve AI",
     "source": "Kaynak kodu",
-    "issue": "Sorun bildir"
+    "issue": "Sorun bildir",
+    "webring": "Webring: {name}",
+    "previousSite": "Önceki",
+    "nextSite": "Sonraki"
   },
   "install": {
     "section": "Uygulama",

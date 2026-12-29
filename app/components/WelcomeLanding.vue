@@ -41,6 +41,9 @@ const features = [
       </ul>
     </section>
 
-    <LegalLinks class="md:hidden" />
+    <div class="space-y-4 md:hidden">
+      <WebringLinks />
+      <LegalLinks />
+    </div>
   </div>
 </template>

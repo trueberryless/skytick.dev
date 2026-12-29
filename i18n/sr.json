@@ -121,7 +121,10 @@
     "legal": "Правне информације",
     "translations": "Преводи и AI",
     "source": "Изворни код",
-    "issue": "Пријави проблем"
+    "issue": "Пријави проблем",
+    "webring": "Веб-прстен: {name}",
+    "previousSite": "Претходни",
+    "nextSite": "Следећи"
   },
   "install": {
     "section": "Апликација",

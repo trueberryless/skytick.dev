@@ -121,7 +121,10 @@
     "legal": "Pháp lý",
     "translations": "Bản dịch & AI",
     "source": "Mã nguồn",
-    "issue": "Báo cáo sự cố"
+    "issue": "Báo cáo sự cố",
+    "webring": "Webring: {name}",
+    "previousSite": "Trước",
+    "nextSite": "Tiếp"
   },
   "install": {
     "section": "Ứng dụng",

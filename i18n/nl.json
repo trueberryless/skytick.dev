@@ -121,7 +121,10 @@
     "legal": "Juridisch",
     "translations": "Vertalingen en AI",
     "source": "Broncode",
-    "issue": "Probleem melden"
+    "issue": "Probleem melden",
+    "webring": "Webring: {name}",
+    "previousSite": "Vorige",
+    "nextSite": "Volgende"
   },
   "install": {
     "section": "App",

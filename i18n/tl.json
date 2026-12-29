@@ -121,7 +121,10 @@
     "legal": "Legal",
     "translations": "Mga Salin at AI",
     "source": "Source code",
-    "issue": "Mag-ulat ng problema"
+    "issue": "Mag-ulat ng problema",
+    "webring": "Webring: {name}",
+    "previousSite": "Nakaraan",
+    "nextSite": "Susunod"
   },
   "install": {
     "section": "App",

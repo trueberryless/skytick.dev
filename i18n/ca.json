@@ -121,7 +121,10 @@
     "legal": "Legal",
     "translations": "Traduccions i IA",
     "source": "Codi font",
-    "issue": "Informa d'un problema"
+    "issue": "Informa d'un problema",
+    "webring": "Webring: {name}",
+    "previousSite": "Anterior",
+    "nextSite": "Següent"
   },
   "install": {
     "section": "Aplicació",

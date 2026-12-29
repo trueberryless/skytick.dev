@@ -121,7 +121,10 @@
     "legal": "Lakitiedot",
     "translations": "Käännökset ja tekoäly",
     "source": "Lähdekoodi",
-    "issue": "Ilmoita ongelmasta"
+    "issue": "Ilmoita ongelmasta",
+    "webring": "Webring: {name}",
+    "previousSite": "Edellinen",
+    "nextSite": "Seuraava"
   },
   "install": {
     "section": "Sovellus",

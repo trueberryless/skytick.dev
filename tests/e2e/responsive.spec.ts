@@ -39,6 +39,15 @@ test('the welcome page links to terms and privacy on a phone', async ({ browser 
   await context.close()
 })
 
+test('links to the neighbours in the webring from the settings on a phone', async ({ page }) => {
+  await page.goto('/settings')
+  const webring = page.getByRole('navigation', { name: 'Webring: Apps on the AT Protocol' })
+  const go = 'https://webring.space/go/did:plc:pbjvqaziagcyv2vqodldn5op/3n4wyjs5icr25'
+  const from = '?from=https%3A%2F%2Fskytick.dev%2F'
+  await expect(webring.getByRole('link', { name: 'Previous' })).toHaveAttribute('href', `${go}/prev${from}`)
+  await expect(webring.getByRole('link', { name: 'Next' })).toHaveAttribute('href', `${go}/next${from}`)
+})
+
 test('links to the source code and the issue tracker from the settings on a phone', async ({ page }) => {
   await page.goto('/settings')
   const links = page.getByRole('navigation', { name: 'Legal' })

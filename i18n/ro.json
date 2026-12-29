@@ -121,7 +121,10 @@
     "legal": "Informații legale",
     "translations": "Traduceri și AI",
     "source": "Cod sursă",
-    "issue": "Raportează o problemă"
+    "issue": "Raportează o problemă",
+    "webring": "Webring: {name}",
+    "previousSite": "Anterior",
+    "nextSite": "Următor"
   },
   "install": {
     "section": "Aplicație",

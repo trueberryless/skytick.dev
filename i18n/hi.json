@@ -121,7 +121,10 @@
     "legal": "कानूनी",
     "translations": "अनुवाद और AI",
     "source": "सोर्स कोड",
-    "issue": "समस्या की रिपोर्ट करें"
+    "issue": "समस्या की रिपोर्ट करें",
+    "webring": "वेबरिंग: {name}",
+    "previousSite": "पिछली",
+    "nextSite": "अगली"
   },
   "install": {
     "section": "ऐप",

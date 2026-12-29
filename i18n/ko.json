@@ -121,7 +121,10 @@
     "legal": "법적 고지",
     "translations": "번역 및 AI",
     "source": "소스 코드",
-    "issue": "문제 신고"
+    "issue": "문제 신고",
+    "webring": "웹링: {name}",
+    "previousSite": "이전",
+    "nextSite": "다음"
   },
   "install": {
     "section": "앱",

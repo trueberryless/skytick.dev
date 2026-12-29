@@ -121,7 +121,10 @@
     "legal": "Jogi információk",
     "translations": "Fordítások és AI",
     "source": "Forráskód",
-    "issue": "Hiba bejelentése"
+    "issue": "Hiba bejelentése",
+    "webring": "Webring: {name}",
+    "previousSite": "Előző",
+    "nextSite": "Következő"
   },
   "install": {
     "section": "Alkalmazás",

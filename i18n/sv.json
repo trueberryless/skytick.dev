@@ -121,7 +121,10 @@
     "legal": "Juridik",
     "translations": "Översättningar och AI",
     "source": "Källkod",
-    "issue": "Rapportera ett problem"
+    "issue": "Rapportera ett problem",
+    "webring": "Webbring: {name}",
+    "previousSite": "Föregående",
+    "nextSite": "Nästa"
   },
   "install": {
     "section": "App",

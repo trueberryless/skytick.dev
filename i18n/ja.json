@@ -121,7 +121,10 @@
     "legal": "法的情報",
     "translations": "翻訳とAI",
     "source": "ソースコード",
-    "issue": "問題を報告"
+    "issue": "問題を報告",
+    "webring": "ウェブリング：{name}",
+    "previousSite": "前へ",
+    "nextSite": "次へ"
   },
   "install": {
     "section": "アプリ",

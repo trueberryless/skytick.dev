@@ -121,7 +121,10 @@
     "legal": "Právne informácie",
     "translations": "Preklady a AI",
     "source": "Zdrojový kód",
-    "issue": "Nahlásiť problém"
+    "issue": "Nahlásiť problém",
+    "webring": "Webring: {name}",
+    "previousSite": "Predchádzajúci",
+    "nextSite": "Ďalší"
   },
   "install": {
     "section": "Aplikácia",

@@ -121,7 +121,10 @@
     "legal": "Juridisk",
     "translations": "Oversettelser og AI",
     "source": "Kildekode",
-    "issue": "Rapporter et problem"
+    "issue": "Rapporter et problem",
+    "webring": "Webring: {name}",
+    "previousSite": "Forrige",
+    "nextSite": "Neste"
   },
   "install": {
     "section": "App",

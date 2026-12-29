@@ -121,7 +121,10 @@
     "legal": "Kisheria",
     "translations": "Tafsiri na AI",
     "source": "Msimbo chanzo",
-    "issue": "Ripoti tatizo"
+    "issue": "Ripoti tatizo",
+    "webring": "Webring: {name}",
+    "previousSite": "Iliyotangulia",
+    "nextSite": "Inayofuata"
   },
   "install": {
     "section": "Programu",

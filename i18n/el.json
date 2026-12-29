@@ -121,7 +121,10 @@
     "legal": "Νομικά",
     "translations": "Μεταφράσεις & AI",
     "source": "Πηγαίος κώδικας",
-    "issue": "Αναφορά προβλήματος"
+    "issue": "Αναφορά προβλήματος",
+    "webring": "Webring: {name}",
+    "previousSite": "Προηγούμενο",
+    "nextSite": "Επόμενο"
   },
   "install": {
     "section": "Εφαρμογή",

@@ -121,7 +121,10 @@
     "legal": "Perundangan",
     "translations": "Terjemahan & AI",
     "source": "Kod sumber",
-    "issue": "Laporkan isu"
+    "issue": "Laporkan isu",
+    "webring": "Webring: {name}",
+    "previousSite": "Sebelumnya",
+    "nextSite": "Seterusnya"
   },
   "install": {
     "section": "Apl",

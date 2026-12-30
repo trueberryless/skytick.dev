@@ -1,7 +1,10 @@
 import { vi } from 'vitest'
+import { MAX_WRITES, rejection } from './airspace'
 import type { CollectionName } from '~/utils/records'
 import type { SharedBackend, SharedRecord, SharedRef } from '~/utils/shared-backend'
 import { _setSharedBackend } from '~/utils/shared-backend'
+
+const PAGE_LIMIT = 100
 
 interface FakeSpace {
   authority: string
@@ -54,10 +57,36 @@ export function createSharedNetwork() {
         const space = require(ref, viewer)
         return [...space.members.entries()].map(([did, { write }]) => ({ did, write }))
       }),
+      page: vi.fn(async (ref, collection, cursor) => {
+        const repo = require(ref, viewer).repos.get(viewer) ?? new Map<string, { value: unknown }>()
+        const rkeys = [...repo.keys()]
+          .filter((id) => id.startsWith(`${collection}:`))
+          .map((id) => id.slice(collection.length + 1))
+          .toSorted()
+          .toReversed()
+          .filter((rkey) => !cursor || rkey < cursor)
+          .slice(0, PAGE_LIMIT)
+        return {
+          cursor: rkeys.length < PAGE_LIMIT ? undefined : rkeys.at(-1),
+          records: rkeys.map((rkey) => ({ rkey, value: structuredClone(repo.get(`${collection}:${rkey}`)!.value) })),
+        }
+      }),
       put: vi.fn(async (ref, collection, rkey, value) => {
         const space = require(ref, viewer)
         const repo = space.repos.get(viewer) ?? new Map()
         repo.set(`${collection}:${rkey}`, { collection, value: structuredClone(value) })
+        space.repos.set(viewer, repo)
+      }),
+      putMany: vi.fn(async (ref, writes) => {
+        const space = require(ref, viewer)
+        const repo = space.repos.get(viewer) ?? new Map()
+        if (writes.length > MAX_WRITES) throw rejection(400, `Too many writes. Max: ${MAX_WRITES}`)
+        for (const { collection, exists, rkey } of writes) {
+          if (repo.has(`${collection}:${rkey}`) !== exists) throw rejection(400, `Wrong action for ${rkey}`)
+        }
+        for (const { collection, rkey, value } of writes) {
+          repo.set(`${collection}:${rkey}`, { collection, value: structuredClone(value) })
+        }
         space.repos.set(viewer, repo)
       }),
       read: vi.fn(async (ref) => {

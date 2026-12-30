@@ -12,6 +12,18 @@ export interface SharedRecord {
   value: unknown
 }
 
+export interface SharedWrite {
+  collection: CollectionName
+  exists: boolean
+  rkey: string
+  value: unknown
+}
+
+export interface SharedPage {
+  cursor?: string
+  records: { rkey: string; value: unknown }[]
+}
+
 export interface SharedMember {
   did: string
   write: boolean
@@ -25,7 +37,9 @@ export interface SharedBackend {
   get: (ref: SharedRef, collection: CollectionName, rkey: string) => Promise<{ value: unknown } | null>
   leave: (ref: SharedRef) => Promise<void>
   members: (ref: SharedRef) => Promise<SharedMember[]>
+  page: (ref: SharedRef, collection: CollectionName, cursor?: string) => Promise<SharedPage>
   put: (ref: SharedRef, collection: CollectionName, rkey: string, value: unknown) => Promise<void>
+  putMany: (ref: SharedRef, writes: SharedWrite[]) => Promise<void>
   read: (ref: SharedRef) => Promise<SharedRecord[]>
   removeMember: (ref: SharedRef, did: string) => Promise<void>
 }

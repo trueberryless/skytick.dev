@@ -6,8 +6,11 @@ import type { Home, StorageTarget } from '~/utils/home'
 import { isSharedHome, sharedHome, sharedRefOf, targetFor } from '~/utils/home'
 import { mergeSharedRecords } from '~/utils/lww'
 import { planMerge } from '~/utils/merge'
+import { retryAfterMs } from '~/utils/ratelimit'
 import type { CollectionName, ListValue } from '~/utils/records'
 import { changedAt, NORMALIZERS, stamp } from '~/utils/records'
+import type { RemotePage, RemoteRepo } from '~/utils/remote-deletes'
+import { groupDeletes, isMissing, isOutdated, sendDeletes } from '~/utils/remote-deletes'
 import type { SharedRef } from '~/utils/shared-backend'
 import { sharedBackend } from '~/utils/shared-backend'
 
@@ -17,10 +20,12 @@ const HOMES_MIGRATED_KEY = 'homes-migrated'
 export const DEFAULT_LIST_KEY = 'default-list'
 const MIN_RETRY_MS = 5 * 1000
 const MAX_RETRY_MS = 5 * 60 * 1000
+const PAGE_LIMIT = 100
 const GONE_RE = /SpaceNotFound|SpaceDeleted|AppNotAuthorized/
 
 let retryTimer: ReturnType<typeof setTimeout> | undefined
 let retryDelay = MIN_RETRY_MS
+let rateLimited = false
 let inflight: Promise<void> | null = null
 let rerun = false
 const ensuredSpaces = new Set<string>()
@@ -29,6 +34,7 @@ export function _resetSyncState(): void {
   ensuredSpaces.clear()
   clearTimeout(retryTimer)
   retryDelay = MIN_RETRY_MS
+  rateLimited = false
   inflight = null
   rerun = false
 }
@@ -104,6 +110,25 @@ export function useSync() {
     void flush()
   }
 
+  async function deleteAndEnqueue(collection: CollectionName, rows: { home: Home; rkey: string; value: unknown }[]) {
+    const db = getDb()
+    const queuedAt = stamp()
+    const ops = rows
+      .map(({ home, rkey, value }): OutboxOp => {
+        const target = targetFor(home)
+        const key = outboxKey(target, collection, rkey)
+        return { key, op: 'delete', collection, rkey, target, value: toPlain(value), queuedAt }
+      })
+      .filter((op) => canSyncTo(op.target))
+    await db.transaction('rw', tableFor(collection), db.outbox, async () => {
+      await tableFor(collection).bulkDelete(rows.map(({ rkey }) => rkey))
+      await db.outbox.bulkPut(ops)
+    })
+    if (!ops.length) return
+    await refreshPending()
+    void flush()
+  }
+
   async function enqueueUnsynced() {
     const db = getDb()
     const lists = new Map((await db.lists.toArray()).map((row) => [row.rkey, row]))
@@ -148,21 +173,66 @@ export function useSync() {
     await setMeta(HOMES_MIGRATED_KEY, true)
   }
 
+  async function openShared(ref: SharedRef) {
+    const backend = sharedBackend()
+    if (!backend) throw new Error('Shared lists are not available.')
+    const key = sharedHome(ref)
+    if (!ensuredSpaces.has(key)) {
+      await backend.ensure(ref)
+      ensuredSpaces.add(key)
+    }
+    return backend
+  }
+
+  async function openRepo(target: StorageTarget): Promise<RemoteRepo> {
+    const ref = sharedRefOf(target)
+    if (ref) {
+      const backend = await openShared(ref)
+      return {
+        deleteMany: (deletes) =>
+          backend.putMany(
+            ref,
+            deletes.map(({ exists, op }) => ({
+              collection: op.collection,
+              exists,
+              rkey: op.rkey,
+              value: deletedCopy(op),
+            })),
+          ),
+        get: (collection, rkey) => backend.get(ref, collection, rkey),
+        hidesInvalidRecords: false,
+        keepsDeletedCopies: true,
+        page: (collection, cursor) => backend.page(ref, collection, cursor),
+      }
+    }
+    const airspace = requireAirspace()
+    const root = target === 'vault' ? airspace.vault : airspace
+    const collections = root as unknown as Record<
+      CollectionName,
+      {
+        get: (rkey: string) => Promise<{ value: unknown } | null>
+        page: (query: { cursor?: string; limit: number }) => Promise<RemotePage>
+      }
+    >
+    return {
+      deleteMany: (deletes) =>
+        root.batch((batch) => {
+          for (const { op } of deletes) batch[op.collection].delete(op.rkey)
+        }),
+      get: (collection, rkey) => collections[collection].get(rkey),
+      hidesInvalidRecords: target === 'public',
+      keepsDeletedCopies: false,
+      page: (collection, cursor) => collections[collection].page({ cursor, limit: PAGE_LIMIT }),
+    }
+  }
+
   async function sendToRemote(op: OutboxOp) {
     const airspace = requireAirspace()
     const ref = sharedRefOf(op.target)
     if (ref) {
-      const backend = sharedBackend()
-      if (!backend) throw new Error('Shared lists are not available.')
-      const key = sharedHome(ref)
-      if (!ensuredSpaces.has(key)) {
-        await backend.ensure(ref)
-        ensuredSpaces.add(key)
-      }
+      const backend = await openShared(ref)
       if (await isStale(op, { get: (rkey) => backend.get(ref, op.collection, rkey) })) return
-      const value =
-        op.op === 'put' ? op.value : { ...(op.value as object), deletedAt: op.queuedAt, updatedAt: op.queuedAt }
-      await backend.put(ref, op.collection, op.rkey, value)
+      await backend.put(ref, op.collection, op.rkey, op.op === 'put' ? op.value : deletedCopy(op))
       return
     }
     const root = op.target === 'vault' ? airspace.vault : airspace
@@ -173,61 +243,91 @@ export function useSync() {
     }
     if (await isStale(op, collection)) return
     if (op.op === 'put') await collection.put(op.rkey, op.value as never)
-    else await collection.delete(op.rkey).catch(() => undefined)
+    else
+      await collection.delete(op.rkey).catch((err) => {
+        if (!isMissing(err)) throw err
+      })
   }
 
-  async function pass(): Promise<boolean> {
+  async function sendOne(op: OutboxOp) {
+    await sendToRemote(op)
+    const db = getDb()
+    await db.transaction('rw', db.outbox, tableFor(op.collection), db.lists, async () => {
+      const latest = await db.outbox.get(op.key)
+      if (latest?.queuedAt === op.queuedAt) await db.outbox.delete(op.key)
+      if (op.op !== 'put') return
+      const row = await tableFor(op.collection).get(op.rkey)
+      if (!row) return
+      const lists = new Map((await db.lists.toArray()).map((r) => [r.rkey, r]))
+      if (targetFor(homeOf(op.collection, row, lists)) === op.target) {
+        await tableFor(op.collection).update(op.rkey, { synced: true })
+      }
+    })
+    await refreshPending()
+  }
+
+  async function settle(ops: OutboxOp[]) {
+    const { outbox } = getDb()
+    await getDb().transaction('rw', outbox, async () => {
+      const latest = await outbox.bulkGet(ops.map((op) => op.key))
+      const done = ops.filter((op, index) => latest[index]?.queuedAt === op.queuedAt)
+      await outbox.bulkDelete(done.map((op) => op.key))
+    })
+    await refreshPending()
+  }
+
+  async function pass(): Promise<PassResult> {
     let failed = false
+    let waitMs: number | null = null
     try {
       const db = getDb()
       const ops = (await db.outbox.toArray()).sort((a, b) => a.queuedAt.localeCompare(b.queuedAt))
       if (ops.some((o) => o.target === 'vault')) await requireAirspace().vault.manage.ensure()
-      for (const op of ops) {
+      for (const group of groupDeletes(ops)) {
+        const [op] = group
+        if (!op) continue
         try {
-          await sendToRemote(op)
-          await db.transaction('rw', db.outbox, tableFor(op.collection), db.lists, async () => {
-            const latest = await db.outbox.get(op.key)
-            if (latest?.queuedAt === op.queuedAt) await db.outbox.delete(op.key)
-            if (op.op !== 'put') return
-            const row = await tableFor(op.collection).get(op.rkey)
-            if (!row) return
-            const lists = new Map((await db.lists.toArray()).map((r) => [r.rkey, r]))
-            if (targetFor(homeOf(op.collection, row, lists)) === op.target) {
-              await tableFor(op.collection).update(op.rkey, { synced: true })
-            }
-          })
-          await refreshPending()
+          if (group.length > 1) await sendDeletes(await openRepo(op.target), group, { sendOne, settle })
+          else await sendOne(op)
         } catch (err) {
           failed = true
           syncError.value = `${op.collection}: ${(err as Error)?.message ?? String(err)}`
           console.error(`[skytick] failed to sync ${op.collection} ${op.rkey}`, err)
+          waitMs = retryAfterMs(err)
+          if (waitMs !== null) break
         }
       }
     } catch (err) {
       failed = true
+      waitMs = retryAfterMs(err)
       syncError.value = (err as Error)?.message ?? String(err)
       console.error('[skytick] failed to prepare sync', err)
     }
     if (!failed) syncError.value = ''
-    return failed
+    return { failed, waitMs }
   }
 
   async function run(): Promise<void> {
     flushing.value = true
     clearTimeout(retryTimer)
     let failed = false
+    let waitMs: number | null = null
     try {
       do {
         rerun = false
-        failed = await pass()
+        ;({ failed, waitMs } = await pass())
       } while (rerun && !failed)
     } finally {
       flushing.value = false
       syncFailed.value = failed
       await refreshPending()
       if (failed) {
-        retryDelay = Math.min(retryDelay * 2, MAX_RETRY_MS)
-        retryTimer = setTimeout(() => void flush(), retryDelay)
+        rateLimited = waitMs !== null
+        retryDelay = Math.min(waitMs ?? retryDelay * 2, MAX_RETRY_MS)
+        retryTimer = setTimeout(() => {
+          rateLimited = false
+          void flush()
+        }, retryDelay)
       } else {
         retryDelay = MIN_RETRY_MS
       }
@@ -235,7 +335,7 @@ export function useSync() {
   }
 
   function flush(): Promise<void> {
-    if (!online.value || !useAirspace()) return Promise.resolve()
+    if (!online.value || !useAirspace() || rateLimited) return Promise.resolve()
     if (inflight) {
       rerun = true
       return inflight.then(() => (rerun ? flush() : (inflight ?? undefined)))
@@ -427,6 +527,7 @@ export function useSync() {
     syncError,
     refreshPending,
     canSyncTo,
+    deleteAndEnqueue,
     enqueue,
     enqueueUnsynced,
     migrateHomes,
@@ -452,12 +553,18 @@ async function isStale(
     if (err instanceof ValidationError) return null
     throw err
   })
-  if (!current) return false
-  const normalize = NORMALIZERS[op.collection]
-  const queuedChange = op.op === 'put' ? changedAt(normalize(op.value)) : op.queuedAt
-  return changedAt(normalize(current.value)) > queuedChange
+  return Boolean(current && isOutdated(op, current.value))
+}
+
+function deletedCopy(op: OutboxOp): object {
+  return { ...(op.value as object), deletedAt: op.queuedAt, updatedAt: op.queuedAt }
 }
 
 async function queuedKeys(): Promise<Set<string>> {
   return new Set((await getDb().outbox.toArray()).map((op) => `${op.collection}:${op.rkey}`))
+}
+
+interface PassResult {
+  failed: boolean
+  waitMs: number | null
 }

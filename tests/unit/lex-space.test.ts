@@ -3,6 +3,7 @@ import { createLexSpaceBackend } from '~/utils/lex-space'
 
 const lex = vi.hoisted(() => {
   const space = {
+    applyWrites: vi.fn(async (_build: () => unknown[]) => ({})),
     clearRecords: vi.fn(async () => ({})),
     getRecord: vi.fn(),
     listRecords: vi.fn(),
@@ -101,6 +102,47 @@ describe('createLexSpaceBackend', () => {
     const backend = await createLexSpaceBackend({} as never)
     await backend.put(THEIRS, 'todo', 't1', { text: 'x' })
     expect(lex.space.putRecord).toHaveBeenCalledWith({ text: 'x', $type: 'dev.skytick.todo' }, 't1')
+  })
+
+  it("writes many records into the user's own repo in one request", async () => {
+    const backend = await createLexSpaceBackend({} as never)
+    await backend.putMany(THEIRS, [
+      { collection: 'todo', exists: true, rkey: 't1', value: { text: 'mine' } },
+      { collection: 'todo', exists: false, rkey: 't2', value: { text: 'theirs' } },
+    ])
+    expect(lex.space.applyWrites).toHaveBeenCalledTimes(1)
+    const [build] = lex.space.applyWrites.mock.calls[0]!
+    const collection = 'dev.skytick.todo'
+    expect(build()).toEqual([
+      {
+        $type: 'com.atproto.space.applyWrites#update',
+        collection,
+        rkey: 't1',
+        value: { $type: collection, text: 'mine' },
+      },
+      {
+        $type: 'com.atproto.space.applyWrites#create',
+        collection,
+        rkey: 't2',
+        value: { $type: collection, text: 'theirs' },
+      },
+    ])
+  })
+
+  it("pages through one collection of the user's own repo", async () => {
+    const backend = await createLexSpaceBackend({} as never)
+    const records = [{ cid: 'c', collection: 'dev.skytick.todo', rkey: 't1', value: { text: 'x' } }]
+    lex.space.listRecords.mockResolvedValueOnce({ body: { cursor: 'next', records } })
+    expect(await backend.page(THEIRS, 'todo', 'start')).toEqual({
+      cursor: 'next',
+      records: [{ rkey: 't1', value: { text: 'x' } }],
+    })
+    expect(lex.space.listRecords).toHaveBeenCalledWith({ collection: 'dev.skytick.todo', cursor: 'start', limit: 100 })
+
+    lex.space.listRecords.mockRejectedValueOnce(Object.assign(new Error('missing'), { error: 'RepoNotFound' }))
+    expect(await backend.page(THEIRS, 'todo')).toEqual({ records: [] })
+    lex.space.listRecords.mockRejectedValueOnce(new Error('down'))
+    await expect(backend.page(THEIRS, 'todo')).rejects.toThrow('down')
   })
 
   it("reads single records from the user's own repo", async () => {

@@ -6,6 +6,12 @@ const NSIDS = {
   recurrence: 'dev.skytick.recurrence',
 } as const
 
+export const MAX_WRITES = 200
+
+export function rejection(status: number, message: string, headers: Record<string, string> = {}): Error {
+  return Object.assign(new Error(message), { status, headers: new Headers(headers) })
+}
+
 type Name = keyof typeof NSIDS
 
 interface FakeRecord {
@@ -34,6 +40,11 @@ function fakeCollection(did: string, nsid: string) {
   return {
     rows,
     list: vi.fn(async () => [...rows.keys()].map(record)),
+    page: vi.fn(async ({ limit = 100, cursor }: { limit?: number; cursor?: string } = {}) => {
+      const rkeys = [...rows.keys()].toSorted().toReversed()
+      const found = rkeys.filter((rkey) => !cursor || rkey < cursor).slice(0, limit)
+      return { records: found.map(record), cursor: found.length < limit ? undefined : found.at(-1) }
+    }),
     get: vi.fn(async (rkey: string) => (rows.has(rkey) ? record(rkey) : null)),
     create: vi.fn(async (value: unknown) => write(`r${++counter}`, value)),
     put: vi.fn(write),
@@ -68,17 +79,23 @@ type Builder = Record<
 function fakeBatch(targets: Record<Name, Collection>) {
   return vi.fn(async (fn: (b: Builder) => void) => {
     const ops: (() => Promise<unknown>)[] = []
+    const missing: string[] = []
     const builder = new Proxy(
       {},
       {
         get: (_, name: string) => ({
           create: (v: unknown) => ops.push(() => targets[name as Name].create(v)),
           put: (k: string, v: unknown) => ops.push(() => targets[name as Name].put(k, v)),
-          delete: (k: string) => ops.push(() => targets[name as Name].delete(k)),
+          delete: (k: string) => {
+            if (!targets[name as Name].rows.has(k)) missing.push(k)
+            ops.push(() => targets[name as Name].delete(k))
+          },
         }),
       },
     ) as Builder
     fn(builder)
+    if (ops.length > MAX_WRITES) throw rejection(400, `Too many writes. Max: ${MAX_WRITES}`)
+    if (missing.length) throw rejection(400, `Record not found: ${missing[0]}`)
     for (const op of ops) await op()
   })
 }

@@ -553,8 +553,24 @@ export function useTodos() {
   }
 
   async function doClearDone(listId: string) {
-    const done = todos.value.filter((x) => x.value.list === listId && x.value.done)
-    for (const row of done) await doRemoveTodo(row.rkey)
+    const inList = todos.value.filter((x) => x.value.list === listId)
+    const children = new Map<string, TodoRow[]>()
+    for (const row of inList) {
+      const { parent } = row.value
+      if (parent) children.set(parent, [...(children.get(parent) ?? []), row])
+    }
+    const doomed = new Set(inList.filter((x) => x.value.done))
+    for (const row of doomed) {
+      for (const child of children.get(row.rkey) ?? []) doomed.add(child)
+    }
+    if (!doomed.size) return
+    const home = homeOfList(listId)
+    await sync.deleteAndEnqueue(
+      'todo',
+      [...doomed].map(({ rkey, value }) => ({ home, rkey, value })),
+    )
+    const removed = new Set([...doomed].map((x) => x.rkey))
+    todos.value = todos.value.filter((x) => !removed.has(x.rkey))
   }
 
   async function doAddList(name: string): Promise<string | null> {

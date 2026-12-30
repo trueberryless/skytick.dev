@@ -61,7 +61,9 @@ describe('retryAfterMs', () => {
 
   it('honours retry-after and ratelimit-reset headers', () => {
     expect(retryAfterMs({ status: 429, headers: { 'retry-after': '3' } })).toBe(3000)
+    expect(retryAfterMs({ status: 429, headers: new Headers({ 'Retry-After': '3' }) })).toBe(3000)
     vi.spyOn(Date, 'now').mockReturnValue(1_000_000)
+    expect(retryAfterMs({ status: 429, headers: new Headers({ 'RateLimit-Reset': '1005' }) })).toBe(5000)
     expect(retryAfterMs({ status: 429, headers: { 'ratelimit-reset': '1005' } })).toBe(5000)
     expect(retryAfterMs({ status: 429, headers: { 'ratelimit-reset': '1' } })).toBe(1000)
   })

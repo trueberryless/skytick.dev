@@ -103,8 +103,31 @@ export async function createLexSpaceBackend(session: Agent): Promise<SharedBacke
       for await (const member of policy.members()) out.push({ did: member.did, write: member.write !== false })
       return out
     },
+    async page(ref, collection, cursor) {
+      try {
+        const { body } = await open(ref).listRecords({
+          collection: SHARED_NSIDS[collection] as never,
+          cursor,
+          limit: PAGE_LIMIT,
+        })
+        return { cursor: body.cursor, records: body.records.map(({ rkey, value }) => ({ rkey, value })) }
+      } catch (err) {
+        if (MISSING_ERRORS.has((err as { error?: unknown }).error)) return { records: [] }
+        throw err
+      }
+    },
     async put(ref, collection, rkey, value) {
       await open(ref).putRecord({ ...(value as object), $type: SHARED_NSIDS[collection] } as never, rkey)
+    },
+    async putMany(ref, writes) {
+      await open(ref).applyWrites(() =>
+        writes.map(({ collection, exists, rkey, value }) => ({
+          $type: `com.atproto.space.applyWrites#${exists ? 'update' : 'create'}` as const,
+          collection: SHARED_NSIDS[collection] as never,
+          rkey,
+          value: { ...(value as object), $type: SHARED_NSIDS[collection] } as never,
+        })),
+      )
     },
     async read(ref) {
       const space = open(ref)

@@ -259,6 +259,39 @@ describe.each(['private', 'public'] as const)('clearing completed tasks of a %s 
     expect(repo.todo.rows.size).toBe(0)
   })
 
+  it('deletes the rest when one record cannot be looked up', async () => {
+    const { addDone, list, repo, sync, todos } = await setup(visibility)
+    await addDone(20)
+    repo.todo.page.mockRejectedValue(rejection(500, 'broken listing'))
+    const get = repo.todo.get.getMockImplementation()!
+    repo.todo.get.mockImplementation(async (rkey) => {
+      if (rkey === 't00003') throw rejection(502, 'broken lookup')
+      return get(rkey)
+    })
+    await todos.clearDone(list)
+    await sync.flush()
+
+    expect([...repo.todo.rows.keys()]).toEqual(['t00003'])
+    expect((await getDb().outbox.toArray()).map((op) => op.rkey)).toEqual(['t00003'])
+    expect(sync.syncError.value).toContain('broken lookup')
+  })
+
+  it('stops looking up records at a rate limit', async () => {
+    const { addDone, list, repo, sync, todos } = await setup(visibility)
+    await addDone(30)
+    repo.todo.page.mockRejectedValue(rejection(500, 'broken listing'))
+    repo.todo.get
+      .mockRejectedValueOnce(rejection(502, 'broken lookup'))
+      .mockRejectedValueOnce(rejection(429, 'Rate Limit Exceeded'))
+    await todos.clearDone(list)
+    await sync.flush()
+
+    expect(repo.todo.get).toHaveBeenCalledTimes(10)
+    expect(repo.batch).not.toHaveBeenCalled()
+    expect(await getDb().outbox.count()).toBe(30)
+    expect(sync.syncError.value).toContain('Rate Limit Exceeded')
+  })
+
   it('counts down in batches', async () => {
     const { addDone, list, sync, todos } = await setup(visibility)
     await addDone(500)

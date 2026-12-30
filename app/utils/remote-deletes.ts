@@ -62,6 +62,7 @@ export async function sendDeletes(
 ): Promise<void> {
   const ready: RemoteDelete[] = []
   const rejected: OutboxOp[] = []
+  const errors: unknown[] = []
 
   async function send(batch: RemoteDelete[]) {
     const sent = batch.map(({ op }) => op)
@@ -75,17 +76,19 @@ export async function sendDeletes(
     await handlers.settle(sent)
   }
 
-  for await (const { deletes, settled } of readDeletes(repo, ops)) {
+  for await (const { deletes, failures, settled } of readDeletes(repo, ops)) {
+    errors.push(...failures)
     if (settled.length) await handlers.settle(settled)
     ready.push(...deletes)
     while (ready.length >= size) await send(ready.splice(0, size))
   }
   if (ready.length) await send(ready)
-  if (!rejected.length) return
-
-  const smaller = Math.ceil(size / BATCH_SHRINK_FACTOR)
-  if (smaller > 1) await sendDeletes(repo, rejected, handlers, smaller)
-  else await sendEach(rejected, handlers)
+  if (rejected.length) {
+    const smaller = Math.ceil(size / BATCH_SHRINK_FACTOR)
+    if (smaller > 1) await sendDeletes(repo, rejected, handlers, smaller)
+    else await sendEach(rejected, handlers)
+  }
+  if (errors.length) throw errors[0]
 }
 
 async function sendEach(ops: OutboxOp[], { sendOne }: DeleteHandlers) {
@@ -122,10 +125,15 @@ async function* readDeletes(repo: RemoteRepo, ops: OutboxOp[]): AsyncGenerator<R
     }
     for (const rest of chunks([...unread.values()])) {
       const isListingEnough = complete && !repo.hidesInvalidRecords
-      const read = isListingEnough
-        ? rest.map((op) => ({ exists: false, op, outdated: false }))
-        : await Promise.all(rest.map((op) => readRecord(repo, op)))
-      yield sortDeletes(repo, read)
+      if (isListingEnough) {
+        yield sortDeletes(
+          repo,
+          rest.map((op) => ({ exists: false, op, outdated: false })),
+        )
+        continue
+      }
+      const { failures, records } = await readRecords(repo, rest)
+      yield { ...sortDeletes(repo, records), failures }
     }
   }
 }
@@ -134,9 +142,18 @@ async function readPage(repo: RemoteRepo, collection: CollectionName, cursor?: s
   try {
     return await repo.page(collection, cursor)
   } catch (err) {
-    if (err instanceof ValidationError) return null
+    if (err instanceof ValidationError || isRejected(err)) return null
     throw err
   }
+}
+
+async function readRecords(repo: RemoteRepo, ops: OutboxOp[]) {
+  const results = await Promise.allSettled(ops.map((op) => readRecord(repo, op)))
+  const records = results.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []))
+  const failures = results.flatMap((result) => (result.status === 'rejected' ? [result.reason as unknown] : []))
+  const rateLimit = failures.find((err) => retryAfterMs(err) !== null)
+  if (rateLimit) throw rateLimit
+  return { failures, records }
 }
 
 async function readRecord(repo: RemoteRepo, op: OutboxOp): Promise<ReadRecord> {
@@ -156,7 +173,7 @@ function sortDeletes(repo: RemoteRepo, records: ReadRecord[]): ReadDeletes {
     if (outdated || (!exists && !repo.keepsDeletedCopies)) settled.push(op)
     else deletes.push({ exists, op })
   }
-  return { deletes, settled }
+  return { deletes, failures: [], settled }
 }
 
 function isRejected(err: unknown): boolean {
@@ -171,5 +188,6 @@ interface ReadRecord {
 
 interface ReadDeletes {
   deletes: RemoteDelete[]
+  failures: unknown[]
   settled: OutboxOp[]
 }

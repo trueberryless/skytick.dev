@@ -18,7 +18,6 @@ const {
   updateTodo,
   removeTodo,
   toggleTodo,
-  addTodo,
   addRule,
   updateRule,
   setParent,
@@ -51,7 +50,8 @@ const linkError = ref(false)
 const reminderOn = ref(false)
 const remindDay = ref('')
 const remindHour = ref(9)
-const subtask = ref('')
+const subtaskInput = ref<HTMLInputElement | null>(null)
+const subtaskRow = ref<HTMLElement | null>(null)
 
 const rule = computed(() => rules.value.find((r) => r.rkey === row.value?.value.recurrence) ?? null)
 const ruleModel = computed<RuleInput | null>({
@@ -101,6 +101,21 @@ const parentModel = computed({
   get: () => row.value?.value.parent ?? '',
   set: (value: string) => row.value && void setParent(row.value.rkey, value || null),
 })
+const {
+  discard: discardSubtask,
+  hasText: hasSubtask,
+  leave: leaveSubtask,
+  submit: addSubtask,
+  text: subtask,
+} = useTaskDraft({
+  optionsFor: (target) => ({ ...target }),
+  root: subtaskRow,
+  target: () => ({ listId: row.value?.value.list ?? '', parent: row.value?.rkey }),
+})
+watch(open, (isOpen) => {
+  if (!isOpen) leaveSubtask()
+})
+
 async function openAsList() {
   const task = row.value
   if (!task) return
@@ -193,16 +208,15 @@ async function applyRule(value: RuleInput | null) {
   await updateTodo(task.rkey, { recurrence: rkey, occurrenceOn: startOn, dueOn: startOn })
 }
 
-async function addSubtask() {
-  if (!row.value || !subtask.value.trim()) return
-  const text = subtask.value
-  subtask.value = ''
-  await addTodo(text, { listId: row.value.value.list, parent: row.value.rkey })
+function addSubtaskOrFocus() {
+  subtaskInput.value?.focus()
+  void addSubtask()
 }
 
 async function remove() {
   const task = row.value
   if (!task) return
+  discardSubtask()
   openRkey.value = null
   await removeTodo(task.rkey)
   toast.add({
@@ -373,19 +387,28 @@ async function remove() {
                 </button>
               </li>
             </ul>
-            <div class="flex items-center gap-3">
-              <span class="grid size-5 shrink-0 place-items-center" aria-hidden="true">
-                <UIcon name="i-lucide-plus" class="text-muted size-4" />
-              </span>
+            <div ref="subtaskRow" class="flex items-center gap-3">
+              <button
+                type="button"
+                class="composer-icon"
+                :class="{ 'composer-icon-ready': hasSubtask }"
+                :aria-label="$t('details.addSubtask')"
+                @click="addSubtaskOrFocus"
+                @mousedown.prevent
+              >
+                <UIcon name="i-lucide-plus" class="size-4" aria-hidden="true" />
+              </button>
               <input
-                v-model="subtask"
+                ref="subtaskInput"
+                :value="subtask"
                 type="text"
                 maxlength="500"
                 enterkeyhint="done"
                 class="details-input"
                 :placeholder="$t('details.addSubtask')"
                 :aria-label="$t('details.addSubtask')"
-                @keydown.enter.prevent="addSubtask"
+                @input="subtask = ($event.target as HTMLInputElement).value"
+                @keydown.enter.prevent="!$event.isComposing && addSubtask()"
               />
             </div>
             <button type="button" class="details-open-list" @click="openAsList">

@@ -140,6 +140,7 @@
   },
   "todo": {
     "add": "Dodaj zadanie…",
+    "added": "Zadanie dodane",
     "markDone": "Oznacz „{text}” jako wykonane",
     "markOpen": "Oznacz „{text}” jako niewykonane",
     "empty": "Jeszcze brak zadań",

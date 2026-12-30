@@ -140,6 +140,7 @@
   },
   "todo": {
     "add": "Legg til en oppgave…",
+    "added": "Oppgaven ble lagt til",
     "markDone": "Merk «{text}» som ferdig",
     "markOpen": "Merk «{text}» som ikke ferdig",
     "empty": "Ingen oppgaver ennå",

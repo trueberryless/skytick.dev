@@ -140,6 +140,7 @@
   },
   "todo": {
     "add": "Přidat úkol…",
+    "added": "Úkol přidán",
     "markDone": "Označit „{text}“ jako hotové",
     "markOpen": "Označit „{text}“ jako nehotové",
     "empty": "Zatím žádné úkoly",

@@ -140,6 +140,7 @@
   },
   "todo": {
     "add": "Afegeix una tasca…",
+    "added": "Tasca afegida",
     "markDone": "Marca «{text}» com a feta",
     "markOpen": "Marca «{text}» com a no feta",
     "empty": "Encara no hi ha tasques",

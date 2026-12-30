@@ -140,6 +140,7 @@
   },
   "todo": {
     "add": "Add a task…",
+    "added": "Task added",
     "markDone": "Mark “{text}” as done",
     "markOpen": "Mark “{text}” as not done",
     "empty": "No tasks yet",

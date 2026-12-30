@@ -140,6 +140,7 @@
   },
   "todo": {
     "add": "Lägg till en uppgift…",
+    "added": "Uppgiften lades till",
     "markDone": "Markera ”{text}” som klar",
     "markOpen": "Markera ”{text}” som inte klar",
     "empty": "Inga uppgifter än",

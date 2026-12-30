@@ -11,7 +11,7 @@ const { compact = false, labelled = false } = defineProps<{ compact?: boolean; l
 const { t } = useI18n()
 const { current } = useLocale()
 
-const open = ref(false)
+const open = defineModel<boolean>('open', { default: false })
 const freq = ref<Freq>('daily')
 const interval = ref(1)
 const weekdays = ref<number[]>([new Date().getDay()])

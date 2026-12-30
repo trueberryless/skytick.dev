@@ -2,6 +2,7 @@ import { dayKey } from '~/utils/day'
 
 export default defineNuxtPlugin(() => {
   const { load, runRecurrence } = useTodos()
+  const { addParkedDrafts } = useAutoAdd()
   let today = dayKey(new Date())
 
   function rollover() {
@@ -11,7 +12,7 @@ export default defineNuxtPlugin(() => {
     void runRecurrence()
   }
 
-  void load()
+  void load().then(addParkedDrafts)
   useEventListener(document, 'visibilitychange', () => {
     if (document.visibilityState === 'visible') rollover()
   })

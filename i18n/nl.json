@@ -417,7 +417,7 @@
     "s6Title": "Analyse",
     "s6Body": "Skytick wordt geleverd zonder tracking of advertenties van derden.",
     "s7Title": "Herinneringen",
-    "s7Body": "Als je een herinnering bij een taak instelt, slaat de server van Skytick op Netlify het pushadres van je apparaat, de tekst van de taak en het tijdstip van de herinnering op totdat de herinnering is verzonden, en verwijdert die daarna. Als je de herinnering verwijdert, de taak voltooit of uitlogt, worden ze ook verwijderd. Er worden geen andere taakgegevens verzonden."
+    "s7Body": "Als je een herinnering bij een taak instelt, slaat de server van Skytick op Netlify het pushadres van je apparaat, de tekst van de taak en het tijdstip van de herinnering op totdat de herinnering is verzonden, en verwijdert die daarna. Als je de herinnering verwijdert, de taak voltooit of uitlogt, worden ze ook verwijderd. Er worden geen andere taakgegevens verzonden. Om misbruik te voorkomen bewaart de server ook minder dan een uur een hash van je IP-adres, om te tellen hoe vaak herinneringen worden opgeslagen."
   },
   "translations": {
     "title": "Vertalingen en AI",

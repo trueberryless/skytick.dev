@@ -417,7 +417,7 @@
     "s6Title": "Analytika",
     "s6Body": "Skytick neobsahuje sledování třetích stran ani reklamy.",
     "s7Title": "Připomenutí",
-    "s7Body": "Pokud u úkolu nastavíte připomenutí, server Skytick na Netlify uloží push adresu vašeho zařízení, text úkolu a čas připomenutí, dokud se připomenutí neodešle, a poté je smaže. Odstraněním připomenutí, dokončením úkolu nebo odhlášením se také smažou. Žádná jiná data úkolů se neodesílají."
+    "s7Body": "Pokud u úkolu nastavíte připomenutí, server Skytick na Netlify uloží push adresu vašeho zařízení, text úkolu a čas připomenutí, dokud se připomenutí neodešle, a poté je smaže. Odstraněním připomenutí, dokončením úkolu nebo odhlášením se také smažou. Žádná jiná data úkolů se neodesílají. Aby se zabránilo zneužití, server také po dobu kratší než hodinu uchovává hash vaší IP adresy a počítá, jak často se připomenutí ukládají."
   },
   "translations": {
     "title": "Překlady a AI",

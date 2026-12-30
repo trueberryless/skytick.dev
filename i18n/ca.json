@@ -417,7 +417,7 @@
     "s6Title": "Analítiques",
     "s6Body": "Skytick no inclou seguiment ni publicitat de tercers.",
     "s7Title": "Recordatoris",
-    "s7Body": "Si estableixes un recordatori en una tasca, el servidor de Skytick a Netlify desa l'adreça push del teu dispositiu, el text de la tasca i l'hora del recordatori fins que s'hagi enviat, i després els elimina. Treure el recordatori, completar la tasca o tancar la sessió també els elimina. No s'envia cap altra dada de la tasca."
+    "s7Body": "Si estableixes un recordatori en una tasca, el servidor de Skytick a Netlify desa l'adreça push del teu dispositiu, el text de la tasca i l'hora del recordatori fins que s'hagi enviat, i després els elimina. Treure el recordatori, completar la tasca o tancar la sessió també els elimina. No s'envia cap altra dada de la tasca. Per evitar abusos, el servidor també conserva un resum xifrat (hash) de la teva adreça IP durant menys d'una hora per comptar la freqüència amb què es desen recordatoris."
   },
   "translations": {
     "title": "Traduccions i IA",

@@ -417,7 +417,7 @@
     "s6Title": "Analíticas",
     "s6Body": "Skytick se distribuye sin rastreo ni publicidad de terceros.",
     "s7Title": "Recordatorios",
-    "s7Body": "Si estableces un recordatorio en una tarea, el servidor de Skytick en Netlify guarda la dirección push de tu dispositivo, el texto de la tarea y la hora del recordatorio hasta que se envíe y luego los elimina. Quitar el recordatorio, completar la tarea o cerrar sesión también los elimina. No se envía ningún otro dato de la tarea."
+    "s7Body": "Si estableces un recordatorio en una tarea, el servidor de Skytick en Netlify guarda la dirección push de tu dispositivo, el texto de la tarea y la hora del recordatorio hasta que se envíe y luego los elimina. Quitar el recordatorio, completar la tarea o cerrar sesión también los elimina. No se envía ningún otro dato de la tarea. Para evitar abusos, el servidor también conserva un hash de tu dirección IP durante menos de una hora para contar con qué frecuencia se guardan recordatorios."
   },
   "translations": {
     "title": "Traducciones e IA",

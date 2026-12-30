@@ -417,7 +417,7 @@
     "s6Title": "Statistiques",
     "s6Body": "Skytick est livré sans suivi ni publicité de tiers.",
     "s7Title": "Rappels",
-    "s7Body": "Si vous définissez un rappel sur une tâche, le serveur de Skytick sur Netlify stocke l'adresse push de votre appareil, le texte de la tâche et l'heure du rappel jusqu'à l'envoi du rappel, puis les supprime. Supprimer le rappel, terminer la tâche ou vous déconnecter les supprime également. Aucune autre donnée de tâche n'est envoyée."
+    "s7Body": "Si vous définissez un rappel sur une tâche, le serveur de Skytick sur Netlify stocke l'adresse push de votre appareil, le texte de la tâche et l'heure du rappel jusqu'à l'envoi du rappel, puis les supprime. Supprimer le rappel, terminer la tâche ou vous déconnecter les supprime également. Aucune autre donnée de tâche n'est envoyée. Pour éviter les abus, le serveur conserve aussi pendant moins d'une heure une empreinte (hash) de votre adresse IP afin de compter la fréquence d'enregistrement des rappels."
   },
   "translations": {
     "title": "Traductions et IA",

@@ -1,6 +1,12 @@
+import type { Context } from '@netlify/functions'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const blobs = vi.hoisted(() => {
+  interface Condition {
+    onlyIfMatch?: string
+    onlyIfNew?: boolean
+  }
+
   function createStore() {
     const data = new Map<string, unknown>()
     return {
@@ -17,21 +23,34 @@ const blobs = vi.hoisted(() => {
       set: vi.fn(async (key: string, value: string) => void data.set(key, value)),
       setJSON: vi.fn(async (key: string, value: unknown) => void data.set(key, value)),
       delete: vi.fn(async (key: string) => void data.delete(key)),
+      getWithMetadata: vi.fn(async (key: string) =>
+        data.has(key) ? { data: data.get(key), etag: String(data.get(key)) } : null,
+      ),
     }
   }
   const reminders = createStore()
   const due = createStore()
-  return { data: reminders.data, store: reminders, due, stores: { reminders, 'reminders-due': due } }
+  const limits = createStore()
+  limits.setJSON.mockImplementation(async (key: string, value: unknown, condition?: Condition) => {
+    const current = limits.data.get(key)
+    const modified = condition?.onlyIfNew ? current === undefined : String(current) === condition?.onlyIfMatch
+    if (modified) limits.data.set(key, value)
+    return { modified } as never
+  })
+  const stores = { reminders, 'reminders-due': due, 'reminders-limits': limits }
+  return { data: reminders.data, store: reminders, due, limits, stores }
 })
 
 const push = vi.hoisted(() => ({ setVapidDetails: vi.fn(), sendNotification: vi.fn() }))
 
 vi.mock('@netlify/blobs', () => ({
-  getStore: (name: keyof typeof blobs.stores) => blobs.stores[name],
+  getStore: (input: keyof typeof blobs.stores | { name: keyof typeof blobs.stores }) =>
+    blobs.stores[typeof input === 'string' ? input : input.name],
 }))
 vi.mock('web-push', () => ({ default: push }))
 
 import remindersFn from '../../netlify/functions/reminders.mts'
+import { isRateLimited, pruneRateLimits, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_MS } from '../../netlify/lib/rate-limit'
 import sendFn, { config } from '../../netlify/functions/reminders-send.mts'
 import {
   endpointHash,
@@ -139,12 +158,16 @@ describe('reminders function', () => {
   beforeEach(() => {
     blobs.data.clear()
     blobs.due.data.clear()
+    blobs.limits.data.clear()
     vi.stubEnv('VAPID_PUBLIC_KEY', 'pub')
   })
+
+  const context = { ip: '203.0.113.7' } as Context
 
   const call = (method: string, body?: unknown) =>
     remindersFn(
       new Request('https://x.test/api', { method, body: body === undefined ? undefined : JSON.stringify(body) }),
+      context,
     )
 
   it('is unavailable without keys', async () => {
@@ -181,7 +204,9 @@ describe('reminders function', () => {
 
   it('rejects invalid bodies', async () => {
     expect((await call('PUT', { nope: 1 })).status).toBe(400)
-    expect((await remindersFn(new Request('https://x.test', { method: 'PUT', body: 'not json' }))).status).toBe(400)
+    expect(
+      (await remindersFn(new Request('https://x.test', { method: 'PUT', body: 'not json' }), context)).status,
+    ).toBe(400)
   })
 
   it('deletes all reminders of an endpoint', async () => {
@@ -190,6 +215,15 @@ describe('reminders function', () => {
     expect((await call('DELETE', { endpoint: ENDPOINT })).status).toBe(204)
     expect([...blobs.data.keys()]).toEqual([reminderKey('https://other.example', 'zz')])
     expect((await call('DELETE', {})).status).toBe(400)
+  })
+
+  it('limits how often one address can store reminders', async () => {
+    for (let i = 0; i < RATE_LIMIT_MAX; i++) expect((await call('PUT', valid)).status).toBe(204)
+    expect((await call('PUT', valid)).status).toBe(429)
+    expect((await call('DELETE', { endpoint: ENDPOINT })).status).toBe(204)
+    const other = { ip: '203.0.113.8' } as Context
+    const request = new Request('https://x.test/api', { method: 'PUT', body: JSON.stringify(valid) })
+    expect((await remindersFn(request, other)).status).toBe(204)
   })
 
   it('rejects other methods', async () => {
@@ -304,6 +338,31 @@ describe('sendDueReminders', () => {
     expect(await sendDueReminders(now)).toEqual({ sent: 0, expired: 0, gone: 0 })
     expect(push.sendNotification).not.toHaveBeenCalled()
     expect(blobs.due.data.size).toBe(2)
+  })
+})
+
+describe('isRateLimited', () => {
+  beforeEach(() => blobs.limits.data.clear())
+
+  it('starts over in the next window and does not store the address', async () => {
+    const later = new Date(now.getTime() + RATE_LIMIT_WINDOW_MS)
+    for (let i = 0; i < RATE_LIMIT_MAX; i++) await isRateLimited('203.0.113.7', now)
+    expect(await isRateLimited('203.0.113.7', now)).toBe(true)
+    expect(await isRateLimited('203.0.113.7', later)).toBe(false)
+    expect([...blobs.limits.data.keys()].join()).not.toContain('203.0.113.7')
+    await pruneRateLimits(later)
+    expect([...blobs.limits.data.values()]).toEqual([1])
+  })
+
+  it('counts again when another instance wrote first', async () => {
+    blobs.limits.setJSON.mockResolvedValueOnce({ modified: false } as never)
+    expect(await isRateLimited('203.0.113.7', now)).toBe(false)
+    expect([...blobs.limits.data.values()]).toEqual([1])
+  })
+
+  it('limits an address that keeps losing the write', async () => {
+    for (let i = 0; i < 5; i++) blobs.limits.setJSON.mockResolvedValueOnce({ modified: false } as never)
+    expect(await isRateLimited('203.0.113.7', now)).toBe(true)
   })
 })
 

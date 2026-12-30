@@ -417,7 +417,7 @@
     "s6Title": "Analyse",
     "s6Body": "Skytick kommt ohne Tracking oder Werbung von Dritten aus.",
     "s7Title": "Erinnerungen",
-    "s7Body": "Wenn du für eine Aufgabe eine Erinnerung festlegst, speichert der Skytick-Server bei Netlify die Push-Adresse deines Geräts, den Aufgabentext und den Zeitpunkt der Erinnerung, bis die Erinnerung gesendet wurde, und löscht sie dann. Entfernst du die Erinnerung, erledigst die Aufgabe oder meldest dich ab, werden sie ebenfalls gelöscht. Es werden keine weiteren Aufgabendaten gesendet."
+    "s7Body": "Wenn du für eine Aufgabe eine Erinnerung festlegst, speichert der Skytick-Server bei Netlify die Push-Adresse deines Geräts, den Aufgabentext und den Zeitpunkt der Erinnerung, bis die Erinnerung gesendet wurde, und löscht sie dann. Entfernst du die Erinnerung, erledigst die Aufgabe oder meldest dich ab, werden sie ebenfalls gelöscht. Es werden keine weiteren Aufgabendaten gesendet. Um Missbrauch zu verhindern, bewahrt der Server außerdem weniger als eine Stunde lang einen Hash deiner IP-Adresse auf, um zu zählen, wie oft Erinnerungen gespeichert werden."
   },
   "translations": {
     "title": "Übersetzungen & KI",

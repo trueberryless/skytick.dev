@@ -417,7 +417,7 @@
     "s6Title": "Analitik",
     "s6Body": "Skytick tidak disertakan dengan penjejakan atau pengiklanan pihak ketiga.",
     "s7Title": "Peringatan",
-    "s7Body": "Jika anda menetapkan peringatan pada sesuatu tugasan, pelayan Skytick di Netlify menyimpan alamat tolak peranti anda, teks tugasan dan masa peringatan sehingga peringatan dihantar, kemudian memadamkannya. Mengalih keluar peringatan, melengkapkan tugasan atau log keluar juga memadamkannya. Tiada data tugasan lain dihantar."
+    "s7Body": "Jika anda menetapkan peringatan pada sesuatu tugasan, pelayan Skytick di Netlify menyimpan alamat tolak peranti anda, teks tugasan dan masa peringatan sehingga peringatan dihantar, kemudian memadamkannya. Mengalih keluar peringatan, melengkapkan tugasan atau log keluar juga memadamkannya. Tiada data tugasan lain dihantar. Bagi mengelakkan penyalahgunaan, pelayan juga menyimpan cincangan alamat IP anda selama kurang daripada sejam untuk mengira kekerapan peringatan disimpan."
   },
   "translations": {
     "title": "Terjemahan & AI",

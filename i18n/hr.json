@@ -417,7 +417,7 @@
     "s6Title": "Analitika",
     "s6Body": "Skytick dolazi bez praćenja trećih strana i oglasa.",
     "s7Title": "Podsjetnici",
-    "s7Body": "Ako postavite podsjetnik za zadatak, Skytickov poslužitelj na Netlifyju pohranjuje push adresu vašeg uređaja, tekst zadatka i vrijeme podsjetnika dok podsjetnik ne bude poslan, a zatim ih briše. Uklanjanje podsjetnika, dovršavanje zadatka ili odjava također ih uklanjaju. Ostali podaci o zadacima ne šalju se."
+    "s7Body": "Ako postavite podsjetnik za zadatak, Skytickov poslužitelj na Netlifyju pohranjuje push adresu vašeg uređaja, tekst zadatka i vrijeme podsjetnika dok podsjetnik ne bude poslan, a zatim ih briše. Uklanjanje podsjetnika, dovršavanje zadatka ili odjava također ih uklanjaju. Ostali podaci o zadacima ne šalju se. Radi sprječavanja zlouporabe, poslužitelj manje od sat vremena čuva i hash vaše IP adrese kako bi brojao koliko se često podsjetnici spremaju."
   },
   "translations": {
     "title": "Prijevodi i AI",

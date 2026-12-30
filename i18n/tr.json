@@ -417,7 +417,7 @@
     "s6Title": "Analitik",
     "s6Body": "Skytick, üçüncü taraf izleme veya reklam olmadan sunulur.",
     "s7Title": "Hatırlatıcılar",
-    "s7Body": "Bir göreve hatırlatıcı eklerseniz Skytick'in Netlify üzerindeki sunucusu cihazınızın push adresini, görev metnini ve hatırlatma zamanını hatırlatıcı gönderilene kadar saklar, ardından siler. Hatırlatıcıyı kaldırmak, görevi tamamlamak veya çıkış yapmak da bunları siler. Başka hiçbir görev verisi gönderilmez."
+    "s7Body": "Bir göreve hatırlatıcı eklerseniz Skytick'in Netlify üzerindeki sunucusu cihazınızın push adresini, görev metnini ve hatırlatma zamanını hatırlatıcı gönderilene kadar saklar, ardından siler. Hatırlatıcıyı kaldırmak, görevi tamamlamak veya çıkış yapmak da bunları siler. Başka hiçbir görev verisi gönderilmez. Kötüye kullanımı önlemek için sunucu, hatırlatıcıların ne sıklıkla kaydedildiğini saymak amacıyla IP adresinizin bir özetini (hash) bir saatten kısa süre saklar."
   },
   "translations": {
     "title": "Çeviriler ve AI",

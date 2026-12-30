@@ -417,7 +417,7 @@
     "s6Title": "Uchanganuzi",
     "s6Body": "Skytick inakuja bila ufuatiliaji au matangazo ya wahusika wengine.",
     "s7Title": "Vikumbusho",
-    "s7Body": "Ukiweka kikumbusho kwenye kazi, seva ya Skytick kwenye Netlify huhifadhi anwani ya push ya kifaa chako, maandishi ya kazi na saa ya kikumbusho hadi kikumbusho kitakapotumwa, kisha huvifuta. Kuondoa kikumbusho, kukamilisha kazi au kutoka pia huvifuta. Hakuna data nyingine ya kazi inayotumwa."
+    "s7Body": "Ukiweka kikumbusho kwenye kazi, seva ya Skytick kwenye Netlify huhifadhi anwani ya push ya kifaa chako, maandishi ya kazi na saa ya kikumbusho hadi kikumbusho kitakapotumwa, kisha huvifuta. Kuondoa kikumbusho, kukamilisha kazi au kutoka pia huvifuta. Hakuna data nyingine ya kazi inayotumwa. Ili kuzuia matumizi mabaya, seva pia huhifadhi hash ya anwani yako ya IP kwa chini ya saa moja ili kuhesabu ni mara ngapi vikumbusho vinahifadhiwa."
   },
   "translations": {
     "title": "Tafsiri na AI",

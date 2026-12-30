@@ -417,7 +417,7 @@
     "s6Title": "Analyse",
     "s6Body": "Skytick leveres uten sporing fra tredjeparter eller reklame.",
     "s7Title": "Påminnelser",
-    "s7Body": "Hvis du setter en påminnelse på en oppgave, lagrer Skyticks server på Netlify enhetens push-adresse, oppgaveteksten og påminnelsestidspunktet til påminnelsen er sendt, og sletter dem deretter. Fjerner du påminnelsen, fullfører oppgaven eller logger ut, slettes de også. Ingen andre oppgavedata sendes."
+    "s7Body": "Hvis du setter en påminnelse på en oppgave, lagrer Skyticks server på Netlify enhetens push-adresse, oppgaveteksten og påminnelsestidspunktet til påminnelsen er sendt, og sletter dem deretter. Fjerner du påminnelsen, fullfører oppgaven eller logger ut, slettes de også. Ingen andre oppgavedata sendes. For å hindre misbruk tar serveren også vare på en hash av IP-adressen din i under en time for å telle hvor ofte påminnelser lagres."
   },
   "translations": {
     "title": "Oversettelser og AI",

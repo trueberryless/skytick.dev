@@ -417,7 +417,7 @@
     "s6Title": "Analisi",
     "s6Body": "Skytick non include tracciamento o pubblicità di terze parti.",
     "s7Title": "Promemoria",
-    "s7Body": "Se imposti un promemoria su un'attività, il server di Skytick su Netlify salva l'indirizzo push del tuo dispositivo, il testo dell'attività e l'orario del promemoria fino all'invio del promemoria, poi li elimina. Anche rimuovere il promemoria, completare l'attività o disconnetterti li elimina. Non vengono inviati altri dati dell'attività."
+    "s7Body": "Se imposti un promemoria su un'attività, il server di Skytick su Netlify salva l'indirizzo push del tuo dispositivo, il testo dell'attività e l'orario del promemoria fino all'invio del promemoria, poi li elimina. Anche rimuovere il promemoria, completare l'attività o disconnetterti li elimina. Non vengono inviati altri dati dell'attività. Per evitare abusi, il server conserva anche un hash del tuo indirizzo IP per meno di un’ora, per contare quanto spesso vengono salvati i promemoria."
   },
   "translations": {
     "title": "Traduzioni e IA",

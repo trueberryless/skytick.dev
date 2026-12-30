@@ -417,7 +417,7 @@
     "s6Title": "Analityka",
     "s6Body": "Skytick nie zawiera śledzenia przez podmioty trzecie ani reklam.",
     "s7Title": "Przypomnienia",
-    "s7Body": "Jeśli ustawisz przypomnienie przy zadaniu, serwer Skytick na Netlify przechowuje adres push Twojego urządzenia, treść zadania i czas przypomnienia do momentu wysłania przypomnienia, a następnie je usuwa. Usunięcie przypomnienia, ukończenie zadania lub wylogowanie również je usuwa. Żadne inne dane zadań nie są wysyłane."
+    "s7Body": "Jeśli ustawisz przypomnienie przy zadaniu, serwer Skytick na Netlify przechowuje adres push Twojego urządzenia, treść zadania i czas przypomnienia do momentu wysłania przypomnienia, a następnie je usuwa. Usunięcie przypomnienia, ukończenie zadania lub wylogowanie również je usuwa. Żadne inne dane zadań nie są wysyłane. Aby zapobiegać nadużyciom, serwer przechowuje też przez mniej niż godzinę skrót (hash) Twojego adresu IP, aby liczyć, jak często zapisywane są przypomnienia."
   },
   "translations": {
     "title": "Tłumaczenia i AI",

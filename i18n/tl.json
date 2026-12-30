@@ -417,7 +417,7 @@
     "s6Title": "Analytics",
     "s6Body": "Walang third-party na tracking o advertising ang Skytick.",
     "s7Title": "Mga paalala",
-    "s7Body": "Kapag nagtakda ka ng paalala sa isang gawain, iniimbak ng server ng Skytick sa Netlify ang push address ng device mo, ang teksto ng gawain at ang oras ng paalala hanggang maipadala ang paalala, at pagkatapos ay binubura ang mga ito. Binubura rin ang mga ito kapag inalis mo ang paalala, tinapos ang gawain o nag-sign out ka. Walang ibang data ng gawain ang ipinapadala."
+    "s7Body": "Kapag nagtakda ka ng paalala sa isang gawain, iniimbak ng server ng Skytick sa Netlify ang push address ng device mo, ang teksto ng gawain at ang oras ng paalala hanggang maipadala ang paalala, at pagkatapos ay binubura ang mga ito. Binubura rin ang mga ito kapag inalis mo ang paalala, tinapos ang gawain o nag-sign out ka. Walang ibang data ng gawain ang ipinapadala. Para maiwasan ang pang-aabuso, nagtatago rin ang server ng hash ng IP address mo nang wala pang isang oras para mabilang kung gaano kadalas nagse-save ng mga paalala."
   },
   "translations": {
     "title": "Mga Salin at AI",

@@ -417,7 +417,7 @@
     "s6Title": "Analitik",
     "s6Body": "Skytick hadir tanpa pelacakan atau iklan pihak ketiga.",
     "s7Title": "Pengingat",
-    "s7Body": "Jika kamu mengatur pengingat pada sebuah tugas, server Skytick di Netlify menyimpan alamat push perangkatmu, teks tugas, dan waktu pengingat sampai pengingat terkirim, lalu menghapusnya. Menghapus pengingat, menyelesaikan tugas, atau keluar juga akan menghapusnya. Tidak ada data tugas lain yang dikirim."
+    "s7Body": "Jika kamu mengatur pengingat pada sebuah tugas, server Skytick di Netlify menyimpan alamat push perangkatmu, teks tugas, dan waktu pengingat sampai pengingat terkirim, lalu menghapusnya. Menghapus pengingat, menyelesaikan tugas, atau keluar juga akan menghapusnya. Tidak ada data tugas lain yang dikirim. Untuk mencegah penyalahgunaan, server juga menyimpan hash alamat IP-mu kurang dari satu jam untuk menghitung seberapa sering pengingat disimpan."
   },
   "translations": {
     "title": "Terjemahan & AI",

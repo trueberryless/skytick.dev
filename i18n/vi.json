@@ -417,7 +417,7 @@
     "s6Title": "Phân tích",
     "s6Body": "Skytick không có công cụ theo dõi hay quảng cáo của bên thứ ba.",
     "s7Title": "Lời nhắc",
-    "s7Body": "Nếu bạn đặt lời nhắc cho một công việc, máy chủ của Skytick trên Netlify sẽ lưu địa chỉ push của thiết bị, nội dung công việc và thời gian nhắc cho đến khi lời nhắc được gửi, rồi xóa chúng. Gỡ lời nhắc, hoàn thành công việc hoặc đăng xuất cũng sẽ xóa chúng. Không có dữ liệu công việc nào khác được gửi đi."
+    "s7Body": "Nếu bạn đặt lời nhắc cho một công việc, máy chủ của Skytick trên Netlify sẽ lưu địa chỉ push của thiết bị, nội dung công việc và thời gian nhắc cho đến khi lời nhắc được gửi, rồi xóa chúng. Gỡ lời nhắc, hoàn thành công việc hoặc đăng xuất cũng sẽ xóa chúng. Không có dữ liệu công việc nào khác được gửi đi. Để ngăn lạm dụng, máy chủ cũng lưu một bản băm địa chỉ IP của bạn trong chưa đến một giờ để đếm tần suất lời nhắc được lưu."
   },
   "translations": {
     "title": "Bản dịch & AI",

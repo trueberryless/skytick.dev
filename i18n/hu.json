@@ -417,7 +417,7 @@
     "s6Title": "Analitika",
     "s6Body": "A Skytick harmadik felek követése és hirdetések nélkül készül.",
     "s7Title": "Emlékeztetők",
-    "s7Body": "Ha emlékeztetőt állítasz be egy feladathoz, a Skytick Netlify-on futó szervere tárolja az eszközöd push-címét, a feladat szövegét és az emlékeztető időpontját az emlékeztető elküldéséig, majd törli őket. Az emlékeztető eltávolítása, a feladat befejezése vagy a kijelentkezés szintén törli őket. Más feladatadat nem kerül elküldésre."
+    "s7Body": "Ha emlékeztetőt állítasz be egy feladathoz, a Skytick Netlify-on futó szervere tárolja az eszközöd push-címét, a feladat szövegét és az emlékeztető időpontját az emlékeztető elküldéséig, majd törli őket. Az emlékeztető eltávolítása, a feladat befejezése vagy a kijelentkezés szintén törli őket. Más feladatadat nem kerül elküldésre. A visszaélések megelőzése érdekében a szerver egy óránál rövidebb ideig az IP-címed hash-ét is megőrzi, hogy számolja, milyen gyakran mentenek emlékeztetőket."
   },
   "translations": {
     "title": "Fordítások és AI",

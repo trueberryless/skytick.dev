@@ -417,7 +417,7 @@
     "s6Title": "Analytiikka",
     "s6Body": "Skytick toimitetaan ilman kolmannen osapuolen seurantaa tai mainontaa.",
     "s7Title": "Muistutukset",
-    "s7Body": "Jos asetat tehtävälle muistutuksen, Skyticin palvelin Netlifyssä tallentaa laitteesi push-osoitteen, tehtävän tekstin ja muistutusajan, kunnes muistutus on lähetetty, ja poistaa ne sen jälkeen. Muistutuksen poistaminen, tehtävän suorittaminen tai uloskirjautuminen poistaa ne myös. Muita tehtävätietoja ei lähetetä."
+    "s7Body": "Jos asetat tehtävälle muistutuksen, Skyticin palvelin Netlifyssä tallentaa laitteesi push-osoitteen, tehtävän tekstin ja muistutusajan, kunnes muistutus on lähetetty, ja poistaa ne sen jälkeen. Muistutuksen poistaminen, tehtävän suorittaminen tai uloskirjautuminen poistaa ne myös. Muita tehtävätietoja ei lähetetä. Väärinkäytösten estämiseksi palvelin säilyttää alle tunnin ajan myös tiivisteen IP-osoitteestasi laskeakseen, kuinka usein muistutuksia tallennetaan."
   },
   "translations": {
     "title": "Käännökset ja tekoäly",

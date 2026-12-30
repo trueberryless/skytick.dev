@@ -24,13 +24,21 @@ export function unparkDraft(id: string): boolean {
 
 export function takeParkedDrafts(isWanted: (draft: ParkedDraft) => boolean): ParkedDraft[] {
   const taken: ParkedDraft[] = []
-  for (const key of Object.keys(localStorage).filter((name) => name.startsWith(PREFIX))) {
+  for (const key of parkedKeys()) {
     const draft = parseDraft(localStorage.getItem(key))
     if (draft && !isWanted(draft)) continue
     localStorage.removeItem(key)
     if (draft) taken.push(draft)
   }
   return taken
+}
+
+function parkedKeys(): string[] {
+  try {
+    return Object.keys(localStorage).filter((name) => name.startsWith(PREFIX))
+  } catch {
+    return []
+  }
 }
 
 function parseDraft(raw: string | null): ParkedDraft | null {

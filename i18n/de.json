@@ -413,7 +413,7 @@
     "s4Title": "Lokaler Speicher",
     "s4Body": "Für die Offline-Nutzung und bessere Geschwindigkeit speichert Skytick deine Listen, Aufgaben und wiederkehrenden Aufgaben in deinem Browser. Damit du auch ohne Verbindung angemeldet bleibst, merkt es sich außerdem die DID und den Handle deines Kontos. Kleine Einstellungen wie dein Design werden im lokalen Speicher abgelegt, und ein Cookie merkt sich, dass du die Willkommensseite gesehen hast. Diese Daten bleiben auf deinem Gerät und können jederzeit gelöscht werden.",
     "s5Title": "Hosting",
-    "s5Body": "Skytick wird bei Netlify gehostet. Die Server von Netlify sehen beim Laden der App die üblichen Anfragedaten, etwa deine IP-Adresse. Skytick sendet deine Aufgaben nicht an Netlify.",
+    "s5Body": "Skytick wird bei Netlify gehostet. Die Server von Netlify sehen beim Laden der App die üblichen Anfragedaten, etwa deine IP-Adresse. Skytick sendet eine Aufgabe nur dann an Netlify, wenn du für sie eine Erinnerung festlegst, wie unter „Erinnerungen“ beschrieben.",
     "s6Title": "Analyse",
     "s6Body": "Skytick kommt ohne Tracking oder Werbung von Dritten aus.",
     "s7Title": "Erinnerungen",

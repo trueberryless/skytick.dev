@@ -413,7 +413,7 @@
     "s4Title": "Lokalna pohrana",
     "s4Body": "Za rad izvan mreže i brzinu Skytick pohranjuje vaše popise, zadatke i ponavljajuće zadatke u vašem pregledniku. Kako biste ostali prijavljeni bez veze, pamti i DID i handle vašeg računa. Male postavke poput teme čuvaju se u lokalnoj pohrani, a kolačić pamti da ste vidjeli stranicu dobrodošlice. Ti podaci ostaju na vašem uređaju i mogu se obrisati u bilo kojem trenutku.",
     "s5Title": "Hosting",
-    "s5Body": "Skytick se hostira na Netlifyju. Netlifyjevi poslužitelji vide uobičajene podatke zahtjeva, poput vaše IP adrese, kad učitate aplikaciju. Skytick ne šalje vaše zadatke Netlifyju.",
+    "s5Body": "Skytick se hostira na Netlifyju. Netlifyjevi poslužitelji vide uobičajene podatke zahtjeva, poput vaše IP adrese, kad učitate aplikaciju. Skytick šalje zadatak Netlifyju samo ako za njega postavite podsjetnik, kako je opisano u odjeljku „Podsjetnici“.",
     "s6Title": "Analitika",
     "s6Body": "Skytick dolazi bez praćenja trećih strana i oglasa.",
     "s7Title": "Podsjetnici",

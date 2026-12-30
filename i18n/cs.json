@@ -413,7 +413,7 @@
     "s4Title": "Místní úložiště",
     "s4Body": "Pro offline použití a rychlost Skytick ukládá vaše seznamy, úkoly a opakující se úkoly ve vašem prohlížeči. Abyste zůstali přihlášeni i bez připojení, pamatuje si také DID a handle vašeho účtu. Drobná nastavení, například motiv, se ukládají do místního úložiště a cookie si pamatuje, že jste viděli úvodní stránku. Tato data zůstávají ve vašem zařízení a můžete je kdykoli vymazat.",
     "s5Title": "Hosting",
-    "s5Body": "Skytick běží na Netlify. Servery Netlify při načtení aplikace vidí obvyklé údaje o požadavku, například vaši IP adresu. Skytick na Netlify vaše úkoly neodesílá.",
+    "s5Body": "Skytick běží na Netlify. Servery Netlify při načtení aplikace vidí obvyklé údaje o požadavku, například vaši IP adresu. Skytick odešle úkol na Netlify jen tehdy, když u něj nastavíte připomenutí, jak je popsáno v části „Připomenutí“.",
     "s6Title": "Analytika",
     "s6Body": "Skytick neobsahuje sledování třetích stran ani reklamy.",
     "s7Title": "Připomenutí",

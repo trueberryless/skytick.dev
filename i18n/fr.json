@@ -413,7 +413,7 @@
     "s4Title": "Stockage local",
     "s4Body": "Pour l'usage hors ligne et la rapidité, Skytick stocke vos listes, tâches et tâches récurrentes dans votre navigateur. Pour que vous restiez connecté sans connexion, il mémorise aussi le DID et l'identifiant de votre compte. De petites préférences, comme votre thème, sont conservées dans le stockage local, et un cookie mémorise que vous avez vu la page d'accueil. Ces données restent sur votre appareil et peuvent être effacées à tout moment.",
     "s5Title": "Hébergement",
-    "s5Body": "Skytick est hébergé sur Netlify. Les serveurs de Netlify voient les données de requête habituelles, comme votre adresse IP, lorsque vous chargez l'application. Skytick n'envoie pas vos tâches à Netlify.",
+    "s5Body": "Skytick est hébergé sur Netlify. Les serveurs de Netlify voient les données de requête habituelles, comme votre adresse IP, lorsque vous chargez l'application. Skytick n'envoie une tâche à Netlify que si vous y définissez un rappel, comme expliqué dans la section « Rappels ».",
     "s6Title": "Statistiques",
     "s6Body": "Skytick est livré sans suivi ni publicité de tiers.",
     "s7Title": "Rappels",

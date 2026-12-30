@@ -413,7 +413,7 @@
     "s4Title": "Lokal lagring",
     "s4Body": "För offlineanvändning och snabbhet lagrar Skytick dina listor, uppgifter och återkommande uppgifter i din webbläsare. För att du ska förbli inloggad utan uppkoppling kommer den också ihåg ditt kontos DID och handle. Små inställningar som ditt tema sparas i lokal lagring, och en cookie kommer ihåg att du har sett välkomstsidan. Dessa data stannar på din enhet och kan rensas när som helst.",
     "s5Title": "Hosting",
-    "s5Body": "Skytick hostas på Netlify. Netlifys servrar ser vanliga förfrågningsdata, som din IP-adress, när du laddar appen. Skytick skickar inte dina uppgifter till Netlify.",
+    "s5Body": "Skytick hostas på Netlify. Netlifys servrar ser vanliga förfrågningsdata, som din IP-adress, när du laddar appen. Skytick skickar bara en uppgift till Netlify om du ställer in en påminnelse på den, vilket förklaras under Påminnelser.",
     "s6Title": "Analys",
     "s6Body": "Skytick levereras utan spårning eller reklam från tredje part.",
     "s7Title": "Påminnelser",

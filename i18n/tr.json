@@ -413,7 +413,7 @@
     "s4Title": "Yerel depolama",
     "s4Body": "Çevrimdışı kullanım ve hız için Skytick listelerinizi, görevlerinizi ve tekrarlanan görevlerinizi tarayıcınızda saklar. Bağlantı olmadan da oturumunuz açık kalsın diye hesabınızın DID'ini ve kullanıcı adını da hatırlar. Temanız gibi küçük tercihler yerel depolamada tutulur ve bir çerez, karşılama sayfasını gördüğünüzü hatırlar. Bu veriler cihazınızda kalır ve istediğiniz zaman temizlenebilir.",
     "s5Title": "Barındırma",
-    "s5Body": "Skytick, Netlify üzerinde barındırılır. Uygulamayı yüklediğinizde Netlify'ın sunucuları IP adresiniz gibi olağan istek verilerini görür. Skytick görevlerinizi Netlify'a göndermez.",
+    "s5Body": "Skytick, Netlify üzerinde barındırılır. Uygulamayı yüklediğinizde Netlify'ın sunucuları IP adresiniz gibi olağan istek verilerini görür. Skytick bir görevi Netlify'a yalnızca o göreve hatırlatıcı eklerseniz gönderir; ayrıntılar Hatırlatıcılar bölümünde.",
     "s6Title": "Analitik",
     "s6Body": "Skytick, üçüncü taraf izleme veya reklam olmadan sunulur.",
     "s7Title": "Hatırlatıcılar",

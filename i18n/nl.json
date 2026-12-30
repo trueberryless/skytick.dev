@@ -413,7 +413,7 @@
     "s4Title": "Lokale opslag",
     "s4Body": "Voor offline gebruik en snelheid slaat Skytick je lijsten, taken en terugkerende taken op in je browser. Zodat je zonder verbinding ingelogd blijft, onthoudt het ook de DID en handle van je account. Kleine voorkeuren zoals je thema worden in de lokale opslag bewaard en een cookie onthoudt dat je de welkomstpagina hebt gezien. Deze gegevens blijven op je apparaat en kunnen op elk moment worden gewist.",
     "s5Title": "Hosting",
-    "s5Body": "Skytick wordt gehost op Netlify. De servers van Netlify zien de gebruikelijke verzoekgegevens, zoals je IP-adres, wanneer je de app laadt. Skytick stuurt je taken niet naar Netlify.",
+    "s5Body": "Skytick wordt gehost op Netlify. De servers van Netlify zien de gebruikelijke verzoekgegevens, zoals je IP-adres, wanneer je de app laadt. Skytick stuurt een taak alleen naar Netlify als je er een herinnering bij instelt, zoals uitgelegd onder Herinneringen.",
     "s6Title": "Analyse",
     "s6Body": "Skytick wordt geleverd zonder tracking of advertenties van derden.",
     "s7Title": "Herinneringen",

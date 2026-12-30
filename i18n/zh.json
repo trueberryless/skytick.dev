@@ -413,7 +413,7 @@
     "s4Title": "本地存储",
     "s4Body": "为了支持离线使用并提升速度，Skytick 会把你的列表、任务和重复任务存储在浏览器中。为了让你在无网络时仍保持登录状态，它还会记住你账号的 DID 和用户名。主题等小型偏好设置保存在本地存储中，并通过一个 Cookie 记住你已看过欢迎页。这些数据只留在你的设备上，可随时清除。",
     "s5Title": "托管",
-    "s5Body": "Skytick 托管在 Netlify 上。你加载应用时，Netlify 的服务器会看到常规的请求数据，例如你的 IP 地址。Skytick 不会把你的任务发送给 Netlify。",
+    "s5Body": "Skytick 托管在 Netlify 上。你加载应用时，Netlify 的服务器会看到常规的请求数据，例如你的 IP 地址。只有当你为某个任务设置提醒时，Skytick 才会把它发送给 Netlify，详见“提醒”部分。",
     "s6Title": "统计分析",
     "s6Body": "Skytick 不含第三方跟踪或广告。",
     "s7Title": "提醒",

@@ -413,7 +413,7 @@
     "s4Title": "Armazenamento local",
     "s4Body": "Para uso offline e rapidez, o Skytick guarda as tuas listas, tarefas e tarefas recorrentes no teu navegador. Para manteres a sessão iniciada sem ligação, também memoriza o DID e o handle da tua conta. Pequenas preferências, como o teu tema, ficam no armazenamento local, e um cookie memoriza que viste a página de boas-vindas. Estes dados permanecem no teu dispositivo e podem ser apagados a qualquer momento.",
     "s5Title": "Alojamento",
-    "s5Body": "O Skytick está alojado na Netlify. Os servidores da Netlify veem os dados habituais do pedido, como o teu endereço IP, quando carregas a aplicação. O Skytick não envia as tuas tarefas para a Netlify.",
+    "s5Body": "O Skytick está alojado na Netlify. Os servidores da Netlify veem os dados habituais do pedido, como o teu endereço IP, quando carregas a aplicação. O Skytick só envia uma tarefa para a Netlify se definires um lembrete nela, como explicado na secção «Lembretes».",
     "s6Title": "Estatísticas",
     "s6Body": "O Skytick não inclui rastreamento nem publicidade de terceiros.",
     "s7Title": "Lembretes",

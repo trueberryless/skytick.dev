@@ -413,7 +413,7 @@
     "s4Title": "Emmagatzematge local",
     "s4Body": "Per a l'ús sense connexió i la rapidesa, Skytick desa les teves llistes, tasques i tasques recurrents al navegador. Perquè mantinguis la sessió iniciada sense connexió, també recorda el DID i el handle del teu compte. Petites preferències, com el tema, es guarden a l'emmagatzematge local, i una galeta recorda que has vist la pàgina de benvinguda. Aquestes dades es queden al teu dispositiu i es poden esborrar en qualsevol moment.",
     "s5Title": "Allotjament",
-    "s5Body": "Skytick està allotjat a Netlify. Els servidors de Netlify veuen les dades habituals de la sol·licitud, com la teva adreça IP, quan carregues l'aplicació. Skytick no envia les teves tasques a Netlify.",
+    "s5Body": "Skytick està allotjat a Netlify. Els servidors de Netlify veuen les dades habituals de la sol·licitud, com la teva adreça IP, quan carregues l'aplicació. Skytick només envia una tasca a Netlify si hi estableixes un recordatori, tal com s'explica a l'apartat «Recordatoris».",
     "s6Title": "Analítiques",
     "s6Body": "Skytick no inclou seguiment ni publicitat de tercers.",
     "s7Title": "Recordatoris",

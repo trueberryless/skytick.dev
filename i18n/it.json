@@ -413,7 +413,7 @@
     "s4Title": "Archiviazione locale",
     "s4Body": "Per l'uso offline e la velocità, Skytick salva le tue liste, attività e attività ricorrenti nel tuo browser. Per mantenerti connesso anche senza rete, ricorda anche il DID e l'handle del tuo account. Piccole preferenze come il tema sono conservate nell'archiviazione locale e un cookie ricorda che hai visto la pagina di benvenuto. Questi dati restano sul tuo dispositivo e possono essere cancellati in qualsiasi momento.",
     "s5Title": "Hosting",
-    "s5Body": "Skytick è ospitato su Netlify. I server di Netlify vedono i soliti dati di richiesta, come il tuo indirizzo IP, quando carichi l'app. Skytick non invia le tue attività a Netlify.",
+    "s5Body": "Skytick è ospitato su Netlify. I server di Netlify vedono i soliti dati di richiesta, come il tuo indirizzo IP, quando carichi l'app. Skytick invia un'attività a Netlify solo se imposti un promemoria su di essa, come spiegato nella sezione «Promemoria».",
     "s6Title": "Analisi",
     "s6Body": "Skytick non include tracciamento o pubblicità di terze parti.",
     "s7Title": "Promemoria",

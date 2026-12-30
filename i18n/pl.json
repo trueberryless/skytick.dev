@@ -413,7 +413,7 @@
     "s4Title": "Pamięć lokalna",
     "s4Body": "Na potrzeby pracy offline i szybkości Skytick zapisuje Twoje listy, zadania i zadania cykliczne w przeglądarce. Aby zachować logowanie bez połączenia, zapamiętuje też DID i handle Twojego konta. Drobne preferencje, takie jak motyw, są przechowywane w pamięci lokalnej, a plik cookie zapamiętuje, że widziałeś stronę powitalną. Te dane zostają na Twoim urządzeniu i możesz je w każdej chwili wyczyścić.",
     "s5Title": "Hosting",
-    "s5Body": "Skytick jest hostowany w Netlify. Serwery Netlify widzą zwykłe dane żądania, takie jak Twój adres IP, gdy ładujesz aplikację. Skytick nie wysyła Twoich zadań do Netlify.",
+    "s5Body": "Skytick jest hostowany w Netlify. Serwery Netlify widzą zwykłe dane żądania, takie jak Twój adres IP, gdy ładujesz aplikację. Skytick wysyła zadanie do Netlify tylko wtedy, gdy ustawisz przy nim przypomnienie, jak opisano w sekcji „Przypomnienia”.",
     "s6Title": "Analityka",
     "s6Body": "Skytick nie zawiera śledzenia przez podmioty trzecie ani reklam.",
     "s7Title": "Przypomnienia",

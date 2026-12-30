@@ -413,7 +413,7 @@
     "s4Title": "Stocare locală",
     "s4Body": "Pentru utilizare offline și viteză, Skytick îți stochează listele, sarcinile și sarcinile recurente în browser. Ca să rămâi autentificat fără conexiune, își amintește și DID-ul și handle-ul contului tău. Preferințele mici, precum tema, sunt păstrate în stocarea locală, iar un cookie reține că ai văzut pagina de bun venit. Aceste date rămân pe dispozitivul tău și pot fi șterse oricând.",
     "s5Title": "Găzduire",
-    "s5Body": "Skytick este găzduit pe Netlify. Serverele Netlify văd datele obișnuite ale cererii, precum adresa ta IP, când încarci aplicația. Skytick nu trimite sarcinile tale către Netlify.",
+    "s5Body": "Skytick este găzduit pe Netlify. Serverele Netlify văd datele obișnuite ale cererii, precum adresa ta IP, când încarci aplicația. Skytick trimite o sarcină către Netlify doar dacă setezi un memento pentru ea, așa cum se explică la secțiunea „Mementouri”.",
     "s6Title": "Analiză",
     "s6Body": "Skytick este livrat fără urmărire de la terți și fără reclame.",
     "s7Title": "Mementouri",

@@ -413,7 +413,7 @@
     "s4Title": "Penyimpanan lokal",
     "s4Body": "Untuk penggunaan offline dan kecepatan, Skytick menyimpan daftar, tugas, dan tugas berulangmu di browser. Agar kamu tetap masuk tanpa koneksi, Skytick juga mengingat DID dan handle akunmu. Preferensi kecil seperti tema disimpan di penyimpanan lokal, dan sebuah cookie mengingat bahwa kamu sudah melihat halaman sambutan. Data ini tetap berada di perangkatmu dan dapat dihapus kapan saja.",
     "s5Title": "Hosting",
-    "s5Body": "Skytick di-host di Netlify. Server Netlify melihat data permintaan yang lazim, seperti alamat IP-mu, saat kamu memuat aplikasi. Skytick tidak mengirim tugasmu ke Netlify.",
+    "s5Body": "Skytick di-host di Netlify. Server Netlify melihat data permintaan yang lazim, seperti alamat IP-mu, saat kamu memuat aplikasi. Skytick hanya mengirim sebuah tugas ke Netlify jika kamu mengatur pengingat padanya, seperti dijelaskan di bagian Pengingat.",
     "s6Title": "Analitik",
     "s6Body": "Skytick hadir tanpa pelacakan atau iklan pihak ketiga.",
     "s7Title": "Pengingat",

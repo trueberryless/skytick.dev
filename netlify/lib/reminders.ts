@@ -31,8 +31,10 @@ const MAX_TEXT = 200
 const MINUTES = new Set([0, 15, 30, 45])
 const MAX_AGE_MS = 24 * 60 * 60 * 1000
 const ID_PATTERN = /^[a-z0-9]{1,64}$/
+const INDEXED_KEY = 'indexed'
 
 const store = () => getStore('reminders')
+const dueStore = () => getStore('reminders-due')
 
 export function endpointHash(endpoint: string): string {
   return createHash('sha256').update(endpoint).digest('hex')
@@ -40,6 +42,10 @@ export function endpointHash(endpoint: string): string {
 
 export function reminderKey(endpoint: string, id: string): string {
   return `${endpointHash(endpoint)}/${id}`
+}
+
+export function dueKey(at: string, key: string): string {
+  return `${Date.parse(at)}/${key}`
 }
 
 export function vapidPublicKey(): string | null {
@@ -120,15 +126,19 @@ export async function replaceReminders(
     if (stored && Date.parse(stored.at) <= now.getTime()) continue
     await blobs.delete(key)
   }
+  const due = dueStore()
   for (const [key, r] of next) {
     const value: StoredReminder = { endpoint, keys, at: r.at, title: r.title, body: r.body, url: r.url }
+    await due.set(dueKey(r.at, key), '')
     await blobs.setJSON(key, value)
   }
 }
 
-export async function deleteReminders(endpoint: string): Promise<void> {
+export async function deleteReminders(endpoint: string): Promise<number> {
   const blobs = store()
-  for (const key of await keysOf(endpoint)) await blobs.delete(key)
+  const keys = await keysOf(endpoint)
+  for (const key of keys) await blobs.delete(key)
+  return keys.length
 }
 
 export interface SendResult {
@@ -139,49 +149,69 @@ export interface SendResult {
 
 export async function sendDueReminders(now: Date = new Date()): Promise<SendResult> {
   if (!configureVapid()) throw new Error('VAPID keys are not configured')
+  await indexStoredReminders()
   const blobs = store()
-  const { blobs: listed } = await blobs.list()
+  const due = dueStore()
   const result: SendResult = { sent: 0, expired: 0, gone: 0 }
-  const dead = new Set<string>()
 
-  for (const { key } of listed) {
-    const stored = (await blobs.get(key, { type: 'json' })) as StoredReminder | null
-    if (!stored) continue
-    if (dead.has(stored.endpoint)) {
-      await blobs.delete(key)
-      result.gone++
-      continue
-    }
-    const at = Date.parse(stored.at)
-    if (!(at <= now.getTime())) continue
-    if (now.getTime() - at > MAX_AGE_MS) {
-      await blobs.delete(key)
-      result.expired++
-      continue
-    }
-    try {
-      await webpush.sendNotification(
-        { endpoint: stored.endpoint, keys: stored.keys },
-        JSON.stringify({
-          title: stored.title,
-          ...(stored.body ? { body: stored.body } : {}),
-          url: stored.url,
-          tag: key,
-        }),
-        { TTL: 60 * 60 },
-      )
-      await blobs.delete(key)
-      result.sent++
-    } catch (err) {
-      const status = (err as { statusCode?: number }).statusCode
-      if (status === 404 || status === 410) {
-        dead.add(stored.endpoint)
+  const { directories } = await due.list({ directories: true })
+  const times = directories.map((d) => Number.parseInt(d, 10)).filter((at) => at <= now.getTime())
+
+  for (const at of times.sort((a, b) => a - b)) {
+    const { blobs: entries } = await due.list({ prefix: `${at}/` })
+    for (const { key: entry } of entries) {
+      const key = entry.slice(`${at}/`.length)
+      // An eventually consistent read could still return the time before a reschedule.
+      const stored = (await blobs.get(key, { type: 'json', consistency: 'strong' })) as StoredReminder | null
+      if (!stored || Date.parse(stored.at) !== at) {
+        await due.delete(entry)
+        continue
+      }
+      if (now.getTime() - at > MAX_AGE_MS) {
         await blobs.delete(key)
-        result.gone++
-      } else {
-        console.error('[skytick] push failed', status, err)
+        await due.delete(entry)
+        result.expired++
+        continue
+      }
+      try {
+        await webpush.sendNotification(
+          { endpoint: stored.endpoint, keys: stored.keys },
+          JSON.stringify({
+            title: stored.title,
+            ...(stored.body ? { body: stored.body } : {}),
+            url: stored.url,
+            tag: key,
+          }),
+          { TTL: 60 * 60 },
+        )
+        await blobs.delete(key)
+        await due.delete(entry)
+        result.sent++
+      } catch (err) {
+        const status = (err as { statusCode?: number }).statusCode
+        if (status === 404 || status === 410) {
+          result.gone += await deleteReminders(stored.endpoint)
+          await due.delete(entry)
+        } else {
+          console.error('[skytick] push failed', status, err)
+        }
       }
     }
   }
   return result
+}
+
+async function indexStoredReminders(): Promise<void> {
+  const due = dueStore()
+  if ((await due.get(INDEXED_KEY, { consistency: 'strong' })) !== null) return
+  const blobs = store()
+  const { blobs: entries } = await due.list()
+  const indexed = new Set(entries.map(({ key }) => key.slice(key.indexOf('/') + 1)))
+  const { blobs: listed } = await blobs.list()
+  for (const { key } of listed) {
+    if (indexed.has(key)) continue
+    const stored = (await blobs.get(key, { type: 'json' })) as StoredReminder | null
+    if (stored) await due.set(dueKey(stored.at, key), '')
+  }
+  await due.set(INDEXED_KEY, '1')
 }

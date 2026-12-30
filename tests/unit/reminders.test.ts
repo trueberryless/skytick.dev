@@ -1,23 +1,34 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const blobs = vi.hoisted(() => {
-  const data = new Map<string, unknown>()
-  return {
-    data,
-    store: {
-      list: vi.fn(async (opts?: { prefix?: string }) => ({
-        blobs: [...data.keys()].filter((k) => k.startsWith(opts?.prefix ?? '')).map((key) => ({ key })),
-      })),
+  function createStore() {
+    const data = new Map<string, unknown>()
+    return {
+      data,
+      list: vi.fn(async ({ directories, prefix = '' }: { directories?: boolean; prefix?: string } = {}) => {
+        const keys = [...data.keys()].filter((k) => k.startsWith(prefix))
+        if (!directories) return { blobs: keys.map((key) => ({ key })), directories: [] }
+        return {
+          blobs: keys.filter((k) => !k.includes('/')).map((key) => ({ key })),
+          directories: [...new Set(keys.filter((k) => k.includes('/')).map((k) => k.split('/')[0]!))],
+        }
+      }),
       get: vi.fn(async (key: string) => data.get(key) ?? null),
+      set: vi.fn(async (key: string, value: string) => void data.set(key, value)),
       setJSON: vi.fn(async (key: string, value: unknown) => void data.set(key, value)),
       delete: vi.fn(async (key: string) => void data.delete(key)),
-    },
+    }
   }
+  const reminders = createStore()
+  const due = createStore()
+  return { data: reminders.data, store: reminders, due, stores: { reminders, 'reminders-due': due } }
 })
 
 const push = vi.hoisted(() => ({ setVapidDetails: vi.fn(), sendNotification: vi.fn() }))
 
-vi.mock('@netlify/blobs', () => ({ getStore: () => blobs.store }))
+vi.mock('@netlify/blobs', () => ({
+  getStore: (name: keyof typeof blobs.stores) => blobs.stores[name],
+}))
 vi.mock('web-push', () => ({ default: push }))
 
 import remindersFn from '../../netlify/functions/reminders.mts'
@@ -26,6 +37,7 @@ import {
   endpointHash,
   isPushEndpoint,
   parseReminderRequest,
+  dueKey,
   reminderKey,
   sendDueReminders,
   vapidPublicKey,
@@ -126,6 +138,7 @@ describe('parseReminderRequest', () => {
 describe('reminders function', () => {
   beforeEach(() => {
     blobs.data.clear()
+    blobs.due.data.clear()
     vi.stubEnv('VAPID_PUBLIC_KEY', 'pub')
   })
 
@@ -161,6 +174,11 @@ describe('reminders function', () => {
     )
   })
 
+  it('indexes each reminder by the time it is due', async () => {
+    await call('PUT', valid)
+    expect([...blobs.due.data.keys()]).toEqual([dueKey(reminder.at, reminderKey(ENDPOINT, '3kabc'))])
+  })
+
   it('rejects invalid bodies', async () => {
     expect((await call('PUT', { nope: 1 })).status).toBe(400)
     expect((await remindersFn(new Request('https://x.test', { method: 'PUT', body: 'not json' }))).status).toBe(400)
@@ -180,7 +198,8 @@ describe('reminders function', () => {
 })
 
 describe('sendDueReminders', () => {
-  const put = (id: string, at: string, endpoint = ENDPOINT) =>
+  const put = (id: string, at: string, endpoint = ENDPOINT) => {
+    blobs.due.data.set(dueKey(at, reminderKey(endpoint, id)), '')
     blobs.data.set(reminderKey(endpoint, id), {
       endpoint,
       keys: subscription.keys,
@@ -189,9 +208,13 @@ describe('sendDueReminders', () => {
       body: id === 'nobody' ? '' : 'Reminder',
       url: '/',
     })
+  }
 
   beforeEach(() => {
     blobs.data.clear()
+    blobs.due.data.clear()
+    blobs.due.data.set('indexed', '1')
+    blobs.store.get.mockClear()
     push.sendNotification.mockReset()
     push.setVapidDetails.mockReset()
     vi.stubEnv('VAPID_PUBLIC_KEY', 'pub')
@@ -246,12 +269,49 @@ describe('sendDueReminders', () => {
     blobs.store.get.mockResolvedValueOnce(null)
     expect(await sendDueReminders(now)).toEqual({ sent: 0, expired: 0, gone: 0 })
   })
+
+  it('reads only the reminders that are due', async () => {
+    put('due', '2026-06-15T18:00:00.000Z')
+    put('later', '2026-06-15T19:00:00.000Z')
+    await sendDueReminders(now)
+    expect(blobs.store.get.mock.calls.map(([key]) => key)).toEqual([reminderKey(ENDPOINT, 'due')])
+    expect([...blobs.due.data.keys()]).toEqual([
+      'indexed',
+      dueKey('2026-06-15T19:00:00.000Z', reminderKey(ENDPOINT, 'later')),
+    ])
+  })
+
+  it('indexes reminders that are stored without a due time', async () => {
+    put('due', '2026-06-15T18:00:00.000Z')
+    put('later', '2026-06-15T19:00:00.000Z')
+    put('done', '2026-06-15T19:00:00.000Z')
+    blobs.due.data.clear()
+    blobs.due.data.set(dueKey('2026-06-15T19:00:00.000Z', reminderKey(ENDPOINT, 'done')), '')
+    expect(await sendDueReminders(now)).toEqual({ sent: 1, expired: 0, gone: 0 })
+    expect([...blobs.data.keys()]).toEqual([reminderKey(ENDPOINT, 'later'), reminderKey(ENDPOINT, 'done')])
+    expect([...blobs.due.data.keys()].sort()).toEqual(
+      [
+        dueKey('2026-06-15T19:00:00.000Z', reminderKey(ENDPOINT, 'done')),
+        dueKey('2026-06-15T19:00:00.000Z', reminderKey(ENDPOINT, 'later')),
+        'indexed',
+      ].sort(),
+    )
+  })
+
+  it('sends a rescheduled reminder only at its latest time', async () => {
+    put('a', '2026-06-15T18:00:00.000Z')
+    put('a', '2026-06-15T19:00:00.000Z')
+    expect(await sendDueReminders(now)).toEqual({ sent: 0, expired: 0, gone: 0 })
+    expect(push.sendNotification).not.toHaveBeenCalled()
+    expect(blobs.due.data.size).toBe(2)
+  })
 })
 
 describe('reminders-send', () => {
   it('runs every 15 minutes and logs the outcome', async () => {
     expect(config.schedule).toBe('*/15 * * * *')
     blobs.data.clear()
+    blobs.due.data.clear()
     vi.stubEnv('VAPID_PUBLIC_KEY', 'pub')
     vi.stubEnv('VAPID_PRIVATE_KEY', 'priv')
     vi.stubEnv('VAPID_SUBJECT', 'mailto:a@b.c')

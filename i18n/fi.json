@@ -413,11 +413,11 @@
     "s4Title": "Paikallinen tallennus",
     "s4Body": "Offline-käyttöä ja nopeutta varten Skytick tallentaa listasi, tehtäväsi ja toistuvat tehtäväsi selaimeesi. Jotta pysyt kirjautuneena ilman yhteyttä, se muistaa myös tilisi DID:n ja handlen. Pienet asetukset, kuten teemasi, säilytetään paikallisessa tallennustilassa, ja eväste muistaa, että olet nähnyt tervetulosivun. Nämä tiedot pysyvät laitteellasi, ja ne voi tyhjentää milloin tahansa.",
     "s5Title": "Palvelinhosting",
-    "s5Body": "Skytick on Netlifyssä. Netlifyn palvelimet näkevät tavalliset pyyntötiedot, kuten IP-osoitteesi, kun lataat sovelluksen. Skytick ei lähetä tehtäviäsi Netlifylle.",
+    "s5Body": "Skytick on Netlifyssä. Netlifyn palvelimet näkevät tavalliset pyyntötiedot, kuten IP-osoitteesi, kun lataat sovelluksen. Skytick lähettää tehtävän Netlifylle vain, jos asetat sille muistutuksen, kuten kohdassa Muistutukset kerrotaan.",
     "s6Title": "Analytiikka",
     "s6Body": "Skytick toimitetaan ilman kolmannen osapuolen seurantaa tai mainontaa.",
     "s7Title": "Muistutukset",
-    "s7Body": "Jos asetat tehtävälle muistutuksen, Skyticin palvelin Netlifyssä tallentaa laitteesi push-osoitteen, tehtävän tekstin ja muistutusajan, kunnes muistutus on lähetetty, ja poistaa ne sen jälkeen. Muistutuksen poistaminen, tehtävän suorittaminen tai uloskirjautuminen poistaa ne myös. Muita tehtävätietoja ei lähetetä."
+    "s7Body": "Jos asetat tehtävälle muistutuksen, Skyticin palvelin Netlifyssä tallentaa laitteesi push-osoitteen, tehtävän tekstin ja muistutusajan, kunnes muistutus on lähetetty, ja poistaa ne sen jälkeen. Muistutuksen poistaminen, tehtävän suorittaminen tai uloskirjautuminen poistaa ne myös. Muita tehtävätietoja ei lähetetä. Väärinkäytösten estämiseksi palvelin säilyttää alle tunnin ajan myös tiivisteen IP-osoitteestasi laskeakseen, kuinka usein muistutuksia tallennetaan."
   },
   "translations": {
     "title": "Käännökset ja tekoäly",

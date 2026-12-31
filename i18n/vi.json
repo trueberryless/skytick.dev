@@ -413,11 +413,11 @@
     "s4Title": "Lưu trữ cục bộ",
     "s4Body": "Để dùng ngoại tuyến và tăng tốc độ, Skytick lưu danh sách, công việc và công việc lặp lại của bạn trong trình duyệt. Để bạn vẫn đăng nhập khi không có kết nối, ứng dụng cũng ghi nhớ DID và handle của tài khoản. Các tùy chọn nhỏ như chủ đề được giữ trong bộ nhớ cục bộ, và một cookie ghi nhớ rằng bạn đã xem trang chào mừng. Dữ liệu này nằm trên thiết bị của bạn và có thể xóa bất cứ lúc nào.",
     "s5Title": "Lưu trữ web",
-    "s5Body": "Skytick được lưu trữ trên Netlify. Máy chủ của Netlify thấy các dữ liệu yêu cầu thông thường, chẳng hạn địa chỉ IP của bạn, khi bạn tải ứng dụng. Skytick không gửi công việc của bạn cho Netlify.",
+    "s5Body": "Skytick được lưu trữ trên Netlify. Máy chủ của Netlify thấy các dữ liệu yêu cầu thông thường, chẳng hạn địa chỉ IP của bạn, khi bạn tải ứng dụng. Skytick chỉ gửi một công việc cho Netlify nếu bạn đặt lời nhắc cho công việc đó, như giải thích ở mục Lời nhắc.",
     "s6Title": "Phân tích",
     "s6Body": "Skytick không có công cụ theo dõi hay quảng cáo của bên thứ ba.",
     "s7Title": "Lời nhắc",
-    "s7Body": "Nếu bạn đặt lời nhắc cho một công việc, máy chủ của Skytick trên Netlify sẽ lưu địa chỉ push của thiết bị, nội dung công việc và thời gian nhắc cho đến khi lời nhắc được gửi, rồi xóa chúng. Gỡ lời nhắc, hoàn thành công việc hoặc đăng xuất cũng sẽ xóa chúng. Không có dữ liệu công việc nào khác được gửi đi."
+    "s7Body": "Nếu bạn đặt lời nhắc cho một công việc, máy chủ của Skytick trên Netlify sẽ lưu địa chỉ push của thiết bị, nội dung công việc và thời gian nhắc cho đến khi lời nhắc được gửi, rồi xóa chúng. Gỡ lời nhắc, hoàn thành công việc hoặc đăng xuất cũng sẽ xóa chúng. Không có dữ liệu công việc nào khác được gửi đi. Để ngăn lạm dụng, máy chủ cũng lưu một bản băm địa chỉ IP của bạn trong chưa đến một giờ để đếm tần suất lời nhắc được lưu."
   },
   "translations": {
     "title": "Bản dịch & AI",

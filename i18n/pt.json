@@ -413,11 +413,11 @@
     "s4Title": "Armazenamento local",
     "s4Body": "Para uso offline e rapidez, o Skytick guarda as tuas listas, tarefas e tarefas recorrentes no teu navegador. Para manteres a sessão iniciada sem ligação, também memoriza o DID e o handle da tua conta. Pequenas preferências, como o teu tema, ficam no armazenamento local, e um cookie memoriza que viste a página de boas-vindas. Estes dados permanecem no teu dispositivo e podem ser apagados a qualquer momento.",
     "s5Title": "Alojamento",
-    "s5Body": "O Skytick está alojado na Netlify. Os servidores da Netlify veem os dados habituais do pedido, como o teu endereço IP, quando carregas a aplicação. O Skytick não envia as tuas tarefas para a Netlify.",
+    "s5Body": "O Skytick está alojado na Netlify. Os servidores da Netlify veem os dados habituais do pedido, como o teu endereço IP, quando carregas a aplicação. O Skytick só envia uma tarefa para a Netlify se definires um lembrete nela, como explicado na secção «Lembretes».",
     "s6Title": "Estatísticas",
     "s6Body": "O Skytick não inclui rastreamento nem publicidade de terceiros.",
     "s7Title": "Lembretes",
-    "s7Body": "Se definires um lembrete numa tarefa, o servidor do Skytick na Netlify guarda o endereço push do teu dispositivo, o texto da tarefa e a hora do lembrete até o lembrete ser enviado, e depois elimina-os. Remover o lembrete, concluir a tarefa ou terminar a sessão também os elimina. Não são enviados quaisquer outros dados da tarefa."
+    "s7Body": "Se definires um lembrete numa tarefa, o servidor do Skytick na Netlify guarda o endereço push do teu dispositivo, o texto da tarefa e a hora do lembrete até o lembrete ser enviado, e depois elimina-os. Remover o lembrete, concluir a tarefa ou terminar a sessão também os elimina. Não são enviados quaisquer outros dados da tarefa. Para evitar abusos, o servidor também guarda um hash do teu endereço IP durante menos de uma hora para contar a frequência com que os lembretes são guardados."
   },
   "translations": {
     "title": "Traduções e IA",

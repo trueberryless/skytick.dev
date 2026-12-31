@@ -413,11 +413,11 @@
     "s4Title": "Local storage",
     "s4Body": "For offline use and speed, Skytick stores your lists, tasks and recurring tasks in your browser. So you stay signed in without a connection, it also remembers your account's DID and handle. Small preferences like your theme are kept in local storage, and a cookie remembers that you have seen the welcome page. This data stays on your device and can be cleared at any time.",
     "s5Title": "Hosting",
-    "s5Body": "Skytick is hosted on Netlify. Netlify's servers see the usual request data, such as your IP address, when you load the app. Skytick does not send your tasks to Netlify.",
+    "s5Body": "Skytick is hosted on Netlify. Netlify's servers see the usual request data, such as your IP address, when you load the app. Skytick only sends a task to Netlify if you set a reminder on it, as explained under Reminders.",
     "s6Title": "Analytics",
     "s6Body": "Skytick ships without third party tracking or advertising.",
     "s7Title": "Reminders",
-    "s7Body": "If you set a reminder on a task, Skytick's server on Netlify stores your device's push address, the task text and the reminder time until the reminder has been sent, and then deletes them. Removing the reminder, completing the task or signing out removes them as well. No other task data is sent."
+    "s7Body": "If you set a reminder on a task, Skytick's server on Netlify stores your device's push address, the task text and the reminder time until the reminder has been sent, and then deletes them. Removing the reminder, completing the task or signing out removes them as well. No other task data is sent. To prevent abuse, the server also keeps a hash of your IP address for less than an hour to count how often reminders are saved."
   },
   "translations": {
     "title": "Translations & AI",

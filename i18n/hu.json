@@ -413,11 +413,11 @@
     "s4Title": "Helyi tárolás",
     "s4Body": "Az offline használathoz és a gyorsaságért a Skytick a böngésződben tárolja a listáidat, feladataidat és ismétlődő feladataidat. Hogy kapcsolat nélkül is bejelentkezve maradj, megjegyzi a fiókod DID-jét és handle-jét is. Az apró beállítások, például a témád, a helyi tárhelyen vannak, egy süti pedig megjegyzi, hogy láttad az üdvözlőoldalt. Ezek az adatok az eszközödön maradnak, és bármikor törölhetők.",
     "s5Title": "Tárhely",
-    "s5Body": "A Skytick a Netlifyon üzemel. A Netlify szerverei látják a szokásos kéréshez tartozó adatokat, például az IP-címedet, amikor betöltöd az alkalmazást. A Skytick nem küldi el a feladataidat a Netlifynak.",
+    "s5Body": "A Skytick a Netlifyon üzemel. A Netlify szerverei látják a szokásos kéréshez tartozó adatokat, például az IP-címedet, amikor betöltöd az alkalmazást. A Skytick csak akkor küld el egy feladatot a Netlifynak, ha emlékeztetőt állítasz be hozzá, ahogy az „Emlékeztetők” részben olvasható.",
     "s6Title": "Analitika",
     "s6Body": "A Skytick harmadik felek követése és hirdetések nélkül készül.",
     "s7Title": "Emlékeztetők",
-    "s7Body": "Ha emlékeztetőt állítasz be egy feladathoz, a Skytick Netlify-on futó szervere tárolja az eszközöd push-címét, a feladat szövegét és az emlékeztető időpontját az emlékeztető elküldéséig, majd törli őket. Az emlékeztető eltávolítása, a feladat befejezése vagy a kijelentkezés szintén törli őket. Más feladatadat nem kerül elküldésre."
+    "s7Body": "Ha emlékeztetőt állítasz be egy feladathoz, a Skytick Netlify-on futó szervere tárolja az eszközöd push-címét, a feladat szövegét és az emlékeztető időpontját az emlékeztető elküldéséig, majd törli őket. Az emlékeztető eltávolítása, a feladat befejezése vagy a kijelentkezés szintén törli őket. Más feladatadat nem kerül elküldésre. A visszaélések megelőzése érdekében a szerver egy óránál rövidebb ideig az IP-címed hash-ét is megőrzi, hogy számolja, milyen gyakran mentenek emlékeztetőket."
   },
   "translations": {
     "title": "Fordítások és AI",

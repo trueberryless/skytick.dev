@@ -413,11 +413,11 @@
     "s4Title": "Almacenamiento local",
     "s4Body": "Para el uso sin conexión y la rapidez, Skytick guarda tus listas, tareas y tareas recurrentes en tu navegador. Para que sigas con la sesión iniciada sin conexión, también recuerda el DID y el handle de tu cuenta. Pequeñas preferencias, como tu tema, se guardan en el almacenamiento local, y una cookie recuerda que has visto la página de bienvenida. Estos datos permanecen en tu dispositivo y pueden borrarse en cualquier momento.",
     "s5Title": "Alojamiento",
-    "s5Body": "Skytick está alojado en Netlify. Los servidores de Netlify ven los datos habituales de las solicitudes, como tu dirección IP, cuando cargas la app. Skytick no envía tus tareas a Netlify.",
+    "s5Body": "Skytick está alojado en Netlify. Los servidores de Netlify ven los datos habituales de las solicitudes, como tu dirección IP, cuando cargas la app. Skytick solo envía una tarea a Netlify si estableces un recordatorio en ella, como se explica en el apartado «Recordatorios».",
     "s6Title": "Analíticas",
     "s6Body": "Skytick se distribuye sin rastreo ni publicidad de terceros.",
     "s7Title": "Recordatorios",
-    "s7Body": "Si estableces un recordatorio en una tarea, el servidor de Skytick en Netlify guarda la dirección push de tu dispositivo, el texto de la tarea y la hora del recordatorio hasta que se envíe y luego los elimina. Quitar el recordatorio, completar la tarea o cerrar sesión también los elimina. No se envía ningún otro dato de la tarea."
+    "s7Body": "Si estableces un recordatorio en una tarea, el servidor de Skytick en Netlify guarda la dirección push de tu dispositivo, el texto de la tarea y la hora del recordatorio hasta que se envíe y luego los elimina. Quitar el recordatorio, completar la tarea o cerrar sesión también los elimina. No se envía ningún otro dato de la tarea. Para evitar abusos, el servidor también conserva un hash de tu dirección IP durante menos de una hora para contar con qué frecuencia se guardan recordatorios."
   },
   "translations": {
     "title": "Traducciones e IA",

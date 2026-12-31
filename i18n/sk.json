@@ -413,11 +413,11 @@
     "s4Title": "Lokálne úložisko",
     "s4Body": "Pre offline použitie a rýchlosť Skytick ukladá vaše zoznamy, úlohy a opakujúce sa úlohy vo vašom prehliadači. Aby ste ostali prihlásení aj bez pripojenia, pamätá si aj DID a handle vášho účtu. Drobné nastavenia, napríklad motív, sa ukladajú do lokálneho úložiska a cookie si pamätá, že ste videli úvodnú stránku. Tieto údaje ostávajú vo vašom zariadení a môžete ich kedykoľvek vymazať.",
     "s5Title": "Hosting",
-    "s5Body": "Skytick beží na Netlify. Servery Netlify pri načítaní aplikácie vidia obvyklé údaje o požiadavke, napríklad vašu IP adresu. Skytick na Netlify vaše úlohy neodosiela.",
+    "s5Body": "Skytick beží na Netlify. Servery Netlify pri načítaní aplikácie vidia obvyklé údaje o požiadavke, napríklad vašu IP adresu. Skytick odošle úlohu na Netlify iba vtedy, keď pri nej nastavíte pripomienku, ako je opísané v časti „Pripomienky“.",
     "s6Title": "Analytika",
     "s6Body": "Skytick neobsahuje sledovanie tretích strán ani reklamy.",
     "s7Title": "Pripomienky",
-    "s7Body": "Ak pri úlohe nastavíte pripomienku, server Skytick na Netlify uloží push adresu vášho zariadenia, text úlohy a čas pripomienky, kým sa pripomienka neodošle, a potom ich vymaže. Odstránením pripomienky, dokončením úlohy alebo odhlásením sa tiež vymažú. Žiadne iné údaje o úlohách sa neodosielajú."
+    "s7Body": "Ak pri úlohe nastavíte pripomienku, server Skytick na Netlify uloží push adresu vášho zariadenia, text úlohy a čas pripomienky, kým sa pripomienka neodošle, a potom ich vymaže. Odstránením pripomienky, dokončením úlohy alebo odhlásením sa tiež vymažú. Žiadne iné údaje o úlohách sa neodosielajú. Aby sa zabránilo zneužitiu, server tiež menej ako hodinu uchováva hash vašej IP adresy a počíta, ako často sa pripomienky ukladajú."
   },
   "translations": {
     "title": "Preklady a AI",

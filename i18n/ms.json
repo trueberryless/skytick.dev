@@ -413,11 +413,11 @@
     "s4Title": "Storan setempat",
     "s4Body": "Untuk kegunaan luar talian dan kelajuan, Skytick menyimpan senarai, tugasan dan tugasan berulang anda dalam pelayar. Supaya anda kekal log masuk tanpa sambungan, ia juga mengingati DID dan handle akaun anda. Pilihan kecil seperti tema disimpan dalam storan setempat, dan sebuah kuki mengingati bahawa anda telah melihat halaman alu-aluan. Data ini kekal pada peranti anda dan boleh dikosongkan pada bila-bila masa.",
     "s5Title": "Pengehosan",
-    "s5Body": "Skytick dihoskan di Netlify. Pelayan Netlify melihat data permintaan yang biasa, seperti alamat IP anda, apabila anda memuatkan apl. Skytick tidak menghantar tugasan anda kepada Netlify.",
+    "s5Body": "Skytick dihoskan di Netlify. Pelayan Netlify melihat data permintaan yang biasa, seperti alamat IP anda, apabila anda memuatkan apl. Skytick hanya menghantar sesuatu tugasan kepada Netlify jika anda menetapkan peringatan padanya, seperti yang diterangkan di bahagian Peringatan.",
     "s6Title": "Analitik",
     "s6Body": "Skytick tidak disertakan dengan penjejakan atau pengiklanan pihak ketiga.",
     "s7Title": "Peringatan",
-    "s7Body": "Jika anda menetapkan peringatan pada sesuatu tugasan, pelayan Skytick di Netlify menyimpan alamat tolak peranti anda, teks tugasan dan masa peringatan sehingga peringatan dihantar, kemudian memadamkannya. Mengalih keluar peringatan, melengkapkan tugasan atau log keluar juga memadamkannya. Tiada data tugasan lain dihantar."
+    "s7Body": "Jika anda menetapkan peringatan pada sesuatu tugasan, pelayan Skytick di Netlify menyimpan alamat tolak peranti anda, teks tugasan dan masa peringatan sehingga peringatan dihantar, kemudian memadamkannya. Mengalih keluar peringatan, melengkapkan tugasan atau log keluar juga memadamkannya. Tiada data tugasan lain dihantar. Bagi mengelakkan penyalahgunaan, pelayan juga menyimpan cincangan alamat IP anda selama kurang daripada sejam untuk mengira kekerapan peringatan disimpan."
   },
   "translations": {
     "title": "Terjemahan & AI",

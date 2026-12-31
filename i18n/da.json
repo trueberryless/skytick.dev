@@ -413,11 +413,11 @@
     "s4Title": "Lokal lagring",
     "s4Body": "For at virke offline og være hurtig gemmer Skytick dine lister, opgaver og tilbagevendende opgaver i din browser. For at du kan forblive logget ind uden forbindelse husker den også din kontos DID og handle. Små indstillinger som dit tema gemmes i lokal lagring, og en cookie husker, at du har set velkomstsiden. Disse data bliver på din enhed og kan til enhver tid ryddes.",
     "s5Title": "Hosting",
-    "s5Body": "Skytick hostes på Netlify. Netlifys servere ser de sædvanlige forespørgselsdata, såsom din IP-adresse, når du indlæser appen. Skytick sender ikke dine opgaver til Netlify.",
+    "s5Body": "Skytick hostes på Netlify. Netlifys servere ser de sædvanlige forespørgselsdata, såsom din IP-adresse, når du indlæser appen. Skytick sender kun en opgave til Netlify, hvis du sætter en påmindelse på den, som beskrevet under Påmindelser.",
     "s6Title": "Analyse",
     "s6Body": "Skytick leveres uden tredjepartssporing eller reklamer.",
     "s7Title": "Påmindelser",
-    "s7Body": "Hvis du sætter en påmindelse på en opgave, gemmer Skyticks server på Netlify din enheds push-adresse, opgaveteksten og påmindelsestidspunktet, indtil påmindelsen er sendt, og sletter dem derefter. Fjerner du påmindelsen, fuldfører opgaven eller logger ud, slettes de også. Der sendes ingen andre opgavedata."
+    "s7Body": "Hvis du sætter en påmindelse på en opgave, gemmer Skyticks server på Netlify din enheds push-adresse, opgaveteksten og påmindelsestidspunktet, indtil påmindelsen er sendt, og sletter dem derefter. Fjerner du påmindelsen, fuldfører opgaven eller logger ud, slettes de også. Der sendes ingen andre opgavedata. For at forhindre misbrug gemmer serveren også en hash af din IP-adresse i under en time for at tælle, hvor ofte påmindelser gemmes."
   },
   "translations": {
     "title": "Oversættelser og AI",

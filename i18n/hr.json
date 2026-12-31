@@ -413,11 +413,11 @@
     "s4Title": "Lokalna pohrana",
     "s4Body": "Za rad izvan mreže i brzinu Skytick pohranjuje vaše popise, zadatke i ponavljajuće zadatke u vašem pregledniku. Kako biste ostali prijavljeni bez veze, pamti i DID i handle vašeg računa. Male postavke poput teme čuvaju se u lokalnoj pohrani, a kolačić pamti da ste vidjeli stranicu dobrodošlice. Ti podaci ostaju na vašem uređaju i mogu se obrisati u bilo kojem trenutku.",
     "s5Title": "Hosting",
-    "s5Body": "Skytick se hostira na Netlifyju. Netlifyjevi poslužitelji vide uobičajene podatke zahtjeva, poput vaše IP adrese, kad učitate aplikaciju. Skytick ne šalje vaše zadatke Netlifyju.",
+    "s5Body": "Skytick se hostira na Netlifyju. Netlifyjevi poslužitelji vide uobičajene podatke zahtjeva, poput vaše IP adrese, kad učitate aplikaciju. Skytick šalje zadatak Netlifyju samo ako za njega postavite podsjetnik, kako je opisano u odjeljku „Podsjetnici“.",
     "s6Title": "Analitika",
     "s6Body": "Skytick dolazi bez praćenja trećih strana i oglasa.",
     "s7Title": "Podsjetnici",
-    "s7Body": "Ako postavite podsjetnik za zadatak, Skytickov poslužitelj na Netlifyju pohranjuje push adresu vašeg uređaja, tekst zadatka i vrijeme podsjetnika dok podsjetnik ne bude poslan, a zatim ih briše. Uklanjanje podsjetnika, dovršavanje zadatka ili odjava također ih uklanjaju. Ostali podaci o zadacima ne šalju se."
+    "s7Body": "Ako postavite podsjetnik za zadatak, Skytickov poslužitelj na Netlifyju pohranjuje push adresu vašeg uređaja, tekst zadatka i vrijeme podsjetnika dok podsjetnik ne bude poslan, a zatim ih briše. Uklanjanje podsjetnika, dovršavanje zadatka ili odjava također ih uklanjaju. Ostali podaci o zadacima ne šalju se. Radi sprječavanja zlouporabe, poslužitelj manje od sat vremena čuva i hash vaše IP adrese kako bi brojao koliko se često podsjetnici spremaju."
   },
   "translations": {
     "title": "Prijevodi i AI",

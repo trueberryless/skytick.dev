@@ -413,11 +413,11 @@
     "s4Title": "Local storage",
     "s4Body": "Para sa offline na paggamit at bilis, iniimbak ng Skytick ang mga listahan, gawain at paulit-ulit na gawain mo sa browser mo. Para manatili kang naka-sign in kahit walang koneksyon, tinatandaan din nito ang DID at handle ng account mo. Nasa local storage ang maliliit na preference tulad ng tema mo, at tinatandaan ng isang cookie na nakita mo na ang welcome page. Nananatili sa device mo ang data na ito at puwedeng i-clear anumang oras.",
     "s5Title": "Hosting",
-    "s5Body": "Naka-host ang Skytick sa Netlify. Nakikita ng mga server ng Netlify ang karaniwang data ng request, tulad ng IP address mo, kapag nilo-load mo ang app. Hindi nagpapadala ang Skytick ng mga gawain mo sa Netlify.",
+    "s5Body": "Naka-host ang Skytick sa Netlify. Nakikita ng mga server ng Netlify ang karaniwang data ng request, tulad ng IP address mo, kapag nilo-load mo ang app. Nagpapadala lang ang Skytick ng gawain sa Netlify kapag nagtakda ka ng paalala rito, gaya ng ipinaliwanag sa Mga paalala.",
     "s6Title": "Analytics",
     "s6Body": "Walang third-party na tracking o advertising ang Skytick.",
     "s7Title": "Mga paalala",
-    "s7Body": "Kapag nagtakda ka ng paalala sa isang gawain, iniimbak ng server ng Skytick sa Netlify ang push address ng device mo, ang teksto ng gawain at ang oras ng paalala hanggang maipadala ang paalala, at pagkatapos ay binubura ang mga ito. Binubura rin ang mga ito kapag inalis mo ang paalala, tinapos ang gawain o nag-sign out ka. Walang ibang data ng gawain ang ipinapadala."
+    "s7Body": "Kapag nagtakda ka ng paalala sa isang gawain, iniimbak ng server ng Skytick sa Netlify ang push address ng device mo, ang teksto ng gawain at ang oras ng paalala hanggang maipadala ang paalala, at pagkatapos ay binubura ang mga ito. Binubura rin ang mga ito kapag inalis mo ang paalala, tinapos ang gawain o nag-sign out ka. Walang ibang data ng gawain ang ipinapadala. Para maiwasan ang pang-aabuso, nagtatago rin ang server ng hash ng IP address mo nang wala pang isang oras para mabilang kung gaano kadalas nagse-save ng mga paalala."
   },
   "translations": {
     "title": "Mga Salin at AI",
